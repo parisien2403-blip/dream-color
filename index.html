@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dream Color</title>
 <meta name="claude:search" content="Maquette jouable d'une application de coloriage magique pour enfants, Dream Color. Un écran de démarrage façon jeu vidéo, puis une cinématique dans une chambre d'enfant où un livre en cuir s'ouvre ; toute l'aventure se joue ensuite en plein écran dans les pages du livre, qui se tournent d'une scène à l'autre : village à explorer, rêve à colorier au toucher, atelier des cauchemars.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#3a2010">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dream Color">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Fredoka:wght@500;600;700&family=Patrick+Hand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -785,5 +794,6 @@ function fill(ctx,W,H,x,y,col){if(x<0||y<0||x>=W||y>=H)return false;const im=ctx
  ctx.putImageData(im,0,0);return true}
 }
 </script>
+<script>try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
 </body>
 </html>
