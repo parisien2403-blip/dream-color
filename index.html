@@ -211,7 +211,13 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .bigjar.shake .dr{animation:dshake .7s ease-in-out}
 @keyframes jshake{0%,100%{translate:0}15%{translate:-18px 0;rotate:-8deg}30%{translate:16px 0;rotate:7deg}45%{translate:-14px 0;rotate:-6deg}60%{translate:12px 0;rotate:5deg}80%{translate:-6px 0;rotate:-2deg}}
 @keyframes dshake{0%,100%{transform:none}20%{transform:translate(20%,-14%) rotate(25deg)}40%{transform:translate(-22%,8%) rotate(-30deg)}60%{transform:translate(18%,-10%) rotate(20deg)}80%{transform:translate(-10%,4%) rotate(-10deg)}}
-.bigjar.knock .dr{animation:jump .5s ease-out}
+.bigjar.knock .dr{animation:squish 1.5s ease-in-out}
+@keyframes squish{0%{transform:none}25%{transform:translateY(-4%) scale(1.45)}34%{transform:translateY(-4%) scale(1.72,1.3)}40%{transform:translateY(-4%) scale(1.66,1.34)}46%{transform:translateY(-4%) scale(1.72,1.3)}70%{transform:translateY(-4%) scale(1.7,1.31)}100%{transform:none}}
+.bigjar .dr{translate:0 0;transition:top .6s cubic-bezier(.6,0,.4,1.4),translate 1.6s ease-in-out}
+.bigjar .dr.run{transition:top .6s cubic-bezier(.6,0,.4,1.4),translate .35s cubic-bezier(.2,.8,.3,1)}
+#jvFog{position:absolute;width:44%;aspect-ratio:1.2;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,#fffffff0 0,#ffffffc0 30%,#ffffff55 55%,transparent 72%);filter:blur(2px);opacity:0;z-index:2}
+#jvFog.on{animation:fog 4s ease-out forwards}
+@keyframes fog{0%{opacity:0;transform:scale(.4)}12%{opacity:.95;transform:scale(1)}35%{opacity:.85}100%{opacity:0;transform:scale(1.1)}}
 @keyframes jump{30%{transform:translateY(-22%) scale(1.08)}60%{transform:translateY(4%)}}
 .jhint{font:15px "Patrick Hand",cursive;color:#8a7050;margin:0;text-align:center}
 .jvp .row .btn{padding:6px 14px}
@@ -225,8 +231,8 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
     <button id="jvClose" aria-label="Reposer le bocal">×</button>
     <h2 id="jvName"></h2>
     <div class="speech" id="jvSay"></div>
-    <div class="jstage" id="jstage"><div class="bigjar" id="bigjar"><img src="img/bocal.png" alt=""><img class="dr" id="jvImg" alt=""><span class="nm" id="jvTag"></span><span id="jvSpk"></span></div></div>
-    <p class="jhint">Secoue le bocal en le faisant glisser à gauche et à droite, glisse vers le haut pour le retourner, touche-le pour toquer.</p>
+    <div class="jstage" id="jstage"><div class="bigjar" id="bigjar"><img src="img/bocal.png" alt=""><img class="dr" id="jvImg" alt=""><span class="nm" id="jvTag"></span><span id="jvSpk"></span><i id="jvFog"></i></div></div>
+    <p class="jhint">Secoue le bocal en le faisant glisser à gauche et à droite, glisse vers le haut pour le retourner, touche la vitre pour toquer, et touche le monstre pour le faire fuir !</p>
     <div class="row"><button class="btn" id="jShake">Secouer</button><button class="btn" id="jFlip">Retourner</button><button class="btn" id="jKnock">Toquer</button></div>
   </div>
 </div>
@@ -781,7 +787,7 @@ function jSay(kind){const pool=LINES[kind](jvCur.n).filter(l=>l!==lastLine),t=po
  if(false)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.pitch=kind==='shake'?2:1.7;u.rate=kind==='shake'?1.25:1.05;duck(u);speechSynthesis.speak(u)}catch(e){}}
 function openJar(i){jvCur=jars[i];if(!jvCur)return;$('#jvName').textContent=jvCur.n;$('#jvImg').src=jvCur.img;const tg=$('#jvTag');tg.textContent=jvCur.n;tg.style.fontSize=Math.min(9.5,50/Math.max(4,jvCur.n.length))+'cqw';
  $('#bigjar').className='bigjar';$('#jv').classList.add('on');note(1568,0,.3,.06);note(2093,.05,.4,.04);setTimeout(()=>jSay('idle'),350)}
-function closeJar(){$('#jv').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}}
+function closeJar(){$('#jv').classList.remove('on');$('#jvImg').style.translate='0px 0px';try{speechSynthesis.cancel()}catch(e){}}
 $('#jars').addEventListener('click',e=>{const j=e.target.closest('.jar');if(j)openJar(+j.dataset.j)});
 $('#jars').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const j=e.target.closest('.jar');if(j){e.preventDefault();openJar(+j.dataset.j)}}});
 $('#jvClose').onclick=closeJar;$('#jv').addEventListener('click',e=>{if(e.target.id==='jv')closeJar()});
@@ -796,7 +802,28 @@ st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);jg={x:e.
 st.addEventListener('pointermove',e=>{if(!jg||jg.done)return;const dx=e.clientX-jg.lx;if(Math.abs(e.clientX-jg.x)>8||Math.abs(e.clientY-jg.y)>8)jg.moved=true;
  if(Math.abs(dx)>6){const d=Math.sign(dx);if(jg.dir&&d!==jg.dir)jg.turns++;jg.dir=d;jg.lx=e.clientX}
  if(jg.turns>=2){jg.done=true;jShake()}else if(jg.y-e.clientY>70&&Math.abs(e.clientX-jg.x)<60){jg.done=true;jFlip()}});
-st.addEventListener('pointerup',()=>{if(jg&&!jg.moved&&!jg.done&&performance.now()-jg.t<500)jKnock();jg=null});
+st.addEventListener('pointerup',e=>{if(jg&&!jg.moved&&!jg.done&&performance.now()-jg.t<500){if(!flee(e.clientX,e.clientY))jKnock()}jg=null});
+/* le monstre fuit le doigt */
+let fleeT=0;
+function flee(px,py){const dr=$('#jvImg'),m=dr.getBoundingClientRect(),j=bj.getBoundingClientRect();
+ const cx=m.left+m.width/2,cy=m.top+m.height/2,pad=m.width*.15;
+ if(px<m.left-pad||px>m.right+pad||py<m.top-pad||py>m.bottom+pad)return false;
+ const fl=bj.classList.contains('flip');
+ const gx0=j.left+j.width*(fl?.22:.12),gx1=j.left+j.width*(fl?.88:.78),gy0=j.top+j.height*(fl?.12:.30),gy1=j.top+j.height*(fl?.70:.88);
+ let vx=cx-px,vy=cy-py;const L=Math.hypot(vx,vy)||1;vx=vx/L*j.width*.3;vy=vy/L*j.height*.18;
+ if(Math.abs(vx)<j.width*.12)vx=(cx<j.left+j.width/2?1:-1)*j.width*.25;
+ vx=Math.max(gx0-m.left,Math.min(gx1-m.right,vx));vy=Math.max(gy0-m.top,Math.min(gy1-m.bottom,vy));
+ if(fl){vx=-vx;vy=-vy}
+ const cur=(dr.style.translate||'0px 0px').split(' ').map(parseFloat);
+ dr.classList.add('run');dr.style.translate=`${(cur[0]||0)+vx}px ${(cur[1]||0)+vy}px`;
+ rustle(.25,.2);note(1500,0,.1,.06);note(1900,.08,.1,.06);
+ clearTimeout(fleeT);fleeT=setTimeout(()=>{dr.classList.remove('run');dr.style.translate='0px 0px'},1800);return true}
+/* buée sur la vitre */
+setInterval(()=>{if(!$('#jv').classList.contains('on'))return;if(Math.random()<.45)return;
+ const dr=$('#jvImg'),m=dr.getBoundingClientRect(),j=bj.getBoundingClientRect();if(!j.width)return;
+ let x=(m.left+m.width*(.5+(Math.random()-.5)*.3)-j.left)/j.width*100,y=(m.top+m.height*.45-j.top)/j.height*100;
+ if(bj.classList.contains('flip')){x=100-x;y=100-y}
+ const f=$('#jvFog');f.style.left=x+'%';f.style.top=y+'%';f.classList.remove('on');void f.offsetWidth;f.classList.add('on');rustle(.7,.05)},3000);
 
 
 /* autocollants : à déplacer, agrandir, tourner, supprimer ; collés au moment de valider */
