@@ -795,6 +795,6 @@ function fill(ctx,W,H,x,y,col){if(x<0||y<0||x>=W||y>=H)return false;const im=ctx
  ctx.putImageData(im,0,0);return true}
 }
 </script>
-<script>try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
+<script>try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(n=>caches.delete(n)))}catch(e){}</script>
 </body>
 </html>
