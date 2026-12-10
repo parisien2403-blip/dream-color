@@ -1,4 +1,4 @@
-const CACHE='dream-color-v1';
+const CACHE='dream-color-v2';
 const FILES=["./", "index.html", "manifest.webmanifest", "img/atelier.jpg", "img/bocal.jpg", "img/bocal.png", "img/boul-couleur.png", "img/boulangerie.jpg", "img/bureau.jpg", "img/chambre.jpg", "img/couverture.jpg", "img/fermoir.png", "img/marcel-heureux.jpg", "img/marcel-triste.jpg", "img/pot.jpg", "img/pot.png", "img/pouf-dort.jpg", "img/pouf.jpg", "img/pouf.png", "img/reve-marcel.jpg", "img/sasha-mini.png", "img/sasha.jpg", "img/titre.jpg", "img/village.jpg", "audio/theme.mp3", "audio/village.mp3", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-32.png", "icons/icon-48.png", "icons/icon-512.png", "icons/icon-maskable-192.png", "icons/icon-maskable-512.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});

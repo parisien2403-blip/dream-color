@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dream Color</title>
 <meta name="claude:search" content="Maquette jouable d'une application de coloriage magique pour enfants, Dream Color. Un écran de démarrage façon jeu vidéo, puis une cinématique dans une chambre d'enfant où un livre en cuir s'ouvre ; toute l'aventure se joue ensuite en plein écran dans les pages du livre, qui se tournent d'une scène à l'autre : village à explorer, rêve à colorier au toucher, atelier des cauchemars.">
@@ -155,7 +156,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 </style>
 <div id="opt" role="dialog" aria-modal="true" aria-label="Options"><div class="optc">
   <h2>Options</h2>
-  <button class="tg" id="tVoice" aria-pressed="true">Voix des personnages <b></b></button>
+  <button class="tg" id="tVoice" aria-pressed="false">Voix des personnages <b></b></button>
   <button class="tg" id="tMusic" aria-pressed="true">Musique <b></b></button>
   <button class="tg" id="tFull" aria-pressed="false">Plein écran <b></b></button>
   <div class="row" style="margin-top:6px"><button class="btn alt" id="optClose">Reprendre</button><button class="btn" id="closeBook">Fermer le livre</button></div>
@@ -453,7 +454,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let name='apprenti',voice=true,music=false,ac=null;
+let name='apprenti',voice=false,music=false,ac=null;
 
 /* ---------- son ---------- */
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
