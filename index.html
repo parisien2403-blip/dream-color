@@ -324,9 +324,23 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
     <div class="ill"><img src="img/village.jpg" alt="Le village de Clair-de-Lune, gris, envahi par la brume du vieux clocher"></div>
     <div class="txt">
       <p class="dc" id="introTxt" style="margin:0"></p>
-      <div class="row"><button class="btn" data-go="p-map">Allons voir le village</button></div>
+      <div class="row"><button class="btn" data-go="p-pouf">Tourner la page</button></div>
     </div>
     <p class="pnum">— 1 —</p>
+  </section>
+
+  <style>
+  .ill>img.pfl{inset:0;margin:auto;width:auto;height:auto;max-width:100%;max-height:min(100%,280px);filter:drop-shadow(0 6px 10px #8a6a3a44);-webkit-mask-image:none;mask-image:none;mix-blend-mode:normal;animation:pfl 4s ease-in-out infinite}
+  @keyframes pfl{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -10px;rotate:2deg}}
+  </style>
+  <section class="page" id="p-pouf">
+    <h2>Pouf</h2><span class="orn"></span>
+    <div class="ill"><img class="pfl" src="img/pouf.png" alt="Pouf, le petit nuage de Sasha"></div>
+    <div class="txt">
+      <p class="dc" id="poufTxt" style="margin:0"></p>
+      <div class="row"><button class="btn" data-go="p-map">Allons voir le village</button></div>
+    </div>
+    <p class="pnum">— 2 —</p>
   </section>
 
   <style>
@@ -351,7 +365,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
       <p class="say"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span id="mapTxt"></span></p>
       <div class="row" id="mapAct"></div>
     </div>
-    <p class="pnum">— 2 —</p>
+    <p class="pnum">— 3 —</p>
   </section>
 
   <style>
@@ -391,7 +405,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
       <p class="say"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span id="m2"></span></p>
       <div class="row"><button class="btn" data-go="p-dream">Au lit, et en route !</button></div>
     </div>
-    <p class="pnum">— 3 —</p>
+    <p class="pnum">— 4 —</p>
   </section>
 
   <style>
@@ -430,7 +444,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
       <div class="row"><div class="mini" id="rewardPot" style="width:46px"></div><span>Nouveau pot : <b style="color:#a8701c">Doré-Croissant</b></span></div>
       <div class="row"><button class="btn" data-go="p-breath">Avant de dormir…</button></div>
     </div>
-    <p class="pnum">— 4 —</p>
+    <p class="pnum">— 5 —</p>
   </section>
 
   <style>
@@ -447,7 +461,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
       <p class="sub">Quand Pouf gonfle, tu inspires. Quand il dégonfle, tu souffles.</p>
       <div class="row"><button class="btn" data-go="p-map">Le matin, au village…</button></div>
     </div>
-    <p class="pnum">— 5 —</p>
+    <p class="pnum">— 6 —</p>
   </section>
 
   <style>
@@ -653,6 +667,7 @@ function palette(el,onPick){el.innerHTML=pots.map(p=>`<button class="sw" title="
 const done={marcel:false};
 const enter={
  'p-garde'(){say("Dream Color. Écris ton prénom dans le livre, et l'aventure peut commencer.")},
+ 'p-pouf'(){const t=`La toute première nuit où Sasha est entré dans un rêve, il a trouvé un petit nuage perdu, tout seul au milieu du ciel. Quand le rêve s'est terminé, le petit nuage n'a pas voulu s'en aller : il s'est accroché au pyjama de Sasha et l'a suivi jusque dans sa chambre. Sasha l'a appelé Pouf, à cause du petit bruit qu'il fait quand il se pose. Depuis, Pouf le suit partout. Il dort dans un panier de l'atelier, il connaît tous les secrets de la nuit… et il est très content de te rencontrer, ${name} !`;$('#poufTxt').textContent=t;say(t)},
  'p-intro'(){const t=`Il était une fois un petit village appelé Clair-de-Lune. Depuis quelques nuits, une brume grise sortait du vieux clocher et avalait les couleurs des rêves. Au matin, tout le monde se réveillait triste et fatigué. Mais Sasha avait un secret : il savait entrer dans les rêves des autres. Et cette nuit, ${name}, il avait besoin d'un apprenti…`;$('#introTxt').textContent=t;say(t)},
  'p-map'(){renderMap();placeWalker(0);const t=done.marcel?`Regarde, ${name} : la boulangerie a retrouvé ses couleurs ! Le village commence à revivre.`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=t;$('#mapAct').innerHTML='';say(t)},
  'p-atelier'(){const t=jars.length?`Regarde, ${name} ! ${jars[jars.length-1].n} est tout petit dans son bocal. Touche un bocal pour le voir de plus près… il a des choses à te dire !`:pots.includes(special)?`Le pot Doré-Croissant est rangé avec les autres. Ta palette grandit à chaque rêve sauvé !`:`Bienvenue dans l'atelier, ${name} ! Ici, on range les pots de peinture de rêves… et les bocaux à cauchemars.`;$('#atelierTxt').textContent=t;say(t);
