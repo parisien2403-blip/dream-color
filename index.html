@@ -126,6 +126,16 @@ button{font:inherit}
 
 <style>
 #magic{position:fixed;inset:0;z-index:60;pointer-events:none}
+#book{transition:opacity .6s,transform .45s cubic-bezier(.3,.8,.3,1)!important}
+#wkb{position:fixed;left:50%;bottom:0;z-index:59;width:min(100vw,760px);translate:-50% 105%;transition:translate .45s cubic-bezier(.3,.8,.3,1);padding:clamp(8px,1.4vmin,14px) clamp(6px,1.2vmin,12px) max(10px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:repeating-linear-gradient(92deg,#0000 0 7px,#2a14081a 7px 9px,#0000 9px 23px,#ffffff0d 23px 25px),linear-gradient(180deg,#6b3f1c,#4a2a12);box-shadow:inset 0 2px 0 #c8902a,inset 0 0 0 1px #2a1408,0 -8px 24px #0008;display:flex;flex-direction:column;gap:clamp(5px,.9vmin,8px);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#wkb.on{translate:-50% 0}
+#wkb .r{display:flex;justify-content:center;gap:clamp(4px,.8vmin,7px)}
+#wkb button{flex:0 0 auto;width:min(9vw,66px);height:clamp(40px,6.6vh,54px);border:0;border-radius:9px;padding:0;cursor:pointer;font:700 clamp(18px,3.2vmin,26px) "Cinzel Decorative",serif;color:#f0c75e;text-shadow:0 -1px 0 #3b1f08,0 1px 0 #ffe9a866;background:repeating-linear-gradient(88deg,#0000 0 5px,#5a32141f 5px 6px,#0000 6px 14px,#ffffff12 14px 15px),radial-gradient(ellipse at 30% 25%,#c98a4e,#9a5f2c 60%,#7a4620);box-shadow:inset 0 1px 0 #e8b47a,inset 0 -3px 0 #5a3214,0 3px 0 #2a1408,0 4px 6px #0006;transition:transform .08s,box-shadow .08s}
+#wkb button:active,#wkb button.pr{transform:translateY(3px);box-shadow:inset 0 1px 0 #e8b47a,inset 0 -1px 0 #5a3214,0 0 0 #2a1408,0 1px 2px #0006}
+#wkb .w15{width:min(14vw,100px)}
+#wkb .ok{width:min(20vw,140px);color:#3b1f08;text-shadow:0 1px 0 #ffe9a8;background:radial-gradient(ellipse at 30% 25%,#ffe08a,#d9a83a 60%,#b07d1c);box-shadow:inset 0 1px 0 #fff1b8,inset 0 -3px 0 #7a5410,0 3px 0 #2a1408,0 4px 6px #0006}
+.exl input[readonly]{cursor:pointer}
+
 h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 60%,#7a4d12 100%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 5s linear infinite}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:-50% 0}}
 .page.on.fresh .ill>img,.page.on.fresh .ill>.breath{animation:drawIn 1.8s ease-out both}
@@ -276,6 +286,12 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
 .prog i{display:block;height:100%;width:0;background:#c8902a;transition:width .4s}
 .ctl button{width:42px;height:42px;background:#2b1a0f99}
 </style>
+<div id="wkb" role="group" aria-label="Clavier" aria-hidden="true">
+<div class="r"><button>A</button><button>Z</button><button>E</button><button>R</button><button>T</button><button>Y</button><button>U</button><button>I</button><button>O</button><button>P</button></div>
+<div class="r"><button>Q</button><button>S</button><button>D</button><button>F</button><button>G</button><button>H</button><button>J</button><button>K</button><button>L</button><button>M</button></div>
+<div class="r"><button>W</button><button>X</button><button>C</button><button>V</button><button>B</button><button>N</button><button>-</button><button class="w15" data-k="del" aria-label="Effacer">⌫</button></div>
+<div class="r"><button>É</button><button>È</button><button>Ê</button><button>Ë</button><button>Ï</button><button>Ç</button><button class="ok" data-k="ok">OK</button></div>
+</div>
 <div id="book"><div id="pages"><div id="leather" aria-hidden="true"></div><div id="leftp" class="endp" aria-hidden="true"></div><img id="bclasp" src="img/fermoir.png" alt="" aria-hidden="true"><nav id="ribs" aria-label="Marque-pages"><button class="rib r1" data-go="p-map">Village</button><button class="rib r2" data-go="p-atelier">Atelier</button><button class="rib r4" id="optRib" aria-haspopup="dialog">Options</button></nav>
 
   <style>
@@ -291,7 +307,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
     <span class="orn"></span>
     <div class="ill"><img src="img/titre.jpg" alt="Sasha sur son nuage Pouf colorie le village avec un arc-en-ciel"></div>
     <form class="txt" id="fName">
-      <div class="exl"><label for="name">Ce livre appartient à</label><input id="name" maxlength="16" autocomplete="off" placeholder="ton prénom"></div>
+      <div class="exl"><label for="name">Ce livre appartient à</label><input id="name" maxlength="16" autocomplete="off" placeholder="ton prénom" readonly inputmode="none"></div>
       <div class="row"><button class="btn" type="submit">Commencer l'histoire</button></div>
     </form>
   </section>
@@ -599,6 +615,20 @@ function setLeft(pgEl){const lp=$('#leftp');const c=pgEl.cloneNode(true);const s
 function openBook(){$('#book').classList.add('on');show('p-garde',false)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
 $('#fName').addEventListener('submit',e=>{e.preventDefault();const v=$('#name').value.trim();if(v)name=v;$('#book').classList.add('ribs-on');show('p-intro')});
+
+/* ---------- clavier en bois ---------- */
+(()=>{const kb=$('#wkb'),inp=$('#name'),bk=$('#book');let open=false;
+ function tock(){if(!music)return;const a=audio();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(420+Math.random()*60,t);o.frequency.exponentialRampToValueAtTime(160,t+.06);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.1)}
+ function lift(){const k=innerHeight-kb.offsetHeight,r=inp.getBoundingClientRect(),cur=new DOMMatrix(getComputedStyle(bk).transform).m42,d=r.bottom-cur+70-k;bk.style.transform=d>0?`translateY(${-d}px)`:''}
+ function show(){if(open)return;open=true;kb.classList.add('on');kb.setAttribute('aria-hidden','false');inp.classList.add('kbon');requestAnimationFrame(lift)}
+ function hide(){if(!open)return;open=false;kb.classList.remove('on');kb.setAttribute('aria-hidden','true');bk.style.transform='';inp.blur()}
+ inp.addEventListener('pointerdown',e=>{e.preventDefault();show()});inp.addEventListener('focus',show);
+ kb.addEventListener('pointerdown',e=>{e.preventDefault();const b=e.target.closest('button');if(!b)return;b.classList.add('pr');setTimeout(()=>b.classList.remove('pr'),120);tock();
+  const k=b.dataset.k,v=inp.value;if(k==='ok'){hide();return}if(k==='del'){inp.value=v.slice(0,-1);return}
+  if(v.length>=16)return;const c=b.textContent,first=!v||/[- ]$/.test(v);inp.value=v+(first?c:c.toLowerCase())});
+ document.addEventListener('pointerdown',e=>{if(open&&!kb.contains(e.target)&&e.target!==inp)hide()},true);
+ addEventListener('resize',()=>{if(open)requestAnimationFrame(lift)});
+})();
 
 /* ---------- pots de peinture ---------- */
 const pots=[
