@@ -156,8 +156,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 </style>
 <div id="opt" role="dialog" aria-modal="true" aria-label="Options"><div class="optc">
   <h2>Options</h2>
-  <button class="tg" id="tVoice" aria-pressed="false">Voix des personnages <b></b></button>
-  <button class="tg" id="tMusic" aria-pressed="true">Musique <b></b></button>
+    <button class="tg" id="tMusic" aria-pressed="true">Musique <b></b></button>
   <button class="tg" id="tFull" aria-pressed="false">Plein écran <b></b></button>
   <div class="row" style="margin-top:6px"><button class="btn alt" id="optClose">Reprendre</button><button class="btn" id="closeBook">Fermer le livre</button></div>
 </div></div>
@@ -464,8 +463,7 @@ const chime=()=>{const r=[784,880,988,1175,1319][Math.random()*5|0];note(r);note
 const fanfare=()=>[523,659,784,1047].forEach((f,i)=>note(f,i*.14,.5,.14));
 let mt=null;const scale=[262,294,330,392,440,523,587];
 function musicTick(){if(!music)return;const f=scale[Math.random()*7|0];note(f,0,1.8,.04);note(f/2,0,2.2,.03);mt=setTimeout(musicTick,950)}
-function say(t){if(!voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.95;u.pitch=1.1;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('fr'));if(v)u.voice=v;duck(u);speechSynthesis.speak(u)}catch(e){}}
-$('#tVoice').onclick=e=>{e.stopPropagation();voice=!voice;$('#tVoice').setAttribute('aria-pressed',voice);if(!voice)try{speechSynthesis.cancel()}catch(x){}};
+function say(t){return;if(!voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.95;u.pitch=1.1;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('fr'));if(v)u.voice=v;duck(u);speechSynthesis.speak(u)}catch(e){}}
 /* musiques : boucles sans coupure, fondu enchaîné d'une page à l'autre */
 const TRACKS={theme:{url:'audio/theme.mp3'},village:{url:'audio/village.mp3'}};
 const PAGE_TRACK={'p-map':'village','p-matin':'village'};
@@ -734,7 +732,7 @@ const LINES={
  knock:n=>[`Toc toc ? Qui est là ?`,`Hé ! Pas si fort, j'essaie de dormir !`,`Tu viens me libérer ? Non ? Dommage…`,`Aïe ! Mes oreilles !`]};
 let jvCur=null,lastLine='';
 function jSay(kind){const pool=LINES[kind](jvCur.n).filter(l=>l!==lastLine),t=pool[Math.random()*pool.length|0];lastLine=t;const b=$('#jvSay');b.textContent=t;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
- if(voice)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.pitch=kind==='shake'?2:1.7;u.rate=kind==='shake'?1.25:1.05;duck(u);speechSynthesis.speak(u)}catch(e){}}
+ if(false)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.pitch=kind==='shake'?2:1.7;u.rate=kind==='shake'?1.25:1.05;duck(u);speechSynthesis.speak(u)}catch(e){}}
 function openJar(i){jvCur=jars[i];if(!jvCur)return;$('#jvName').textContent=jvCur.n;$('#jvImg').src=jvCur.img;const tg=$('#jvTag');tg.textContent=jvCur.n;tg.style.fontSize=Math.min(9.5,50/Math.max(4,jvCur.n.length))+'cqw';
  $('#bigjar').className='bigjar';$('#jv').classList.add('on');note(1568,0,.3,.06);note(2093,.05,.4,.04);setTimeout(()=>jSay('idle'),350)}
 function closeJar(){$('#jv').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}}
