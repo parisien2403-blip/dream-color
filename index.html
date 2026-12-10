@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dream Color</title>
+<meta name="claude:search" content="Maquette jouable d'une application de coloriage magique pour enfants, Dream Color. Un écran de démarrage façon jeu vidéo, puis une cinématique dans une chambre d'enfant où un livre en cuir s'ouvre ; toute l'aventure se joue ensuite en plein écran dans les pages du livre, qui se tournent d'une scène à l'autre : village à explorer, rêve à colorier au toucher, atelier des cauchemars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Fredoka:wght@500;600;700&family=Patrick+Hand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: conte du soir, chaleureux, magique
+   IDEA: un vieux livre en cuir dont les pages s'animent
+   PICTURE: la chambre, le livre qui s'ouvre, puis les illustrations sur des pages de parchemin
+   COLOUR and TYPE: cuir brun, parchemin, or, encre sépia ; Cinzel Decorative pour le titre, Fredoka + Nunito
+   LAYOUT: plein écran sans défilement ; paysage = double page, portrait = image en haut, texte en bas */
+:root{--leather:#4a2a17;--paper:#f6ebd3;--ink:#3b2a1a;--gold:#c8902a;--blue:#2d3a7c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#120b06;color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<!-- Commandes son -->
+<style>
+.ctl{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:100;display:flex;gap:8px}
+.ctl button{width:46px;height:46px;border-radius:50%;border:2px solid #e9c46a;background:#2b1a0fcc;color:#f7e2a8;display:grid;place-items:center;cursor:pointer}
+.ctl button[aria-pressed=false]{opacity:.5}
+.ctl svg{width:22px;height:22px}
+</style>
+
+
+<!-- ÉCRAN DE DÉMARRAGE -->
+<style>
+#start{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;cursor:pointer;background:#120b06 url(img/chambre.jpg) center/cover;transition:opacity 1s}
+#start::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#120b0655 0%,#120b06ee 75%);backdrop-filter:blur(3px)}
+#start>div{position:relative;padding:20px}
+.logo{font:700 clamp(48px,12vw,120px)/.95 "Cinzel Decorative",serif;margin:0;background:linear-gradient(180deg,#fff6c9 0%,#f0c75e 40%,#a8701c 55%,#f7dc84 75%,#c8902a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3b220f) drop-shadow(0 0 24px #f0c75e66);animation:glowT 3s ease-in-out infinite}
+@keyframes glowT{50%{filter:drop-shadow(0 3px 0 #3b220f) drop-shadow(0 0 40px #f0c75eaa)}}
+.tag{font:600 clamp(16px,3vw,24px) Fredoka,sans-serif;color:#f7e2a8;margin:14px 0 40px;letter-spacing:.02em}
+.press{font:600 clamp(18px,3.4vw,26px) Fredoka,sans-serif;color:#fff;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+#start>.stars{position:absolute;inset:0;padding:0;pointer-events:none;overflow:hidden}
+.stars i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff6d6;box-shadow:0 0 calc(var(--s)*2) calc(var(--s)*.6) #ffd76a99;opacity:0;animation:tw var(--d) ease-in-out var(--dl) infinite}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1)}55%{opacity:.9;transform:scale(1.15)}}
+.stars b{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff3c4;box-shadow:0 0 4px #ffd76a;opacity:.5;animation:dr var(--d) linear var(--dl) infinite}
+@keyframes dr{from{transform:translateY(0);opacity:0}15%{opacity:.7}to{transform:translateY(-120px);opacity:0}}
+.logo{position:relative}
+.logo::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff8 50%,transparent 65%) -150% 0/60% 100% no-repeat;-webkit-background-clip:text;background-clip:text;animation:sweep 4.5s ease-in-out 1s infinite;pointer-events:none}
+@keyframes sweep{to{background-position:250% 0}}
+</style>
+<div id="start" role="button" tabindex="0" aria-label="Touche pour commencer">
+  <div class="stars" id="stars"></div>
+  <div>
+    <h1 class="logo">Dream<br>Color</h1>
+    <p class="tag">Les aventures de Sasha, Gardien des Rêves</p>
+    <p class="press">Touche pour commencer</p>
+  </div>
+</div>
+
+<!-- CINÉMATIQUE -->
+<style>
+#cine{position:fixed;inset:0;z-index:40;background:#000;overflow:hidden;display:none}
+#cine.on{display:block}
+.scene{position:absolute;left:0;top:0;width:1152px;height:864px;transform-origin:0 0}
+.cam{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.layer{position:absolute;inset:0;transition:opacity 1.2s ease}
+.layer>img{position:absolute;inset:0;width:100%;height:100%}
+#layB{opacity:0;perspective:1600px;perspective-origin:569px 438px}
+.firstp{position:absolute;left:308px;top:105px;width:522px;height:667px;background:radial-gradient(ellipse at 40% 45%,#fbf4e3,#ecdcb6 80%,#d9c194);box-shadow:inset 8px 0 18px #8a6a3a55}
+.cover{position:absolute;left:296px;top:95px;width:572px;height:687px;transform-origin:10px 50%;transform-style:preserve-3d;transition:transform 2.2s cubic-bezier(.45,.05,.3,1)}
+.cover.open{transform:rotateY(-172deg)}
+#clasp{position:absolute;left:752px;top:380px;width:120px;height:106px;transform-origin:80px 53px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+#clasp.off{transform:translateX(34px) rotateY(60deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face img{width:100%;height:100%;display:block}
+.back{transform:rotateY(180deg);border-radius:4px;background:linear-gradient(90deg,#2b1709,#4a2a17 12%,#5a3420 50%,#3a2010);box-shadow:inset 0 0 0 10px #4a2a17,inset 0 0 0 12px #c8902a,inset 0 0 40px #0008}
+.cvtitle{position:absolute;left:0;right:0;top:150px;text-align:center;opacity:0;transition:opacity 1.6s ease}
+.cvtitle.on{opacity:1}
+.cvtitle b{display:block;font:700 76px/.95 "Cinzel Decorative",serif;background:linear-gradient(180deg,#fff6c9 0%,#f0c75e 40%,#a8701c 55%,#f7dc84 75%,#c8902a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #2a1608) drop-shadow(0 -1px 0 #ffe9a866)}
+.cvtitle span{display:block;width:180px;height:2px;margin:18px auto;background:linear-gradient(90deg,transparent,#e0b04a,transparent)}
+.cvtitle i{font:600 22px Fredoka,sans-serif;color:#e8c77a;font-style:normal;text-shadow:0 1px 0 #2a1608}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(ellipse,#ffd76a99 0%,#ffd76a33 45%,transparent 70%);mix-blend-mode:screen;animation:gl 2.6s ease-in-out infinite;pointer-events:none;transition:opacity 1.4s}
+@keyframes gl{50%{transform:scale(1.15);filter:brightness(1.4)}}
+#cvtitle.on{opacity:1!important}
+.bulb{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0%,#ffe08acc 22%,#ffb34755 50%,transparent 70%);mix-blend-mode:screen;animation:tw2 var(--d) ease-in-out var(--dl) infinite;pointer-events:none}
+@keyframes tw2{0%,100%{opacity:.3;transform:scale(.65)}50%{opacity:1;transform:scale(1.3)}}
+.bsp{position:absolute;width:14px;height:14px;margin:-7px;background:#ffc04a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 5px #ff8a1a) drop-shadow(0 0 12px #ff9a20);animation:rise var(--d) ease-out var(--dl) infinite;opacity:0;pointer-events:none}
+@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),-70px) scale(1.1) rotate(180deg)}}
+#bookGlow{position:absolute;left:560px;top:455px;width:220px;height:150px;border-radius:50%;background:radial-gradient(ellipse,#ffa64055 0%,#ff8a1a22 45%,transparent 70%);mix-blend-mode:screen;animation:gl 2.8s ease-in-out infinite;pointer-events:none}
+.caption{position:absolute;left:0;right:0;bottom:8%;text-align:center;font:600 clamp(18px,3.2vw,28px) Fredoka,sans-serif;color:#fff3d6;text-shadow:0 2px 12px #000;opacity:0;transition:opacity 1s}
+.caption.on{opacity:1}
+#skip{position:absolute;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:3;background:#0008;color:#fff;border:1px solid #fff6;border-radius:99px;padding:10px 18px;min-height:44px;cursor:pointer}
+#gflash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#fff6d8 0%,#ffd76acc 30%,#c8902a55 60%,transparent 80%);transition:opacity .5s}
+#layA,#layB{transition:opacity 1.2s ease,filter .8s ease}
+#flash{position:absolute;inset:0;background:var(--paper);opacity:0;pointer-events:none;transition:opacity .9s}
+</style>
+<div id="cine">
+  <div class="scene" id="scene"><div class="cam" id="cam">
+    <div class="layer" id="layA"><img src="img/chambre.jpg" alt=""><div id="bulbs"></div><div id="bsp"></div><div class="glow" style="left:605px;top:480px;width:110px;height:80px"></div></div>
+    <div class="layer" id="layB"><img src="img/bureau.jpg" alt="">
+      <div class="firstp"></div>
+      <div class="cover" id="cover">
+        <div class="face"><img src="img/couverture.jpg" alt=""><div class="glow" id="cvtitle" style="left:90px;top:80px;width:400px;height:300px;opacity:0"></div></div>
+        <div class="face back"></div>
+      </div>
+      <img id="clasp" src="img/fermoir.png" alt="">
+    </div>
+  </div></div>
+  <p class="caption" id="caption"></p>
+  <div id="flash"></div><div id="gflash"></div>
+  <button id="skip">Passer ›</button>
+</div>
+
+
+<style>
+#magic{position:fixed;inset:0;z-index:60;pointer-events:none}
+h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 60%,#7a4d12 100%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 5s linear infinite}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-50% 0}}
+.page.on.fresh .ill>img,.page.on.fresh .ill>.breath{animation:drawIn 1.8s ease-out both}
+@keyframes drawIn{0%{opacity:0;filter:sepia(.18) saturate(.95) brightness(1.35) blur(5px)}60%{opacity:1;filter:sepia(.18) saturate(1.1) brightness(1.12) blur(0)}100%{opacity:1;filter:sepia(.18) saturate(.95)}}
+.page.on.fresh .ill>.fit{animation:fadeIn 1.4s ease-out both}
+@keyframes fadeIn{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
+.page.on.fresh .txt>*,.page.on.fresh h2,.page.on.fresh .sub{-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent 60%);mask-image:linear-gradient(90deg,#000 40%,transparent 60%);-webkit-mask-size:300% 100%;mask-size:300% 100%;animation:ink 1.6s ease-out both}
+.page.on.fresh .txt>*:nth-child(2){animation-delay:.35s}.page.on.fresh .txt>*:nth-child(3){animation-delay:.7s}.page.on.fresh .txt>*:nth-child(n+4){animation-delay:1s}
+@keyframes ink{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.btn{position:relative}
+.btn:not(:disabled){animation:pulseB 2.8s ease-in-out infinite}
+@keyframes pulseB{50%{box-shadow:0 0 14px #f0c75e88}}
+</style>
+<canvas id="magic" aria-hidden="true"></canvas>
+
+
+<!-- OPTIONS -->
+<style>
+#opt{position:fixed;inset:0;z-index:58;display:none;place-items:center;background:#120b0699}
+#opt.on{display:grid;animation:fadeIn .3s}
+.optc{width:min(88vw,360px);padding:22px 22px 16px;border-radius:8px;background:radial-gradient(ellipse at 50% 40%,#fcf6e8,#f1e2c2 75%);box-shadow:0 20px 50px #000c,inset 0 0 0 3px #c8902a66;display:flex;flex-direction:column;gap:10px}
+.optc h2{margin:0 0 4px}
+.tg{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:6px 12px;border:2px dashed #b8955a;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:none;font:22px "Patrick Hand",cursive;color:#3b2a1a;cursor:pointer}
+.tg b{font:700 16px Fredoka,sans-serif;padding:4px 12px;border-radius:99px;background:#d9c7a0;color:#5a3a1a}
+.tg[aria-pressed=true] b{background:#c8902a;color:#fff8e6}
+.tg[aria-pressed=true] b::after{content:"Oui"}.tg[aria-pressed=false] b::after{content:"Non"}
+.optc .btn::after{content:""}
+</style>
+<div id="opt" role="dialog" aria-modal="true" aria-label="Options"><div class="optc">
+  <h2>Options</h2>
+  <button class="tg" id="tVoice" aria-pressed="true">Voix des personnages <b></b></button>
+  <button class="tg" id="tMusic" aria-pressed="true">Musique <b></b></button>
+  <button class="tg" id="tFull" aria-pressed="false">Plein écran <b></b></button>
+  <div class="row" style="margin-top:6px"><button class="btn alt" id="optClose">Reprendre</button><button class="btn" id="closeBook">Fermer le livre</button></div>
+</div></div>
+
+
+<!-- COLORIAGE EN GRAND -->
+<style>
+#cm{position:fixed;inset:0;z-index:57;display:none;flex-direction:column;background:radial-gradient(ellipse at 50% 40%,#fcf6e8,#f1e2c2 80%)}
+#cm.on{display:flex;animation:fadeIn .35s}
+#cm .cstage{flex:1 1 0;min-height:0;position:relative;display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) 8px 6px}
+#cm .cbar{flex:none;display:flex;flex-direction:column;gap:6px;align-items:center;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:#efe0bf;border-top:2px solid #c8a26a;box-shadow:0 -6px 16px #8a6a3a33}
+#cm .pal{flex-wrap:nowrap;max-width:100%;overflow-x:auto}
+#cm .sw{width:clamp(34px,9vw,56px);flex:none}
+#cm .btn{padding:4px 16px;min-height:44px}
+#cmHint{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));margin:auto;max-width:520px;display:flex;gap:10px;align-items:center;background:#fffaf0ee;border:2px solid #c8a26a;border-radius:18px;padding:6px 14px 6px 6px;font:clamp(16px,2.6vmin,21px)/1.25 "Patrick Hand",cursive;color:#3b2a1a;box-shadow:0 4px 14px #0003;transition:opacity .6s,transform .6s;z-index:3}
+#cmHint img{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none}
+#cmHint.off{opacity:0;transform:translateY(-12px);pointer-events:none}
+</style>
+<div id="cm" role="dialog" aria-modal="true" aria-label="Colorier le rêve en grand">
+  <div class="cstage" id="cstage"><div id="cmHint"><img src="img/sasha.jpg" alt=""><span>Pince avec deux doigts pour agrandir le dessin, et fais-le glisser pour te déplacer. Touche une zone pour la colorier !</span></div></div>
+  <div class="cbar"><div class="pal" id="pal3"></div><div class="row"><button class="btn alt" id="undo2">Annuler</button><button class="btn" id="cmClose">Revenir au livre</button><button class="btn" id="finish2" style="display:none">Le rêve est réparé</button></div></div>
+</div>
+
+<!-- BOCAL EN GRAND -->
+<style>
+#jv{position:fixed;inset:0;z-index:55;display:none;place-items:center;background:#120b06cc;backdrop-filter:blur(4px)}
+#jv.on{display:grid;animation:fadeIn .4s}
+.jvp{position:relative;width:min(94vw,calc(100dvh*.66));height:min(96dvh,calc(94vw/.66));display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4vmin,12px);padding:clamp(14px,3vmin,30px);border-radius:8px;background:radial-gradient(ellipse at 50% 40%,#fcf6e8 0%,#f4e7c9 60%,#e6d2a8 100%);box-shadow:0 20px 60px #000c,inset 0 0 50px #a0783a44}
+.jvp h2{margin:0}
+.speech{position:relative;max-width:92%;background:#fffaf0;border:2px solid #3b1f08;border-radius:22px 22px 22px 6px;padding:8px 16px;font:clamp(18px,2.8vmin,24px)/1.25 "Patrick Hand",cursive;color:#3b1f08;text-align:center;min-height:2.6em;display:grid;place-items:center;transform-origin:20% 100%}
+.speech.pop{animation:popS .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes popS{from{transform:scale(.6);opacity:0}}
+.jstage{flex:1 1 0;min-height:0;width:100%;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none}
+.bigjar{position:relative;height:100%;max-width:100%;aspect-ratio:320/459;isolation:isolate;container-type:inline-size;transition:transform .7s cubic-bezier(.5,-0.2,.4,1.3)}
+.bigjar>img{width:100%;height:100%;display:block;pointer-events:none}
+.bigjar .dr{position:absolute;left:14%;top:46%;width:52%;mix-blend-mode:multiply;pointer-events:none;transition:top .6s cubic-bezier(.6,0,.4,1.4);animation:wob 2.6s ease-in-out infinite}
+.bigjar .nm{position:absolute;left:75%;top:40%;transform:translate(-50%,-50%) rotate(66deg);white-space:nowrap;font-family:"Patrick Hand",cursive;color:#3b1f08;line-height:1}
+.bigjar.flip{transform:rotate(180deg)}
+.bigjar.flip .dr{top:18%}
+.bigjar.shake{animation:jshake .7s ease-in-out}
+.bigjar.shake .dr{animation:dshake .7s ease-in-out}
+@keyframes jshake{0%,100%{translate:0}15%{translate:-18px 0;rotate:-8deg}30%{translate:16px 0;rotate:7deg}45%{translate:-14px 0;rotate:-6deg}60%{translate:12px 0;rotate:5deg}80%{translate:-6px 0;rotate:-2deg}}
+@keyframes dshake{0%,100%{transform:none}20%{transform:translate(20%,-14%) rotate(25deg)}40%{transform:translate(-22%,8%) rotate(-30deg)}60%{transform:translate(18%,-10%) rotate(20deg)}80%{transform:translate(-10%,4%) rotate(-10deg)}}
+.bigjar.knock .dr{animation:jump .5s ease-out}
+@keyframes jump{30%{transform:translateY(-22%) scale(1.08)}60%{transform:translateY(4%)}}
+.jhint{font:15px "Patrick Hand",cursive;color:#8a7050;margin:0;text-align:center}
+.jvp .row .btn{padding:6px 14px}
+.jvp .btn::after{content:""}
+#jv .bigjar>img.dr,.jar>img.dr{height:auto}
+#jvClose{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:2px solid #b8955a;background:#fbf3e0;color:#5a2f0c;font:26px/1 "Patrick Hand",cursive;cursor:pointer}
+.jar{cursor:pointer}
+</style>
+<div id="jv" role="dialog" aria-modal="true" aria-label="Bocal à cauchemar">
+  <div class="jvp">
+    <button id="jvClose" aria-label="Reposer le bocal">×</button>
+    <h2 id="jvName"></h2>
+    <div class="speech" id="jvSay"></div>
+    <div class="jstage" id="jstage"><div class="bigjar" id="bigjar"><img src="img/bocal.png" alt=""><img class="dr" id="jvImg" alt=""><span class="nm" id="jvTag"></span></div></div>
+    <p class="jhint">Secoue le bocal en le faisant glisser à gauche et à droite, glisse vers le haut pour le retourner, touche-le pour toquer.</p>
+    <div class="row"><button class="btn" id="jShake">Secouer</button><button class="btn" id="jFlip">Retourner</button><button class="btn" id="jKnock">Toquer</button></div>
+  </div>
+</div>
+
+<!-- LE LIVRE : une seule page à la fois -->
+<style>
+#book{position:fixed;inset:0;display:grid;place-items:center;padding:max(6px,1.2vmin);padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 45%,#0000 35%,#120b06aa 100%),url(img/bureau.jpg) center/cover #3a2010;opacity:0;transition:opacity .6s}
+#book.on{opacity:1}
+#book{padding-left:0;padding-right:max(48px,5vmin);justify-items:end}
+#pages{position:relative;height:calc(100% - 20px);width:min(100%,calc((100dvh - 2*max(6px,1.2vmin) - 20px)*.74));perspective:2400px;isolation:isolate}
+#leather{position:absolute;inset:-12px -16px -14px calc(-100% - 16px);z-index:-2;border-radius:6px 16px 16px 6px;background:radial-gradient(ellipse at 30% 25%,#8a5530,#5a321b 55%,#3a1f0f);box-shadow:0 22px 50px #000d,inset 0 0 0 5px #4a2a17,inset 0 0 0 7px #c8902a,inset 0 0 0 9px #4a2a17,inset 0 0 0 10px #c8902a88,inset 0 0 40px #000a}
+#leather::before{content:"";position:absolute;left:calc(50% - 14px);top:-4px;bottom:-4px;width:28px;background:linear-gradient(90deg,#3a1f0f,#2a1608 50%,#3a1f0f)}
+#leather::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 100% 0,#e0b04a 0 14px,transparent 15px),radial-gradient(circle at 100% 100%,#e0b04a 0 14px,transparent 15px),radial-gradient(circle at 0 0,#e0b04a 0 14px,transparent 15px),radial-gradient(circle at 0 100%,#e0b04a 0 14px,transparent 15px);opacity:.85}
+#pages::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:3px 8px 8px 3px;background:#efe2c4;box-shadow:2px 2px 0 #e3d3ae,4px 3px 0 #f1e5c8,6px 5px 0 #d8c59c,8px 6px 0 #efe2c4,10px 8px 0 #cdb98f,12px 9px 6px #0006}
+#leftp{position:absolute;top:0;bottom:0;right:100%;width:100%;z-index:0;pointer-events:none;border-radius:8px 3px 3px 8px;overflow:hidden;box-shadow:-2px 2px 0 #e3d3ae,-4px 3px 0 #f1e5c8,-6px 5px 0 #d8c59c,-8px 6px 0 #efe2c4,-10px 8px 0 #cdb98f,-12px 9px 6px #0006}
+#leftp.endp{background:radial-gradient(circle at 20% 20%,#e0b04a 0 2px,transparent 3px) 0 0/46px 46px,radial-gradient(circle at 70% 60%,#f0c75e 0 1.5px,transparent 2.5px) 0 0/34px 34px,radial-gradient(ellipse at 60% 50%,#2a3a7a,#151d45 80%);box-shadow:inset 0 0 0 14px #1a2350,inset 0 0 0 16px #c8902a,inset -22px 0 30px -10px #000a,-2px 2px 0 #e3d3ae,-4px 3px 0 #f1e5c8,-6px 5px 0 #d8c59c,-8px 6px 0 #efe2c4,-10px 8px 0 #cdb98f,-12px 9px 6px #0006}
+#leftp.endp::after{content:"Dream Color";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 clamp(22px,4vmin,40px) "Cinzel Decorative",serif;color:#e0b04a;opacity:.55}
+#leftp .page{display:flex;border-radius:8px 3px 3px 8px;box-shadow:inset -18px 0 30px -18px #8a6a3a88,inset 0 0 60px #a0783a33;animation:none!important}
+#leftp .page *{animation:none!important}
+#leftp::before{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(90deg,#0000 70%,#5a3a1a33);pointer-events:none}
+#bclasp{position:absolute;right:calc(-1 * clamp(46px,6.5vmin,70px));top:52%;width:clamp(56px,8vmin,84px);transform:translateY(-50%) scaleX(-1) rotate(-6deg);z-index:7;filter:drop-shadow(-2px 3px 3px #0008);pointer-events:none}
+#ribs{position:absolute;right:-46px;top:8%;display:none;flex-direction:column;gap:10px;z-index:8}
+#book.ribs-on #ribs{display:flex}
+.rib{width:34px;height:clamp(84px,13vh,120px);border:0;padding:10px 0 18px;cursor:pointer;color:#fff8e6;font:clamp(14px,2vmin,17px) "Patrick Hand",cursive;writing-mode:vertical-rl;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);box-shadow:inset 6px 0 8px -4px #0006;transition:transform .3s;transform:translateX(-10px)}
+.rib:hover,.rib[aria-current=true]{transform:translateX(0)}
+.rib:focus-visible{outline:2px solid #ffd76a;outline-offset:-4px}
+.rib.r4{background:linear-gradient(90deg,#24584a,#2f7a63)}
+.rib.r1{background:linear-gradient(90deg,#2b4a8a,#3d63b0)}.rib.r2{background:linear-gradient(90deg,#8a2b2b,#b04040)}.rib.r3{background:linear-gradient(90deg,#4d2b7a,#7244a8)}
+.page{position:absolute;inset:0;display:none;flex-direction:column;border-radius:3px 8px 8px 3px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#fcf6e8 0%,#f4e7c9 60%,#e6d2a8 100%);box-shadow:inset 18px 0 30px -18px #8a6a3a88,inset 0 0 60px #a0783a33;transform-origin:left center;backface-visibility:hidden;padding:clamp(18px,4vmin,44px) clamp(16px,4.5vmin,48px) clamp(12px,2.6vmin,26px)}
+.page.on{display:flex;z-index:1}
+.page.turn{z-index:5;animation:turn .95s cubic-bezier(.4,0,.6,1) forwards;pointer-events:none}
+.page.turn::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 30%,#3b220f66);animation:shade .95s forwards}
+@keyframes turn{0%{transform:rotateY(0)}100%{transform:rotateY(-180deg)}}
+@keyframes shade{from{opacity:0}to{opacity:1}}
+.ill{flex:1 1 0;min-height:90px;position:relative;display:grid;place-items:center;margin-bottom:clamp(6px,1.4vmin,14px);overflow:hidden}
+.ill>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:sepia(.18) saturate(.95);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+.fit{position:relative}
+.fit.soft{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+.txt{flex:0 0 auto;display:flex;flex-direction:column;gap:clamp(6px,1.3vmin,12px);font:clamp(17px,2.5vmin,23px)/1.35 "Patrick Hand",Nunito,cursive;color:#3b2a1a}
+h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;color:#7a4d12;text-align:center}
+.orn{display:block;width:60%;height:10px;margin:2px auto 4px;background:radial-gradient(circle,#b8955a 2px,transparent 3px) center/14px 10px repeat-x}
+.say{margin:0;overflow:hidden}
+.say img{float:left;width:clamp(40px,7vmin,58px);height:clamp(40px,7vmin,58px);border-radius:50%;object-fit:cover;margin:2px 10px 0 0;filter:sepia(.15);-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 72%);mask-image:radial-gradient(circle,#000 60%,transparent 72%)}
+.say img.free{border-radius:0;object-fit:contain;-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 2px 3px #8a6a3a66);width:clamp(48px,8.5vmin,70px);height:clamp(48px,8.5vmin,70px);margin-top:-4px}
+.say b{font:700 .8em "Cinzel Decorative",serif;color:#8a5a12;margin-right:6px}
+.say span::before{content:"« "}.say span::after{content:" »"}
+.dc::first-letter{float:left;font:700 3.1em/.8 "Cinzel Decorative",serif;color:#a8701c;margin:4px 8px 0 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center}
+.btn{min-height:48px;padding:6px 20px;font:clamp(19px,2.8vmin,25px) "Patrick Hand",cursive;color:#5a2f0c;background:#fffaf055;border:2px solid #6b3a10;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;cursor:pointer}
+.btn::after{content:" ➝"}
+.btn.alt{border-style:dashed;color:#7a5a30}.btn.alt::after{content:""}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:active{transform:translateY(2px) rotate(-1deg)}
+.btn:focus-visible,.sw:focus-visible,input:focus-visible,.ctl button:focus-visible{outline:2px solid #c8902a;outline-offset:2px}
+.pnum{text-align:center;font:15px "Patrick Hand",cursive;color:#a08660;margin-top:clamp(4px,1vmin,10px)}
+.note{font-size:.72em;color:#8a7050;margin:0;text-align:center}
+.prog{height:8px;border:1px solid #b8955a;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#c8902a;transition:width .4s}
+.ctl button{width:42px;height:42px;background:#2b1a0f99}
+</style>
+<div id="book"><div id="pages"><div id="leather" aria-hidden="true"></div><div id="leftp" class="endp" aria-hidden="true"></div><img id="bclasp" src="img/fermoir.png" alt="" aria-hidden="true"><nav id="ribs" aria-label="Marque-pages"><button class="rib r1" data-go="p-map">Village</button><button class="rib r2" data-go="p-atelier">Atelier</button><button class="rib r4" id="optRib" aria-haspopup="dialog">Options</button></nav>
+
+  <style>
+  .exl{text-align:center}
+  .exl label{display:block;font:700 .9em "Cinzel Decorative",serif;color:#8a5a12}
+  .exl input:focus{outline:none;border-bottom:3px solid #c8902a;box-shadow:0 6px 10px -8px #c8902a}
+  .exl input{width:80%;text-align:center;font:clamp(24px,3.6vmin,32px) "Patrick Hand",cursive;color:#2a3f8a;background:transparent;border:0;border-bottom:2px dotted #8a6a3a;padding:4px;min-height:48px}
+  .sub{font:italic clamp(15px,2.2vmin,19px) "Patrick Hand",cursive;color:#7a6040;margin:0;text-align:center}
+  </style>
+  <section class="page" id="p-garde">
+    <h2 style="font-size:clamp(34px,6.4vmin,60px)">Dream Color</h2>
+    <p class="sub">Les aventures de Sasha, Gardien des Rêves</p>
+    <span class="orn"></span>
+    <div class="ill"><img src="img/titre.jpg" alt="Sasha sur son nuage Pouf colorie le village avec un arc-en-ciel"></div>
+    <form class="txt" id="fName">
+      <div class="exl"><label for="name">Ce livre appartient à</label><input id="name" maxlength="16" autocomplete="off" placeholder="ton prénom"></div>
+      <div class="row"><button class="btn" type="submit">Commencer l'histoire</button></div>
+    </form>
+  </section>
+
+  <section class="page" id="p-intro">
+    <h2>Clair-de-Lune</h2><span class="orn"></span>
+    <div class="ill"><img src="img/village.jpg" alt="Le village de Clair-de-Lune, gris, envahi par la brume du vieux clocher"></div>
+    <div class="txt">
+      <p class="dc" id="introTxt" style="margin:0"></p>
+      <div class="row"><button class="btn" data-go="p-map">Allons voir le village</button></div>
+    </div>
+    <p class="pnum">— 1 —</p>
+  </section>
+
+  <style>
+  #mapSvg{display:block;width:100%;height:100%;touch-action:manipulation;mix-blend-mode:multiply}
+  .hit{cursor:pointer}.hit rect.z{fill:transparent}.hit:focus{outline:none}.hit:focus-visible .sign .st{fill:#fff1b8}
+  .sign text{font:40px "Patrick Hand",cursive;fill:#3b1f08;stroke:#fbf1da;stroke-width:10px;stroke-linejoin:round;paint-order:stroke}.sign .st{fill:#ffd76a;stroke:#a8701c;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:stp 2s ease-in-out infinite}@keyframes stp{50%{transform:scale(1.35) rotate(20deg);fill:#fff1b8}}.hit:hover .sign text{fill:#a8701c}
+  #boulColor{opacity:0;transition:opacity 2s}
+  .ring{transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+  @keyframes ring{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.6)}}
+  </style>
+  <section class="page" id="p-map">
+    <h2>Le village</h2><span class="orn"></span>
+    <div class="ill"><div class="fit soft" data-ar="1.3333">
+      <svg id="mapSvg" viewBox="0 0 1152 864" role="img" aria-label="Carte du village">
+        <image href="img/village.jpg" width="1152" height="864"/>
+        <image id="boulColor" href="img/boul-couleur.png" x="660" y="470" width="220" height="280"/>
+        <g id="blds"></g>
+        <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g></g>
+      </svg>
+    </div></div>
+    <div class="txt">
+      <p class="say"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span id="mapTxt"></span></p>
+      <div class="row" id="mapAct"></div>
+    </div>
+    <p class="pnum">— 2 —</p>
+  </section>
+
+  <style>
+  .shelf{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:flex-end}
+  .mini{width:clamp(30px,5vmin,42px);aspect-ratio:5/6.4}
+  .mini img{width:100%;height:100%;object-fit:cover}
+  .mini.new{animation:glow 1.2s 3}
+  @keyframes glow{50%{transform:scale(1.25)}}
+  .jar{position:relative;width:clamp(64px,11vmin,96px);aspect-ratio:320/459;container-type:inline-size;isolation:isolate}
+  .jar>img{width:100%;height:100%}
+  .jar>img.dr{height:auto}.jar .dr{position:absolute;left:14%;top:46%;width:52%;mix-blend-mode:multiply;height:auto;animation:wob 2.6s ease-in-out infinite}
+  .jar .nm{position:absolute;left:75%;top:40%;transform:translate(-50%,-50%) rotate(66deg);white-space:nowrap;font-family:'Patrick Hand',cursive;color:#3b1f08;line-height:1}
+  @keyframes wob{50%{transform:rotate(-7deg) translateY(-3px)}}
+  .lbl{font:700 .7em "Cinzel Decorative",serif;color:#8a5a12;margin:0;text-align:center}
+  </style>
+  <section class="page" id="p-atelier">
+    <h2>L'atelier</h2><span class="orn"></span>
+    <div class="ill"><img src="img/atelier.jpg" alt="L'atelier de Sasha sous les toits"></div>
+    <div class="txt">
+      <p class="say"><img class="free" src="img/pouf.png" alt=""><b>Pouf</b><span id="atelierTxt"></span></p>
+      <p class="lbl">Pots de peinture de rêves</p><div class="shelf" id="pots"></div>
+      <p class="lbl">Bocaux à cauchemars</p><div class="shelf" id="jars"></div>
+      <div class="row"><button class="btn" data-go="p-map">Sortir au village</button><button class="btn alt" data-go="p-night">Les cauchemars</button></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-matin">
+    <h2>La boulangerie</h2><span class="orn"></span>
+    <div class="ill"><img src="img/boulangerie.jpg" alt="Marcel bâille derrière son comptoir, ses croissants sont brûlés"></div>
+    <div class="txt">
+      <p class="say"><img src="img/marcel-triste.jpg" alt=""><b>Marcel</b><span id="m1">Ah… bonjour Sasha. J'ai si mal dormi. Mon rêve était tout gris, et regarde mes croissants… tout brûlés !</span></p>
+      <p class="say"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span id="m2"></span></p>
+      <div class="row"><button class="btn" data-go="p-dream">Au lit, et en route !</button></div>
+    </div>
+    <p class="pnum">— 3 —</p>
+  </section>
+
+  <style>
+  #zfit{overflow:hidden;touch-action:none}#zoomer{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+  #paint{display:block;width:100%;height:100%;cursor:pointer;mix-blend-mode:multiply}
+  .zb{display:flex;gap:4px;align-items:center;padding:2px 6px;border:2px dashed #b8955a;border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
+  .zb button{width:44px;height:44px;border:0;background:none;color:#5a2f0c;font:26px/1 'Patrick Hand',cursive;cursor:pointer}
+  #fog{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .9s;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+  .pal{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+  .sw{width:clamp(36px,6vmin,50px);aspect-ratio:5/6.4;padding:0;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer}
+  .sw img{width:100%;height:100%;object-fit:cover;display:block}
+  .sw[aria-pressed=true]{transform:translateY(-6px) scale(1.12);border-bottom-color:#c8902a}
+  </style>
+  <section class="page" id="p-dream">
+    <h2>Le rêve de Marcel</h2>
+    <div class="ill"><div class="fit" id="zfit" data-ar=".75"><div id="zoomer"><canvas id="paint" width="864" height="1152" aria-label="Le rêve de Marcel à colorier"></canvas><canvas id="fog" width="432" height="576" aria-label="Brume à frotter"></canvas></div></div></div>
+    <div class="txt">
+      <div id="d1" style="display:contents">
+        <p class="say"><img class="free" src="img/pouf.png" alt=""><b>Pouf</b><span id="fogTxt">La Brume Grise recouvre le rêve de Marcel ! Frotte l'image avec ton doigt pour la chasser.</span></p>
+        <div class="prog"><i id="fogBar"></i></div>
+        <p class="note">Dans l'application, l'enfant pourra aussi souffler dans le micro.</p>
+      </div>
+      <div id="d2" style="display:none">
+        <p class="say" style="margin-bottom:8px"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span id="colTxt"></span></p>
+        <div class="pal" id="pal"></div>
+        <div class="row" style="margin-top:8px"><button class="btn alt" id="undo">Annuler</button><button class="btn" id="finish" disabled>Le rêve est réparé</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="p-win">
+    <h2>Bravo !</h2><span class="orn"></span>
+    <div class="ill"><img src="img/marcel-heureux.jpg" alt="Marcel, tout joyeux, avec des croissants dorés"></div>
+    <div class="txt">
+      <p class="say"><b>Marcel</b><span id="winTxt"></span></p>
+      <div class="row"><div class="mini" id="rewardPot" style="width:46px"></div><span>Nouveau pot : <b style="color:#a8701c">Doré-Croissant</b></span></div>
+      <div class="row"><button class="btn" data-go="p-breath">Avant de dormir…</button></div>
+    </div>
+    <p class="pnum">— 4 —</p>
+  </section>
+
+  <style>
+  .breath{height:min(100%,340px);aspect-ratio:1;max-width:100%;animation:br 8s ease-in-out infinite}
+  .breath img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 71%);mask-image:radial-gradient(circle,#000 55%,transparent 71%)}
+  @keyframes br{0%,100%{transform:scale(.8)}50%{transform:scale(1.08)}}
+  .big{font:clamp(28px,5vmin,44px) "Patrick Hand",cursive;margin:0;color:#7a4d12;text-align:center}
+  </style>
+  <section class="page" id="p-breath">
+    <h2>Bonne nuit</h2><span class="orn"></span>
+    <div class="ill"><div class="breath"><img src="img/pouf-dort.jpg" alt="Pouf qui respire doucement"></div></div>
+    <div class="txt">
+      <p class="big" id="breathTxt">Inspire…</p>
+      <p class="sub">Quand Pouf gonfle, tu inspires. Quand il dégonfle, tu souffles.</p>
+      <div class="row"><button class="btn" data-go="p-map">Le matin, au village…</button></div>
+    </div>
+    <p class="pnum">— 5 —</p>
+  </section>
+
+  <style>
+  #stkL{position:absolute;inset:0;pointer-events:none;container-type:inline-size;overflow:hidden}
+  .so{position:absolute;transform:translate(-50%,-50%);line-height:1;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;padding:.08em}
+  .so.sel{outline:2px dashed #c8902a;outline-offset:2px;border-radius:8px}
+  .so .hd,.so .hr{display:none;position:absolute;width:30px;height:30px;border-radius:50%;background:#fbf3e0;border:2px solid #b8955a;color:#5a2f0c;font:18px/26px "Patrick Hand",cursive;text-align:center;cursor:pointer}
+  .so.sel .hd,.so.sel .hr{display:block}
+  .so .hd{right:-18px;top:-18px}.so .hr{right:-18px;bottom:-18px;cursor:nwse-resize}
+  #draw{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;mix-blend-mode:multiply;border:2px dashed #b8955a;border-radius:8px}
+  .stk{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .stk button{font-size:24px;width:46px;height:46px;border-radius:50%;border:2px dashed #b8955a;background:none;cursor:pointer}
+  .stk button[aria-pressed=true]{border-style:solid;border-color:#c8902a;background:#f7e2a8}
+  #nfit{transition:transform 1.5s cubic-bezier(.5,-0.3,.6,1),opacity 1.5s}
+  </style>
+  <section class="page" id="p-night">
+    <h2>Les cauchemars</h2><span class="orn"></span>
+    <div class="ill"><div class="fit" id="nfit" data-ar="1.4286"><canvas id="draw" width="800" height="560" aria-label="Zone de dessin du cauchemar"></canvas><div id="stkL"></div></div></div>
+    <div class="txt">
+      <p class="say"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span id="nTxt"></span></p>
+      <div id="n1" class="row"><button class="btn alt" id="clr">Effacer</button><button class="btn" id="n1ok">J'ai fini</button></div>
+      <form id="n2" class="exl" style="display:none"><label for="nName">Son nom</label><input id="nName" maxlength="18" placeholder="Grouillou, Bouh-Bouh…"><div class="row" style="margin-top:8px"><button class="btn" type="submit">C'est son nom</button></div></form>
+      <div id="n3" style="display:none"><div class="pal" id="pal2"></div><div class="stk" id="stk" style="margin-top:6px"></div><div class="row" style="margin-top:8px"><button class="btn" id="n3ok">Il est tout rigolo</button></div></div>
+      <div id="n4" class="row" style="display:none"><button class="btn" id="jarIt">Rétrécir et mettre en bocal</button></div>
+    </div>
+  </section>
+
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let name='apprenti',voice=true,music=false,ac=null;
+
+/* ---------- son ---------- */
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function note(f,t=0,d=.35,v=.12){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t);g.gain.linearRampToValueAtTime(v,a.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+d+.05)}
+function rustle(d=.5,v=.18){const a=audio();if(!a)return;const n=a.sampleRate*d,b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/n,2)*(.5+.5*Math.sin(i/n*30));const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2400;f.Q.value=.6;g.gain.value=v;s.connect(f).connect(g).connect(a.destination);s.start()}
+const chime=()=>{const r=[784,880,988,1175,1319][Math.random()*5|0];note(r);note(r*1.5,.08,.3,.06)};
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>note(f,i*.14,.5,.14));
+let mt=null;const scale=[262,294,330,392,440,523,587];
+function musicTick(){if(!music)return;const f=scale[Math.random()*7|0];note(f,0,1.8,.04);note(f/2,0,2.2,.03);mt=setTimeout(musicTick,950)}
+function say(t){if(!voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.95;u.pitch=1.1;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('fr'));if(v)u.voice=v;duck(u);speechSynthesis.speak(u)}catch(e){}}
+$('#tVoice').onclick=e=>{e.stopPropagation();voice=!voice;$('#tVoice').setAttribute('aria-pressed',voice);if(!voice)try{speechSynthesis.cancel()}catch(x){}};
+/* musiques : boucles sans coupure, fondu enchaîné d'une page à l'autre */
+const TRACKS={theme:{url:'audio/theme.mp3'},village:{url:'audio/village.mp3'}};
+const PAGE_TRACK={'p-map':'village','p-matin':'village'};
+const MUSIC_VOL=.6;let master=null,curTrack='theme';
+for(const t of Object.values(TRACKS))fetch(t.url).then(r=>r.arrayBuffer()).then(b=>{t.ab=b;if(music)startTracks()}).catch(()=>{});
+async function startTracks(){const a=audio();if(!a)return;if(!master){master=a.createGain();master.gain.value=0;master.connect(a.destination)}
+ for(const [k,t] of Object.entries(TRACKS)){if(!t.gain){t.gain=a.createGain();t.gain.gain.value=k===curTrack?1:0;t.gain.connect(master)}
+  if(!t.buf&&t.ab&&!t.decoding){t.decoding=true;try{t.buf=await a.decodeAudioData(t.ab.slice(0))}catch(e){}}
+  if(t.buf&&!t.src){t.src=a.createBufferSource();t.src.buffer=t.buf;t.src.loop=true;t.src.connect(t.gain);t.src.start()}}}
+function playTrack(name){if(!TRACKS[name]||name===curTrack)return;curTrack=name;const a=audio();if(!a)return;
+ for(const [k,t] of Object.entries(TRACKS))if(t.gain){t.gain.gain.cancelScheduledValues(a.currentTime);t.gain.gain.setTargetAtTime(k===name?1:0,a.currentTime,.7)}}
+async function setMusic(on){music=on;$('#tMusic').setAttribute('aria-pressed',on);const a=audio();if(!a)return;await startTracks();
+ master.gain.cancelScheduledValues(a.currentTime);master.gain.setTargetAtTime(on?MUSIC_VOL:0,a.currentTime,on?.9:.35)}
+function duck(u){if(!master||!music||!ac)return;master.gain.setTargetAtTime(MUSIC_VOL*.35,ac.currentTime,.25);u.onend=u.onerror=()=>{if(music&&master)master.gain.setTargetAtTime(MUSIC_VOL,ac.currentTime,.6)}}
+$('#tMusic').onclick=e=>{e.stopPropagation();setMusic(!music)};
+/* musique activée d'office : elle démarre dès que le navigateur l'autorise (premier toucher au plus tard) */
+music=true;setMusic(true);
+const unlock=()=>{if(music)setMusic(true);removeEventListener('pointerdown',unlock,true);removeEventListener('keydown',unlock,true)};addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
+
+
+/* plein écran */
+function goFull(){const d=document.documentElement;try{if(!document.fullscreenElement&&!document.webkitFullscreenElement){const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+function toggleFull(){try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else goFull()}catch(e){}}
+$('#tFull').onclick=e=>{e.stopPropagation();toggleFull()};
+const fsSync=()=>$('#tFull').setAttribute('aria-pressed',!!(document.fullscreenElement||document.webkitFullscreenElement));
+document.addEventListener('fullscreenchange',()=>{fsSync();setTimeout(()=>{fitScene&&fitScene();fitAll()},200)});document.addEventListener('webkitfullscreenchange',fsSync);
+
+/* ---------- écran de démarrage ---------- */
+$('#stars').innerHTML=Array.from({length:110},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;--s:${(1+Math.random()*2.2).toFixed(1)}px;--d:${(.9+Math.random()*2.2).toFixed(2)}s;--dl:-${(Math.random()*3).toFixed(2)}s"></i>`).join('')+Array.from({length:40},()=>`<b style="left:${(Math.random()*100).toFixed(1)}%;top:${(20+Math.random()*80).toFixed(1)}%;--d:${(6+Math.random()*7).toFixed(1)}s;--dl:-${(Math.random()*10).toFixed(1)}s"></b>`).join('');
+let started=false;
+function begin(){if(started)return;started=true;goFull();audio();setMusic(true);$('#start').style.opacity=0;setTimeout(()=>{$('#start').remove();cinematic()},900)}
+$('#start').addEventListener('click',begin);$('#start').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')begin()});
+
+/* ---------- cinématique ---------- */
+/* guirlandes qui scintillent et étincelles orangées autour du livre */
+{const B=[[677, 71], [887, 88], [307, 91], [899, 95], [726, 96], [654, 101], [849, 104], [757, 106], [289, 108], [787, 111], [818, 111], [477, 117], [631, 119], [330, 119], [507, 121], [125, 126], [265, 127], [608, 129], [529, 130], [554, 135], [582, 135], [148, 138], [461, 137], [348, 139], [233, 140], [915, 142], [175, 144], [202, 146], [373, 152], [522, 152], [440, 153], [397, 158], [415, 159], [931, 164], [514, 179], [944, 188], [501, 204], [964, 214], [484, 227], [985, 233], [1040, 244], [1012, 245], [850, 243], [464, 247], [831, 256], [442, 263], [311, 265], [410, 277], [330, 277], [378, 282], [295, 282], [353, 282], [158, 300], [277, 301], [178, 314], [128, 315], [254, 317], [203, 323], [229, 324], [108, 325]];$('#bulbs').innerHTML=B.map(([x,y])=>`<i class="bulb" style="left:${x}px;top:${y}px;--d:${(1.6+Math.random()*2.2).toFixed(2)}s;--dl:-${(Math.random()*3).toFixed(2)}s"></i>`).join('');
+ $('#bsp').innerHTML='<i id="bookGlow"></i>'+Array.from({length:32},()=>{const x=580+Math.random()*175,y=470+Math.random()*100;return `<i class="bsp" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;--x:${(Math.random()*40-20).toFixed(0)}px;--d:${(1.4+Math.random()*1.6).toFixed(2)}s;--dl:-${(Math.random()*3).toFixed(2)}s"></i>`}).join('')}
+
+const scene=$('#scene'),cam=$('#cam');let base=1,timers=[];
+function fitScene(){const W=innerWidth,H=innerHeight;base=Math.max(W/1152,H/864);scene.style.transform=`translate(${(W-1152*base)/2}px,${(H-864*base)/2}px) scale(${base})`}
+function look(px,py,k,dur){cam.style.transition=dur?`transform ${dur}s cubic-bezier(.45,0,.35,1)`:'none';cam.style.transform=`translate(${576-px*k}px,${432-py*k}px) scale(${k})`}
+const T=(f,ms)=>timers.push(setTimeout(f,ms));
+function caption(t){const c=$('#caption');c.classList.remove('on');setTimeout(()=>{c.textContent=t;if(t)c.classList.add('on')},400)}
+function cinematic(){
+ $('#cine').classList.add('on');fitScene();look(576,432,1,0);
+ caption('Ce soir-là, dans une petite chambre sous les toits…');
+ T(()=>look(645,522,2.7,4.6),1400);
+ T(()=>caption('…un vieux livre attendait sur le bureau.'),3200);
+ T(()=>{look(645,522,4.4,.9);$('#layA').style.filter='blur(6px)';$('#gflash').style.opacity=1;burst(innerWidth/2,innerHeight/2,46);[1047,1319,1568].forEach((f,i)=>note(f,i*.08,.7,.07))},5500);
+ T(()=>{$('#layA').style.transition='none';$('#layA').style.opacity=0;$('#layB').style.transition='none';$('#layB').style.filter='blur(6px)';$('#layB').style.opacity=1;look(576,432,1.35,0)},6300);
+ T(()=>{$('#layB').style.transition='';$('#layB').style.filter='none';look(576,432,1,1.1);$('#gflash').style.opacity=0},6400);
+ T(()=>{$('#cvtitle').classList.add('on');burst(innerWidth/2,innerHeight*.4,40);[784,988,1175].forEach((f,i)=>note(f,i*.18,.8,.08));caption('')},7000);
+ T(()=>{$('#clasp').classList.add('off');note(1900,0,.07,.18);note(1300,.06,.1,.14);burst(innerWidth*.72,innerHeight*.5,10)},8300);
+ T(()=>{rustle(.9,.22);$('#cover').classList.add('open');const W=innerWidth,H=innerHeight,k=Math.max(W/(522*base),H/(667*base))*1.04;look(569,438,k,2.6)},8800);
+ T(()=>{$('#flash').style.opacity=1},10800);
+ T(endCine,11700);
+}
+function endCine(){timers.forEach(clearTimeout);timers=[];$('#cine').style.display='none';openBook()}
+$('#skip').onclick=endCine;
+addEventListener('resize',()=>{if($('#cine').style.display!=='none'&&$('#cine').classList.contains('on'))fitScene();fitAll()});
+
+
+/* ---------- magie : poussière d'étoiles ---------- */
+const mg=$('#magic'),mc=mg.getContext('2d');let MW=0,MH=0,dpr=1;const motes=[],bursts=[];
+function sizeMagic(){dpr=Math.min(2,devicePixelRatio||1);MW=innerWidth;MH=innerHeight;mg.width=MW*dpr;mg.height=MH*dpr;mc.setTransform(dpr,0,0,dpr,0,0)}
+sizeMagic();addEventListener('resize',sizeMagic);
+for(let i=0;i<34;i++)motes.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.8,s:.006+Math.random()*.018,p:Math.random()*6.28});
+function burst(x,y,n=18,col){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=40+Math.random()*160;bursts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:1,r:1.5+Math.random()*3,c:col||(Math.random()<.5?'#ffe08a':'#fff6d8')})}}
+let lastM=performance.now();
+function magicLoop(now){const dt=Math.min(.05,(now-lastM)/1000);lastM=now;mc.clearRect(0,0,MW,MH);mc.globalCompositeOperation='lighter';
+ if($('#book').classList.contains('on'))for(const m of motes){m.y-=m.s*dt;m.p+=dt*1.5;if(m.y<-.02){m.y=1.02;m.x=Math.random()}const a=.25+.25*Math.sin(m.p),x=(m.x+Math.sin(m.p*.4)*.01)*MW,y=m.y*MH;const g=mc.createRadialGradient(x,y,0,x,y,m.r*5);g.addColorStop(0,`rgba(255,226,140,${a})`);g.addColorStop(1,'rgba(255,226,140,0)');mc.fillStyle=g;mc.beginPath();mc.arc(x,y,m.r*5,0,7);mc.fill()}
+ for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];b.life-=dt*1.1;if(b.life<=0){bursts.splice(i,1);continue}b.vy+=60*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.97;mc.globalAlpha=b.life;mc.fillStyle=b.c;mc.beginPath();const r=b.r*(.5+b.life);mc.moveTo(b.x,b.y-r*2);mc.quadraticCurveTo(b.x,b.y,b.x+r*2,b.y);mc.quadraticCurveTo(b.x,b.y,b.x,b.y+r*2);mc.quadraticCurveTo(b.x,b.y,b.x-r*2,b.y);mc.quadraticCurveTo(b.x,b.y,b.x,b.y-r*2);mc.fill();mc.globalAlpha=1}
+ mc.globalCompositeOperation='source-over';requestAnimationFrame(magicLoop)}
+requestAnimationFrame(magicLoop);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.btn,.sw,.hit,.stk button,#start'))burst(e.clientX,e.clientY,14)},true);
+function turnTrail(){const r=$('#pages').getBoundingClientRect();let k=0;const iv=setInterval(()=>{const t=k/12,x=r.right-r.width*t*.9,y=r.top+Math.random()*r.height;burst(x,y,4);if(++k>12)clearInterval(iv)},70)}
+
+/* ---------- titre posé en perspective sur le livre de la chambre ---------- */
+function homography(w,h,q){const src=[[0,0],[w,0],[w,h],[0,h]],A=[],B=[];for(let i=0;i<4;i++){const [x,y]=src[i],[u,v]=q[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);B.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);B.push(v)}
+ for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[B[c],B[p]]=[B[p],B[c]];for(let r=0;r<8;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];B[r]-=f*B[c]}}
+ const H=B.map((b,i)=>b/A[i][i]);return `matrix3d(${H[0]},${H[3]},0,${H[6]},${H[1]},${H[4]},0,${H[7]},0,0,1,0,${H[2]},${H[5]},0,1)`}
+
+
+/* options, fermer et rouvrir le livre */
+$('#optRib').onclick=e=>{e.stopPropagation();$('#opt').classList.add('on')};
+$('#optClose').onclick=()=>$('#opt').classList.remove('on');
+$('#opt').addEventListener('click',e=>{if(e.target.id==='opt')$('#opt').classList.remove('on')});
+let bookState='open';
+const kOpen=()=>Math.max(innerWidth/(522*base),innerHeight/(667*base))*1.04;
+$('#closeBook').onclick=()=>{$('#opt').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}closeTheBook()};
+function closeTheBook(){bookState='closing';$('#caption').classList.remove('on');const c=$('#cine');c.style.display='block';$('#skip').style.display='none';fitScene();
+ $('#layA').style.opacity=0;$('#layB').style.transition='none';$('#layB').style.opacity=1;$('#layB').style.filter='none';$('#cover').classList.add('open');$('#clasp').classList.add('off');look(569,438,kOpen(),0);
+ const f=$('#flash');f.style.transition='none';f.style.opacity=1;$('#book').classList.remove('on');
+ requestAnimationFrame(()=>{f.style.transition='opacity .9s';f.style.opacity=0});
+ setTimeout(()=>{rustle(.9,.2);$('#cover').classList.remove('open');look(576,432,1,2.4)},500);
+ setTimeout(()=>{$('#clasp').classList.remove('off');note(1300,0,.08,.15);note(1900,.07,.08,.12)},2800);
+ setTimeout(()=>{bookState='closed';const cp=$('#caption');cp.textContent=`Touche le livre pour le rouvrir`;cp.classList.add('on')},3300)}
+function reopenBook(){if(bookState!=='closed')return;bookState='opening';$('#caption').classList.remove('on');
+ $('#clasp').classList.add('off');note(1900,0,.07,.18);burst(innerWidth*.72,innerHeight*.5,10);
+ setTimeout(()=>{rustle(.9,.22);$('#cover').classList.add('open');look(569,438,kOpen(),2.6)},500);
+ setTimeout(()=>{const f=$('#flash');f.style.transition='opacity .9s';f.style.opacity=1},2500);
+ setTimeout(()=>{$('#cine').style.display='none';$('#book').classList.add('on');bookState='open';if(cur&&enter[cur.id])enter[cur.id]()},3400)}
+$('#cine').addEventListener('click',e=>{if(e.target.id==='skip')return;reopenBook()});
+
+/* ---------- le livre : pages qui tournent ---------- */
+let cur=null;
+const ro=new ResizeObserver(()=>fitAll());$$('.ill').forEach(el=>ro.observe(el));
+function fitAll(){$$('.page.on .fit').forEach(f=>{const p=f.parentElement,cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),ar=+f.dataset.ar;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}f.style.width=w+'px';f.style.height=h+'px'})}
+function show(id,turn=true){const nx=$('#'+id),old=cur;if(nx===old)return;nx.classList.remove('fresh');void nx.offsetWidth;nx.classList.add('on','fresh');setTimeout(()=>nx.classList.remove('fresh'),3000);if(old&&turn)turnTrail();cur=nx;requestAnimationFrame(fitAll);
+ if(old&&turn){rustle();old.classList.add('turn');setTimeout(()=>setLeft(old),470);setTimeout(()=>old.classList.remove('on','turn'),950)}else if(old)old.classList.remove('on');
+ $$('.rib').forEach(r=>r.setAttribute('aria-current',r.dataset.go===id));playTrack(PAGE_TRACK[id]||'theme');try{speechSynthesis.cancel()}catch(e){}enter[id]&&setTimeout(()=>enter[id](),turn?500:0)}
+
+/* la page tournée se pose à gauche du livre ouvert */
+function setLeft(pgEl){const lp=$('#leftp');const c=pgEl.cloneNode(true);const src=[...pgEl.querySelectorAll('canvas')],dst=[...c.querySelectorAll('canvas')];
+ dst.forEach((cv,i)=>{const o=src[i];if(!o||getComputedStyle(o).display==='none'||o.style.opacity==='0'){cv.remove();return}try{const im=document.createElement('img');im.src=o.toDataURL();im.style.cssText='display:block;width:100%;height:100%;mix-blend-mode:multiply';cv.replaceWith(im)}catch(e){cv.remove()}});
+ c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.classList.remove('turn','fresh');c.classList.add('on');
+ lp.classList.remove('endp');lp.replaceChildren(c)}
+function openBook(){$('#book').classList.add('on');show('p-garde',false)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
+$('#fName').addEventListener('submit',e=>{e.preventDefault();const v=$('#name').value.trim();if(v)name=v;$('#book').classList.add('ribs-on');show('p-intro')});
+
+/* ---------- pots de peinture ---------- */
+const pots=[
+ {n:'Rouge-Cerise',c:'#e03131',f:'hue-rotate(-42deg) saturate(1.4)'},{n:'Orange-Abricot',c:'#ff922b',f:'hue-rotate(-14deg) saturate(1.2)'},
+ {n:'Jaune-Soleil',c:'#fcc419',f:'hue-rotate(12deg) saturate(1.3) brightness(1.08)'},{n:'Vert-Menthe',c:'#51cf66',f:'hue-rotate(80deg) saturate(1.1)'},
+ {n:'Bleu-Lagon',c:'#339af0',f:'hue-rotate(172deg) saturate(1.2)'},{n:'Rose-Bonbon',c:'#f06595',f:'hue-rotate(-75deg) saturate(1.2)'},
+ {n:'Violet-Étoile',c:'#845ef7',f:'hue-rotate(-128deg) saturate(1.2)'},{n:'Brun-Chocolat',c:'#8d5b3a',f:'saturate(.65) brightness(.62) hue-rotate(-8deg)'}];
+const special={n:'Doré-Croissant',c:'#f2a93b',f:'none',special:true};
+const jars=[];let color=pots[2].c;
+const potImg=p=>`<img src="img/pot.png" alt="" style="filter:${p.f}">`;
+function palette(el,onPick){el.innerHTML=pots.map(p=>`<button class="sw" title="${esc(p.n)}" aria-label="${esc(p.n)}" aria-pressed="${p.c===color}" data-c="${p.c}">${potImg(p)}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.sw');if(!b)return;color=b.dataset.c;el.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b));chime();onPick&&onPick()}}
+
+/* ---------- textes de chaque page ---------- */
+const done={marcel:false};
+const enter={
+ 'p-garde'(){say("Dream Color. Écris ton prénom dans le livre, et l'aventure peut commencer.")},
+ 'p-intro'(){const t=`Il était une fois un petit village appelé Clair-de-Lune. Depuis quelques nuits, une brume grise sortait du vieux clocher et avalait les couleurs des rêves. Au matin, tout le monde se réveillait triste et fatigué. Mais Sasha avait un secret : il savait entrer dans les rêves des autres. Et cette nuit, ${name}, il avait besoin d'un apprenti…`;$('#introTxt').textContent=t;say(t)},
+ 'p-map'(){renderMap();placeWalker(0);const t=done.marcel?`Regarde, ${name} : la boulangerie a retrouvé ses couleurs ! Le village commence à revivre.`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=t;$('#mapAct').innerHTML='';say(t)},
+ 'p-atelier'(){const t=jars.length?`Regarde, ${name} ! ${jars[jars.length-1].n} est tout petit dans son bocal. Touche un bocal pour le voir de plus près… il a des choses à te dire !`:pots.includes(special)?`Le pot Doré-Croissant est rangé avec les autres. Ta palette grandit à chaque rêve sauvé !`:`Bienvenue dans l'atelier, ${name} ! Ici, on range les pots de peinture de rêves… et les bocaux à cauchemars.`;$('#atelierTxt').textContent=t;say(t);
+  $('#pots').innerHTML=pots.map(p=>`<div class="mini${p.special?' new':''}" title="${esc(p.n)}">${potImg(p)}</div>`).join('');
+  $('#jars').innerHTML=jars.length?jars.slice(-5).map(j=>`<div class="jar" role="button" tabindex="0" data-j="${jars.indexOf(j)}" aria-label="Ouvrir le bocal de ${esc(j.n)}" title="${esc(j.n)}"><img src="img/bocal.png" alt=""><img class="dr" src="${j.img}" alt=""><span class="nm" style="font-size:${Math.min(9.5,50/Math.max(4,j.n.length))}cqw">${esc(j.n)}</span></div>`).join(''):'<p class="note">Aucun pour l\'instant.</p>'},
+ 'p-matin'(){const t=`Pauvre Marcel… Cette nuit, ${name}, on va entrer dans son rêve et lui rendre ses couleurs !`;$('#m2').textContent=t;say($('#m1').textContent)},
+ 'p-dream'(){startDream()},
+ 'p-win'(){const t=`Merci ${name} ! Mon rêve a retrouvé toutes ses couleurs, et regarde mes croissants : dorés comme jamais ! Je t'offre un pot de peinture tout neuf.`;$('#winTxt').textContent=t;$('#rewardPot').innerHTML=potImg(special);say(t)},
+ 'p-breath'(){breathe()},
+ 'p-night'(){startNight()}
+};
+
+/* ---------- carte du village ---------- */
+const N={A:[318,770],SL:[420,800],SF:[560,845],SR:[715,800],B:[772,742],P:[160,810],L1:[270,815],E:[985,800],R1:[870,815],U1:[690,700],U2:[612,610],U3:[612,540]};
+const EDGES=[['A','SL'],['SL','SF'],['SF','SR'],['SR','B'],['SL','L1'],['L1','P'],['SR','R1'],['R1','E'],['SR','U1'],['U1','U2'],['U2','U3']];
+const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[150,440,250,320],s:[275,600]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[690,520,170,210],s:[775,500]},papy:{node:'P',name:'Chez Papy Jo',z:[0,560,150,240],s:[150,545]},ecole:{node:'E',name:"L'école",z:[930,500,222,300],s:[1050,470]},clocher:{node:'U3',name:'Le vieux clocher',z:[160,20,200,370],s:[270,420]},moulin:{node:'U3',name:'Le moulin',z:[800,150,170,240],s:[880,410]},fontaine:{node:'SF',name:'La fontaine',z:[450,640,210,170],s:null}};
+function renderMap(){$('#boulColor').style.opacity=done.marcel?1:0;$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
+let at='A',walking=false,sx=N.A[0],sy=N.A[1],face=1;
+const scaleAt=y=>Math.max(.5,Math.min(1.35,.5+(y-520)/320*.85));
+function placeWalker(bob=0){$('#walker').setAttribute('transform',`translate(${sx} ${sy}) scale(${scaleAt(sy)})`);$('#wsprite').setAttribute('transform',`translate(0 ${-Math.abs(bob)}) scale(${face} 1)`)}
+function route(a,b){const adj={};EDGES.forEach(([x,y])=>{(adj[x]=adj[x]||[]).push(y);(adj[y]=adj[y]||[]).push(x)});const prev={[a]:null},q=[a];while(q.length){const n=q.shift();if(n===b)break;for(const m of adj[n]||[])if(!(m in prev)){prev[m]=n;q.push(m)}}const r=[];for(let n=b;n;n=prev[n])r.unshift(n);return r}
+function walkTo(key){if(walking)return;const p=PLACES[key],r=route(at,p.node);if(r.length<2){arrive(key);return}
+ walking=true;$('#mapAct').innerHTML='';const pts=r.map(n=>N[n]);let i=1,last=performance.now(),step=0;
+ const tick=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;let move=210*scaleAt(sy)*dt;
+  while(move>0&&i<pts.length){const [tx,ty]=pts[i],dx=tx-sx,dy=ty-sy,d=Math.hypot(dx,dy);if(Math.abs(dx)>1)face=dx<0?-1:1;if(d<=move){sx=tx;sy=ty;move-=d;i++}else{sx+=dx/d*move;sy+=dy/d*move;move=0}}
+  const ps=step;step+=dt*9;placeWalker(Math.sin(step)*7);if(Math.floor(step/Math.PI)!==Math.floor(ps/Math.PI))note(180+Math.random()*30,0,.08,.05);
+  if(i<pts.length)requestAnimationFrame(tick);else{walking=false;at=p.node;placeWalker(0);arrive(key)}};
+ requestAnimationFrame(tick)}
+function arrive(key){const p=PLACES[key];let t='',act='';const ring=$('#ringFx');ring.style.opacity=1;setTimeout(()=>ring.style.opacity=0,1600);
+ if(key==='atelier'){t=`Ma maison ! Mon atelier est tout en haut, sous le toit. C'est là qu'on enferme les cauchemars dans des bocaux !`;act=`<button class="btn" data-go="p-atelier">Monter à l'atelier</button>`}
+ else if(key==='boulangerie'){if(done.marcel)t=`Écoute, ${name} : Marcel chante en pétrissant sa pâte ! Sa boulangerie a retrouvé toutes ses couleurs.`;else{t=`La boulangerie de Marcel. D'habitude, ça sent bon le pain chaud… mais ce matin, quelque chose ne va pas.`;act=`<button class="btn" data-go="p-matin">Entrer dans la boulangerie</button>`}}
+ else if(key==='clocher')t=`Brrr… Tu vois la brume qui sort du vieux clocher ? C'est la Brume Grise. On n'y va pas encore : il faut d'abord sauver d'autres rêves.`;
+ else if(key==='moulin')t=`Le moulin est tout là-haut, sur la colline. On ira bientôt voir le rêve du meunier !`;
+ else if(key==='fontaine')t=`La fontaine, au cœur du village. Même son eau est devenue grise…`;
+ else t=`${p.name}… Bientôt, on pourra entrer dans ce rêve-là aussi ! Pour l'instant, c'est Marcel qui a besoin de nous.`;
+ $('#mapTxt').textContent=t;$('#mapAct').innerHTML=act;say(t)}
+$('#blds').addEventListener('click',e=>{const g=e.target.closest('.hit');if(g)walkTo(g.dataset.p)});
+$('#blds').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.hit');if(g){e.preventDefault();walkTo(g.dataset.p)}}});
+
+/* ---------- rêve : brume puis coloriage au toucher ---------- */
+const pg=$('#paint'),px=pg.getContext('2d',{willReadFrequently:true}),fog=$('#fog'),fx=fog.getContext('2d');
+const src=new Image();src.src='img/reve-marcel.jpg';
+let rubbing=false,fogDone=false,fills=0,hist=[];
+function startDream(){zReset();$('#d1').style.display='contents';$('#d2').style.display='none';fills=0;hist=[];$('#finish').disabled=true;
+ const draw=()=>{px.fillStyle='#fff';px.fillRect(0,0,864,1152);px.drawImage(src,0,0,864,1152)};src.complete?draw():src.onload=draw;
+ fogDone=false;fog.style.display='block';fog.style.opacity=1;fx.globalCompositeOperation='source-over';fx.fillStyle='#8c92ab';fx.fillRect(0,0,432,576);
+ for(let i=0;i<60;i++){fx.fillStyle=`rgba(${190+Math.random()*50|0},${196+Math.random()*40|0},215,.35)`;fx.beginPath();fx.arc(Math.random()*432,Math.random()*576,25+Math.random()*60,0,7);fx.fill()}
+ $('#fogBar').style.width='0';say($('#fogTxt').textContent)}
+function rub(e){if(!rubbing||fogDone)return;const r=fog.getBoundingClientRect(),x=(e.clientX-r.left)*432/r.width,y=(e.clientY-r.top)*576/r.height;fx.globalCompositeOperation='destination-out';fx.beginPath();fx.arc(x,y,38,0,7);fx.fill();if(Math.random()<.2)checkFog()}
+function checkFog(){const d=fx.getImageData(0,0,432,576).data;let c=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<40)c++}const p=c/t;$('#fogBar').style.width=Math.min(100,p/.6*100)+'%';
+ if(p>.6&&!fogDone){fogDone=true;fog.style.opacity=0;fanfare();setTimeout(()=>{fog.style.display='none';$('#d1').style.display='none';$('#d2').style.display='block';palette($('#pal'));
+  const t=`Voici le rêve de Marcel : un monde en gâteaux ! Avant, il était plein de couleurs… mais la Brume les a toutes avalées. Touche le dessin pour l'ouvrir en grand, puis choisis un pot de peinture et touche une zone pour lui rendre ses couleurs.`;$('#colTxt').textContent=t;say(t)},900)}}
+fog.addEventListener('pointerdown',e=>{rubbing=true;fog.setPointerCapture(e.pointerId);rub(e)});
+fog.addEventListener('pointermove',rub);fog.addEventListener('pointerup',()=>{rubbing=false;checkFog()});
+const zfit=$('#zfit'),zoomer=$('#zoomer');const Z={s:1,x:0,y:0};
+function zApply(){const W=zfit.clientWidth,H=zfit.clientHeight;Z.s=Math.min(5,Math.max(1,Z.s));Z.x=Math.min(0,Math.max(W-W*Z.s,Z.x));Z.y=Math.min(0,Math.max(H-H*Z.s,Z.y));zoomer.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
+function zoomAt(cx,cy,ns){ns=Math.min(5,Math.max(1,ns));Z.x=cx-(cx-Z.x)*(ns/Z.s);Z.y=cy-(cy-Z.y)*(ns/Z.s);Z.s=ns;zApply()}
+function zReset(){Z.s=1;Z.x=0;Z.y=0;zApply()}
+const P=new Map();let tap=null,pinch=null,multi=false;
+const coloring=()=>$('#d2').style.display!=='none';
+const rel=e=>{const r=zfit.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+zfit.addEventListener('pointerdown',e=>{if(!coloring()||e.target.closest('.zb'))return;zfit.setPointerCapture(e.pointerId);P.set(e.pointerId,rel(e));
+ if(P.size===1){tap={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,last:rel(e)};multi=false}
+ if(P.size===2){multi=true;const [a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},s:Z.s,x:Z.x,y:Z.y}}});
+zfit.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const q=rel(e);P.set(e.pointerId,q);if(!cmOn)return;
+ if(P.size>=2&&pinch){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},ns=Math.min(5,Math.max(1,pinch.s*d/pinch.d));Z.s=ns;Z.x=m.x-(pinch.m.x-pinch.x)*(ns/pinch.s);Z.y=m.y-(pinch.m.y-pinch.y)*(ns/pinch.s);zApply();return}
+ if(tap){if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9)tap.moved=true;if(tap.moved&&Z.s>1){Z.x+=q.x-tap.last.x;Z.y+=q.y-tap.last.y;zApply()}tap.last=q}});
+function pUp(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)pinch=null;
+ if(P.size===0){if(tap&&!tap.moved&&!multi&&performance.now()-tap.t<600){if(cmOn)doFill(e.clientX,e.clientY);else openCM()}tap=null}}
+zfit.addEventListener('pointerup',pUp);zfit.addEventListener('pointercancel',pUp);
+zfit.addEventListener('wheel',e=>{if(!coloring()||!cmOn)return;e.preventDefault();const q=rel(e);zoomAt(q.x,q.y,Z.s*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+
+let cmOn=false,hintT=null;
+function fitCM(){const st=$('#cstage'),W=st.clientWidth-16,H=st.clientHeight-14;let w=W,h=W/.75;if(h>H){h=H;w=H*.75}zfit.style.width=w+'px';zfit.style.height=h+'px';zApply()}
+function openCM(){cmOn=true;$('#cstage').appendChild(zfit);$('#cm').classList.add('on');palette($('#pal3'),()=>palette($('#pal')));$('#finish2').style.display=fills>=6?'':'none';
+ requestAnimationFrame(fitCM);const h=$('#cmHint');h.classList.remove('off');clearTimeout(hintT);hintT=setTimeout(()=>h.classList.add('off'),6000);say($('#cmHint span').textContent);rustle(.4,.12)}
+function closeCM(){cmOn=false;zReset();$('#p-dream .ill').appendChild(zfit);$('#cm').classList.remove('on');palette($('#pal'));requestAnimationFrame(fitAll)}
+$('#cmClose').onclick=closeCM;$('#undo2').onclick=()=>$('#undo').click();
+$('#finish2').onclick=()=>{closeCM();$('#finish').click()};
+$('#cmHint').onclick=()=>$('#cmHint').classList.add('off');
+addEventListener('resize',()=>{if(cmOn)fitCM()});
+
+function doFill(cx,cy){const r=pg.getBoundingClientRect(),x=(cx-r.left)*864/r.width|0,y=(cy-r.top)*1152/r.height|0;
+ const before=px.getImageData(0,0,864,1152);if(fill(px,864,1152,x,y,color)){burst(cx,cy,22,color);hist.push(before);if(hist.length>8)hist.shift();fills++;chime();if(fills>=6){$('#finish').disabled=false;$('#finish2').style.display=''}}}
+$('#undo').onclick=()=>{const h=hist.pop();if(h){px.putImageData(h,0,0);fills=Math.max(0,fills-1)}};
+$('#finish').onclick=()=>{done.marcel=true;fanfare();if(!pots.includes(special))pots.push(special);show('p-win')};
+let bt=null;
+function breathe(){let k=0;const w=['Inspire avec Pouf…','Souffle doucement…'];clearInterval(bt);const step=()=>{if(k>=6){clearInterval(bt);const t='Bonne nuit, '+name+' !';$('#breathTxt').textContent=t;say(t);return}const t=w[k%2];$('#breathTxt').textContent=t;say(t);k++};step();bt=setInterval(step,4000)}
+
+/* ---------- atelier des cauchemars ---------- */
+const cv=$('#draw'),cx=cv.getContext('2d',{willReadFrequently:true});let mode='draw',pen=false,last=null,sticker=null,nName='';
+const stickers=['🔴','🎩','👓','🎀','🧦','⭐'];
+const showOnly=id=>['n1','n2','n3','n4'].forEach(i=>$('#'+i).style.display=i===id?(i==='n1'||i==='n4'?'flex':'block'):'none');
+function startNight(){mode='draw';strokes=[];$('#stkL').innerHTML='';sos=[];cx.fillStyle='#fff';cx.fillRect(0,0,800,560);$('#nfit').style.transform='';$('#nfit').style.opacity=1;showOnly('n1');$('#nName').value='';
+ const t=`Tu fais parfois un mauvais rêve, ${name} ? Dessine-le ici avec ton doigt. N'aie pas peur, je suis là.`;$('#nTxt').textContent=t;say(t)}
+const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*560/r.height]};
+cv.addEventListener('pointerdown',e=>{const [x,y]=pos(e);
+ if(mode==='draw'){pen=true;last=[x,y];stroke=[[x,y]];cv.setPointerCapture(e.pointerId);cx.fillStyle='#2a2540';cx.beginPath();cx.arc(x,y,4,0,7);cx.fill()}
+ else if(mode==='color'){selSo(null);if(sticker){addSo(sticker,x,y);chime()}else if(fill(cx,800,560,x|0,y|0,color))chime()}});
+let stroke=[],strokes=[];
+function ink(a,b){cx.strokeStyle='#2a2540';cx.lineWidth=9;cx.lineCap='round';cx.beginPath();cx.moveTo(...a);cx.lineTo(...b);cx.stroke()}
+cv.addEventListener('pointermove',e=>{if(!pen)return;const p=pos(e);ink(last,p);last=p;stroke.push(p)});
+function closeStroke(){if(stroke.length<3){strokes.push(stroke);return}
+ const len=stroke.reduce((t,p,i)=>i?t+Math.hypot(p[0]-stroke[i-1][0],p[1]-stroke[i-1][1]):0,0),A=stroke[0],B=stroke[stroke.length-1];
+ const near=(pt,skipSelfFrom)=>{let best=null,bd=45;for(const st of strokes)for(const q of st){const d=Math.hypot(q[0]-pt[0],q[1]-pt[1]);if(d<bd){bd=d;best=q}}
+  stroke.forEach((q,i)=>{if(skipSelfFrom(i)){const d=Math.hypot(q[0]-pt[0],q[1]-pt[1]);if(d>2&&d<bd){bd=d;best=q}}});return best};
+ let joined=false;
+ if(len>70&&Math.hypot(A[0]-B[0],A[1]-B[1])<Math.min(120,Math.max(48,len*.15))){ink(B,A);joined=true}
+ if(!joined){const n=stroke.length;const qb=near(B,i=>i<n-14);if(qb)ink(B,qb);const qa=near(A,i=>i>14);if(qa)ink(A,qa)}
+ strokes.push(stroke)}
+cv.addEventListener('pointerup',()=>{if(pen&&mode==='draw')closeStroke();pen=false});
+$('#clr').onclick=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,800,560);strokes=[]};
+$('#n1ok').onclick=()=>{mode='name';showOnly('n2');const t="Il a un nom, ton cauchemar ? Un cauchemar qui a un nom, ça fait déjà beaucoup moins peur.";$('#nTxt').textContent=t;say(t)};
+$('#n2').addEventListener('submit',e=>{e.preventDefault();nName=$('#nName').value.trim()||'Bouh-Bouh';mode='color';sticker=null;showOnly('n3');
+ palette($('#pal2'),()=>{sticker=null;$$('#stk button').forEach(b=>b.setAttribute('aria-pressed',false))});
+ $('#stk').innerHTML=stickers.map(s=>`<button aria-pressed="false" aria-label="Autocollant">${s}</button>`).join('');
+ const t=`${nName} ! Mets-lui des couleurs rigolotes, puis ajoute un nez de clown, un chapeau ou des chaussettes. Tu peux les faire glisser, et les agrandir en écartant deux doigts !`;$('#nTxt').textContent=t;say(t)});
+$('#stk').onclick=e=>{const b=e.target.closest('button');if(!b)return;sticker=b.textContent;$$('#stk button').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('#pal2 .sw').forEach(x=>x.setAttribute('aria-pressed',false))};
+$('#n3ok').onclick=()=>{bakeSos();mode='done';showOnly('n4');const t=`Tu vois ? ${nName} n'est plus effrayant du tout. Maintenant, on le rend tout petit et on l'enferme dans un bocal !`;$('#nTxt').textContent=t;say(t)};
+$('#jarIt').onclick=()=>{const img=cv.toDataURL('image/png');$('#nfit').style.transform='scale(.05) translateY(-500%)';$('#nfit').style.opacity=0;note(1400,0,.2);note(700,.15,.3);note(350,.3,.4);jars.push({n:nName,img});setTimeout(()=>show('p-atelier'),1600)};
+
+
+/* ---------- le bocal en grand : le cauchemar parle ---------- */
+const LINES={
+ idle:n=>[`Laisse-moi sortir, s'il te plaît ! Je serai gentil, promis !`,`Enlève-moi ces couleurs, c'est beaucoup trop joyeux !`,`Ce nez de clown me gratte…`,`Pfff… Je ne fais même plus peur à une mouche.`,`Tu pourrais au moins me laisser une veilleuse ?`,`Psst… Tu me trouves effrayant ? Même un tout petit peu ?`,`Je m'appelle ${n} et je suis… euh… très méchant. Enfin, avant.`],
+ shake:n=>[`Haaaaaa ! Au secouuurs !`,`Arrête, j'ai le tournis !`,`Ouh là là, je vais vomir des arcs-en-ciel !`,`Aaaah ! D'accord, d'accord, je serai sage !`,`Wouaaah ! C'est pire que le manège !`],
+ flip:n=>[`Hé ! Je vois tout à l'envers !`,`Ma tête ! Ma pauvre tête !`,`Remets-moi à l'endroit, s'il te plaîîît !`,`Oups… Tout est tombé sur moi.`],
+ unflip:n=>[`Ouf… Merci. J'avais le sang à la tête.`,`Ahh, enfin à l'endroit !`],
+ knock:n=>[`Toc toc ? Qui est là ?`,`Hé ! Pas si fort, j'essaie de dormir !`,`Tu viens me libérer ? Non ? Dommage…`,`Aïe ! Mes oreilles !`]};
+let jvCur=null,lastLine='';
+function jSay(kind){const pool=LINES[kind](jvCur.n).filter(l=>l!==lastLine),t=pool[Math.random()*pool.length|0];lastLine=t;const b=$('#jvSay');b.textContent=t;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+ if(voice)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.pitch=kind==='shake'?2:1.7;u.rate=kind==='shake'?1.25:1.05;duck(u);speechSynthesis.speak(u)}catch(e){}}
+function openJar(i){jvCur=jars[i];if(!jvCur)return;$('#jvName').textContent=jvCur.n;$('#jvImg').src=jvCur.img;const tg=$('#jvTag');tg.textContent=jvCur.n;tg.style.fontSize=Math.min(9.5,50/Math.max(4,jvCur.n.length))+'cqw';
+ $('#bigjar').className='bigjar';$('#jv').classList.add('on');note(1568,0,.3,.06);note(2093,.05,.4,.04);setTimeout(()=>jSay('idle'),350)}
+function closeJar(){$('#jv').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}}
+$('#jars').addEventListener('click',e=>{const j=e.target.closest('.jar');if(j)openJar(+j.dataset.j)});
+$('#jars').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const j=e.target.closest('.jar');if(j){e.preventDefault();openJar(+j.dataset.j)}}});
+$('#jvClose').onclick=closeJar;$('#jv').addEventListener('click',e=>{if(e.target.id==='jv')closeJar()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#jv').classList.contains('on'))closeJar()});
+const bj=$('#bigjar');
+function jShake(){bj.classList.remove('shake','knock');void bj.offsetWidth;bj.classList.add('shake');for(let i=0;i<6;i++){setTimeout(()=>rustle(.12,.25),i*110);note(1800+Math.random()*900,i*.11,.12,.05)}jSay('shake');const r=bj.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,16)}
+function jFlip(){const f=bj.classList.toggle('flip');note(f?330:440,0,.4,.1);note(f?220:660,.25,.5,.08);jSay(f?'flip':'unflip')}
+function jKnock(){bj.classList.remove('knock','shake');void bj.offsetWidth;bj.classList.add('knock');note(2400,0,.08,.15);note(2400,.18,.08,.15);jSay('knock')}
+$('#jShake').onclick=jShake;$('#jFlip').onclick=jFlip;$('#jKnock').onclick=jKnock;
+let jg=null;const st=$('#jstage');
+st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);jg={x:e.clientX,y:e.clientY,lx:e.clientX,dir:0,turns:0,t:performance.now(),moved:false,done:false}});
+st.addEventListener('pointermove',e=>{if(!jg||jg.done)return;const dx=e.clientX-jg.lx;if(Math.abs(e.clientX-jg.x)>8||Math.abs(e.clientY-jg.y)>8)jg.moved=true;
+ if(Math.abs(dx)>6){const d=Math.sign(dx);if(jg.dir&&d!==jg.dir)jg.turns++;jg.dir=d;jg.lx=e.clientX}
+ if(jg.turns>=2){jg.done=true;jShake()}else if(jg.y-e.clientY>70&&Math.abs(e.clientX-jg.x)<60){jg.done=true;jFlip()}});
+st.addEventListener('pointerup',()=>{if(jg&&!jg.moved&&!jg.done&&performance.now()-jg.t<500)jKnock();jg=null});
+
+
+/* autocollants : à déplacer, agrandir, tourner, supprimer ; collés au moment de valider */
+let sos=[],selected=null;
+function soRender(o){o.el.style.left=o.x/8+'%';o.el.style.top=o.y/5.6+'%';o.el.style.fontSize=o.s/8+'cqw';o.el.style.transform=`translate(-50%,-50%) rotate(${o.r}rad)`}
+function selSo(o){selected=o;sos.forEach(q=>q.el.classList.toggle('sel',q===o))}
+function addSo(ch,x,y){const el=document.createElement('div');el.className='so';el.innerHTML=`<span>${ch}</span><button class="hd" aria-label="Retirer">×</button><button class="hr" aria-label="Agrandir">⤡</button>`;
+ const o={ch,x,y,s:80,r:0,el};sos.push(o);$('#stkL').appendChild(el);soRender(o);selSo(o);
+ const P=new Map();let g=null;
+ const cpos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*560/r.height]};
+ el.querySelector('.hd').addEventListener('pointerdown',e=>{e.stopPropagation()});
+ el.querySelector('.hd').addEventListener('click',e=>{e.stopPropagation();el.remove();sos=sos.filter(q=>q!==o);selSo(null);note(500,0,.15,.08)});
+ const hr=el.querySelector('.hr');
+ hr.addEventListener('pointerdown',e=>{e.stopPropagation();hr.setPointerCapture(e.pointerId);const [px,py]=cpos(e);g={rs:true,d0:Math.hypot(px-o.x,py-o.y),s0:o.s,a0:Math.atan2(py-o.y,px-o.x),r0:o.r}});
+ hr.addEventListener('pointermove',e=>{if(!g||!g.rs)return;const [px,py]=cpos(e);o.s=Math.min(400,Math.max(24,g.s0*Math.hypot(px-o.x,py-o.y)/Math.max(10,g.d0)));o.r=g.r0+Math.atan2(py-o.y,px-o.x)-g.a0;soRender(o)});
+ hr.addEventListener('pointerup',()=>g=null);
+ el.addEventListener('pointerdown',e=>{if(e.target.closest('.hd,.hr'))return;e.stopPropagation();el.setPointerCapture(e.pointerId);selSo(o);P.set(e.pointerId,cpos(e));
+  if(P.size===1){const [px,py]=cpos(e);g={dx:px-o.x,dy:py-o.y}}
+  if(P.size===2){const [a,b]=[...P.values()];g={pinch:true,d0:Math.hypot(a[0]-b[0],a[1]-b[1]),a0:Math.atan2(b[1]-a[1],b[0]-a[0]),s0:o.s,r0:o.r}}});
+ el.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!g)return;P.set(e.pointerId,cpos(e));
+  if(g.pinch&&P.size>=2){const [a,b]=[...P.values()];o.s=Math.min(400,Math.max(24,g.s0*Math.hypot(a[0]-b[0],a[1]-b[1])/Math.max(10,g.d0)));o.r=g.r0+Math.atan2(b[1]-a[1],b[0]-a[0])-g.a0;soRender(o)}
+  else if(!g.pinch){const [px,py]=cpos(e);o.x=Math.min(800,Math.max(0,px-g.dx));o.y=Math.min(560,Math.max(0,py-g.dy));soRender(o)}});
+ const up=e=>{P.delete(e.pointerId);if(P.size===0)g=null;else if(P.size===1&&g&&g.pinch){const [p]=[...P.values()];g={dx:p[0]-o.x,dy:p[1]-o.y}}};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('wheel',e=>{e.preventDefault();o.s=Math.min(400,Math.max(24,o.s*(e.deltaY<0?1.1:.9)));soRender(o)},{passive:false})}
+function bakeSos(){for(const o of sos){cx.save();cx.translate(o.x,o.y);cx.rotate(o.r);cx.font=`${o.s}px serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(o.ch,0,0);cx.restore();o.el.remove()}sos=[];selected=null}
+
+/* ---------- remplissage : la couleur s'arrête sur les traits ---------- */
+function fill(ctx,W,H,x,y,col){if(x<0||y<0||x>=W||y>=H)return false;const im=ctx.getImageData(0,0,W,H),d=im.data;
+ const lum=i=>.3*d[i]+.59*d[i+1]+.11*d[i+2];
+ let i0=(y*W+x)*4;if(lum(i0)<70){let found=false;for(let r=2;r<=16&&!found;r+=2)for(let a=0;a<16&&!found;a++){const qx=Math.round(x+r*Math.cos(a/16*6.283)),qy=Math.round(y+r*Math.sin(a/16*6.283));if(qx>=0&&qy>=0&&qx<W&&qy<H&&lum((qy*W+qx)*4)>=110){x=qx;y=qy;i0=(y*W+x)*4;found=true}}if(!found)return false}
+ const t=[d[i0],d[i0+1],d[i0+2]],c=[parseInt(col.slice(1,3),16),parseInt(col.slice(3,5),16),parseInt(col.slice(5,7),16)];
+ if(Math.abs(t[0]-c[0])+Math.abs(t[1]-c[1])+Math.abs(t[2]-c[2])<12)return false;
+ const vis=new Uint8Array(W*H),same=i=>!vis[i>>2]&&lum(i)>=70&&Math.abs(d[i]-t[0])+Math.abs(d[i+1]-t[1])+Math.abs(d[i+2]-t[2])<110;
+ const st=[[x,y]];while(st.length){let [qx,qy]=st.pop(),i=(qy*W+qx)*4;while(qx>=0&&same(i)){qx--;i-=4}qx++;i+=4;let up=false,dn=false;
+  while(qx<W&&same(i)){d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];vis[i>>2]=1;
+   if(qy>0){const u=i-W*4;if(same(u)){if(!up){st.push([qx,qy-1]);up=true}}else up=false}
+   if(qy<H-1){const v=i+W*4;if(same(v)){if(!dn){st.push([qx,qy+1]);dn=true}}else dn=false}
+   qx++;i+=4}}
+ ctx.putImageData(im,0,0);return true}
+}
+</script>
+</body>
+</html>
