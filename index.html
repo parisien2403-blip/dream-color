@@ -1196,6 +1196,14 @@ try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.page){saved=d
  (d.jars||[]).forEach(j=>jars.push(j));(d.friends||[]).forEach(f=>friends.push(f));const mx=d.mix||[];potBaseP.then(()=>{mx.forEach(n=>{const r=RECIPES.find(x=>x[2]===n);r&&addMixPot(r[2],r[3])});cur&&cur.id==='p-atelier'&&enter['p-atelier']()});Object.assign(albums,d.albums||{})}}catch(e){}
 }
 </script>
+<script>
+/* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
+const BUILD='2026-12-11-a';
+(()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
+ fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
+  if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
+  const A=["./", "index.html", "manifest.webmanifest", "img/ailes.png", "img/atelier.jpg", "img/bocal.jpg", "img/bocal.png", "img/boul-couleur.png", "img/boulangerie.jpg", "img/bureau.jpg", "img/chambre.jpg", "img/couverture.jpg", "img/fermoir.png", "img/marcel-heureux-tete.jpg", "img/marcel-heureux.jpg", "img/marcel-triste.jpg", "img/moulin-couleur.png", "img/moulin.jpg", "img/plume-tete.jpg", "img/pot-brun.png", "img/pot.jpg", "img/pot.png", "img/pouf-dort.jpg", "img/pouf-dort.png", "img/pouf.jpg", "img/pouf.png", "img/reve-marcel.jpg", "img/reve-rose.jpg", "img/rose-heureuse-tete.jpg", "img/rose-heureuse.jpg", "img/rose-triste.jpg", "img/sasha-mini.png", "img/sasha.jpg", "img/titre.jpg", "img/village.jpg"];Promise.all(A.map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())}).catch(()=>{})}catch(e){}})();
+</script>
 <script>try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(n=>caches.delete(n)))}catch(e){}</script>
 </body>
 </html>
