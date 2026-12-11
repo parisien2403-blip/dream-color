@@ -437,6 +437,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 #leftp.endp::after{content:"Dream Color";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 clamp(22px,4vmin,40px) "Cinzel Decorative",serif;color:#e0b04a;opacity:.55}
 #leftp .page{display:flex;border-radius:8px 3px 3px 8px;box-shadow:inset -18px 0 30px -18px #8a6a3a88,inset 0 0 60px #a0783a33;animation:none!important}
 #leftp .page *{animation:none!important}
+#leftp .cave{display:flex;align-items:center;justify-content:center;padding:6% 8%}#leftp .cave img{display:block;max-width:100%;max-height:100%;object-fit:contain;opacity:.92}
 #leftp::before{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(90deg,#0000 70%,#5a3a1a33);pointer-events:none}
 #bclasp{position:absolute;right:calc(-1 * clamp(46px,6.5vmin,70px));top:52%;width:clamp(56px,8vmin,84px);transform:translateY(-50%) scaleX(-1) rotate(-6deg);z-index:-2;filter:drop-shadow(-2px 3px 3px #0008);pointer-events:none}
 #ribs{position:absolute;right:-46px;top:8%;display:none;flex-direction:column;gap:10px;z-index:8}
@@ -941,16 +942,9 @@ function show(id,turn=true){const nx=$('#'+id),old=cur;if(nx===old)return;nx.cla
  if(old&&turn){rustle();old.classList.add('turn');setTimeout(()=>setLeft(old),470);setTimeout(()=>old.classList.remove('on','turn'),950)}else if(old)old.classList.remove('on');
  $$('.rib').forEach(r=>r.setAttribute('aria-current',r.dataset.go===id));playTrack(trackFor(id));try{speechSynthesis.cancel()}catch(e){}enter[id]&&enter[id]();saveGame()}
 
-/* la page tournée se pose à gauche du livre ouvert */
-function setLeft(pgEl){const lp=$('#leftp');const c=pgEl.cloneNode(true);
- /* les styles qui visent un id ne s'appliquent plus au double : on recopie l'apparence calculée */
- const P=['display','position','left','top','right','bottom','width','height','overflow','border-radius','background-color','background-image','background-size','background-position','box-shadow','transform','transform-origin','opacity','filter','z-index','font-size','color','max-width','max-height','min-width','min-height','object-fit','padding','margin','gap','border','font-family','font-weight','line-height','letter-spacing','text-align','white-space','flex','flex-direction','flex-wrap','align-items','justify-content'];
- const so=[pgEl,...pgEl.querySelectorAll('*')],sc=[c,...c.querySelectorAll('*')];
- so.forEach((o,i)=>{if(i===0||!sc[i]||o.tagName==='CANVAS')return;const cs=getComputedStyle(o),d=sc[i].style;for(const p of P)if(o.id&&!/^(BUTTON|INPUT)$/.test(o.tagName)||!/^(width|height)$/.test(p))d.setProperty(p,cs.getPropertyValue(p))});
-const src=[...pgEl.querySelectorAll('canvas')],dst=[...c.querySelectorAll('canvas')];
- dst.forEach((cv,i)=>{const o=src[i];if(!o||getComputedStyle(o).display==='none'||o.style.opacity==='0'){cv.remove();return}try{const im=document.createElement('img');im.src=o.toDataURL();im.style.cssText='display:block;width:100%;height:100%;mix-blend-mode:multiply';cv.replaceWith(im)}catch(e){cv.remove()}});
- c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.classList.remove('turn','fresh');c.classList.add('on');
- lp.classList.remove('endp');lp.replaceChildren(c)}
+/* grand écran : la page de gauche du livre ouvert est décorée de la lune et des étoiles peintes */
+function setLeft(){const lp=$('#leftp');lp.classList.remove('endp');if(lp.querySelector('.cave'))return;
+ const c=document.createElement('section');c.className='page on cave';c.innerHTML='<img src="img/page-gauche.png" alt="">';lp.replaceChildren(c)}
 function openBook(){$('#book').classList.add('on');show('p-garde',false)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
 $('#fName').addEventListener('submit',e=>{e.preventDefault();const v=$('#name').value.trim();name=v||'apprenti';$('#book').classList.add('ribs-on');window.kbHide&&kbHide();show(saved&&saved.page&&saved.page!=='p-garde'?saved.page:'p-moi')});
@@ -1521,11 +1515,11 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-j';
+const BUILD='2026-12-12-k';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
-  const A=["./", "index.html", "manifest.webmanifest", "img/ailes.png", "img/atelier.jpg", "img/bocal.jpg", "img/bocal.png", "img/pharmacie.jpg", "img/camomille-triste.jpg", "img/camomille-heureuse.jpg", "img/camomille-heureuse-tete.jpg", "img/reve-camomille.jpg", "img/boul-couleur.png", "img/boulangerie.jpg", "img/bureau.jpg", "img/chambre.jpg", "img/couverture.jpg", "img/fermoir.png", "img/marcel-heureux-tete.jpg", "img/marcel-heureux.jpg", "img/marcel-triste.jpg", "img/moulin-couleur.png", "img/moulin.jpg", "img/plume-tete.jpg", "img/pot-brun.png", "img/pot.jpg", "img/pot.png", "img/pouf-dort.jpg", "img/pouf-dort.png", "img/pouf.jpg", "img/pouf.png", "img/reve-marcel.jpg", "img/reve-rose.jpg", "img/rose-heureuse-tete.jpg", "img/rose-heureuse.jpg", "img/rose-triste.jpg", "img/sasha-mini.png", "img/sasha.jpg", "img/titre.jpg", "img/village.jpg"];Promise.all(A.map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())}).catch(()=>{})}catch(e){}})();
+  const A=["./", "index.html", "manifest.webmanifest", "img/ailes.png", "img/atelier.jpg", "img/bocal.jpg", "img/bocal.png", "img/page-gauche.png", "img/pharmacie.jpg", "img/camomille-triste.jpg", "img/camomille-heureuse.jpg", "img/camomille-heureuse-tete.jpg", "img/reve-camomille.jpg", "img/boul-couleur.png", "img/boulangerie.jpg", "img/bureau.jpg", "img/chambre.jpg", "img/couverture.jpg", "img/fermoir.png", "img/marcel-heureux-tete.jpg", "img/marcel-heureux.jpg", "img/marcel-triste.jpg", "img/moulin-couleur.png", "img/moulin.jpg", "img/plume-tete.jpg", "img/pot-brun.png", "img/pot.jpg", "img/pot.png", "img/pouf-dort.jpg", "img/pouf-dort.png", "img/pouf.jpg", "img/pouf.png", "img/reve-marcel.jpg", "img/reve-rose.jpg", "img/rose-heureuse-tete.jpg", "img/rose-heureuse.jpg", "img/rose-triste.jpg", "img/sasha-mini.png", "img/sasha.jpg", "img/titre.jpg", "img/village.jpg"];Promise.all(A.map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())}).catch(()=>{})}catch(e){}})();
 </script>
 <script>/* hors ligne : garde une copie de l'appli sur l'appareil (pas dans l'appli Android, qui a déjà tout) */
 try{const nat=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();if(!nat&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
