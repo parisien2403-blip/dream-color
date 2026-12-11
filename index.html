@@ -693,8 +693,9 @@ let mt=null;const scale=[262,294,330,392,440,523,587];
 function musicTick(){if(!music)return;const f=scale[Math.random()*7|0];note(f,0,1.8,.04);note(f/2,0,2.2,.03);mt=setTimeout(musicTick,950)}
 function say(t){return;if(!voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.95;u.pitch=1.1;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('fr'));if(v)u.voice=v;duck(u);speechSynthesis.speak(u)}catch(e){}}
 /* musiques : boucles sans coupure, fondu enchaîné d'une page à l'autre */
-const TRACKS={theme:{url:'audio/theme.mp3'},village:{url:'audio/village.mp3'}};
-const PAGE_TRACK={'p-map':'village','p-matin':'village'};
+const TRACKS={theme:{url:'audio/theme.mp3'},village:{url:'audio/village.mp3'},ecole:{url:'audio/ecole.mp3'}};
+const PAGE_TRACK={'p-map':'village','p-matin':'village','p-ecole':'ecole'};
+const trackFor=id=>PAGE_TRACK[id]||(typeof ch!=='undefined'&&ch==='compas'&&(id==='p-dream'||id==='p-win')?'ecole':'theme');
 const MUSIC_VOL=.6;let master=null,curTrack='theme';
 for(const t of Object.values(TRACKS))fetch(t.url).then(r=>r.arrayBuffer()).then(b=>{t.ab=b;if(music)startTracks()}).catch(()=>{});
 async function startTracks(){const a=audio();if(!a)return;if(!master){master=a.createGain();master.gain.value=0;master.connect(a.destination)}
@@ -806,7 +807,7 @@ const ro=new ResizeObserver(()=>fitAll());$$('.ill').forEach(el=>ro.observe(el))
 function fitAll(){$$('.page.on .fit').forEach(f=>{const p=f.parentElement,cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),ar=+f.dataset.ar;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}f.style.width=w+'px';f.style.height=h+'px'})}
 function show(id,turn=true){const nx=$('#'+id),old=cur;if(nx===old)return;nx.classList.remove('fresh');void nx.offsetWidth;nx.classList.add('on','fresh');setTimeout(()=>nx.classList.remove('fresh'),3000);if(old&&turn)turnTrail();cur=nx;requestAnimationFrame(fitAll);
  if(old&&turn){rustle();old.classList.add('turn');setTimeout(()=>setLeft(old),470);setTimeout(()=>old.classList.remove('on','turn'),950)}else if(old)old.classList.remove('on');
- $$('.rib').forEach(r=>r.setAttribute('aria-current',r.dataset.go===id));playTrack(PAGE_TRACK[id]||'theme');try{speechSynthesis.cancel()}catch(e){}enter[id]&&enter[id]();saveGame()}
+ $$('.rib').forEach(r=>r.setAttribute('aria-current',r.dataset.go===id));playTrack(trackFor(id));try{speechSynthesis.cancel()}catch(e){}enter[id]&&enter[id]();saveGame()}
 
 /* la page tournée se pose à gauche du livre ouvert */
 function setLeft(pgEl){const lp=$('#leftp');const c=pgEl.cloneNode(true);const src=[...pgEl.querySelectorAll('canvas')],dst=[...c.querySelectorAll('canvas')];
@@ -1209,7 +1210,7 @@ function openGen(){const cast=[['img/sasha.jpg','Sasha','Gardien des Rêves',0],
   `<h3>Et toi</h3><div class="gc"><b>${esc(name==='apprenti'?'Apprenti':name)}</b><span>apprenti Gardien des Rêves</span></div><p class="sub" style="margin-bottom:40vh">À suivre…</p>`;
  $('#gen').classList.add('on');playTrack('theme');const roll=$('#genRoll'),box=$('#gen .gp');
  requestAnimationFrame(()=>{const dist=roll.offsetHeight+box.clientHeight;genAnim&&genAnim.cancel();genAnim=roll.animate([{transform:'translateY(0)'},{transform:`translateY(${-dist}px)`}],{duration:Math.max(18000,dist*16),easing:'linear'});genAnim.onfinish=closeGen})}
-function closeGen(){genAnim&&genAnim.cancel();genAnim=null;$('#gen').classList.remove('on');cur&&playTrack(PAGE_TRACK[cur.id]||'theme')}
+function closeGen(){genAnim&&genAnim.cancel();genAnim=null;$('#gen').classList.remove('on');cur&&playTrack(trackFor(cur.id))}
 $('#genX').onclick=closeGen;$('#genGo').onclick=openGen;$('#genOpt').onclick=()=>{$('#opt').classList.remove('on');openGen()};
 
 /* ---------- sauvegarde automatique ---------- */
@@ -1226,7 +1227,7 @@ try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.page){saved=d
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-l';
+const BUILD='2026-12-11-m';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
