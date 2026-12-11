@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dream Color">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Fredoka:wght@500;600;700&family=Patrick+Hand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@1&family=Fredoka:wght@500;600;700&family=Patrick+Hand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 html{font-variant-ligatures:none;font-feature-settings:"liga" 0,"dlig" 0,"clig" 0,"calt" 0}
 /* VOICE: conte du soir, chaleureux, magique
@@ -49,7 +49,8 @@ button{font:inherit}
 #start>div{position:relative;padding:20px}
 .logo{font:700 clamp(48px,12vw,120px)/.95 "Cinzel Decorative",serif;margin:0;background:linear-gradient(180deg,#fff6c9 0%,#f0c75e 40%,#a8701c 55%,#f7dc84 75%,#c8902a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3b220f) drop-shadow(0 0 24px #f0c75e66);animation:glowT 3s ease-in-out infinite}
 @keyframes glowT{50%{filter:drop-shadow(0 3px 0 #3b220f) drop-shadow(0 0 40px #f0c75eaa)}}
-.tag{font:600 clamp(16px,3vw,24px) Fredoka,sans-serif;color:#f7e2a8;margin:14px 0 40px;letter-spacing:.02em}
+.tag{font:italic 400 clamp(19px,3.6vw,30px) "IM Fell English",Georgia,serif;color:#f3d891;margin:14px 0 40px;letter-spacing:.01em;text-shadow:0 2px 6px #000c,0 0 18px #c8902a55}
+.tag::before,.tag::after{content:"\2726";display:inline-block;margin:0 .5em;color:#e0b04a;font:normal .6em/1 serif;vertical-align:.25em}
 .press{font:600 clamp(18px,3.4vw,26px) Fredoka,sans-serif;color:#fff;animation:blink 1.6s ease-in-out infinite}
 @keyframes blink{50%{opacity:.25}}
 #start>.stars{position:absolute;inset:0;padding:0;pointer-events:none;overflow:hidden}
@@ -1203,7 +1204,7 @@ try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.page){saved=d
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-h';
+const BUILD='2026-12-11-i';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
