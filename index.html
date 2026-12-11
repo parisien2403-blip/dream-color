@@ -238,6 +238,49 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 @keyframes wander{0%,100%{transform:translate(-14%,4%) rotate(-4deg) scaleX(1)}6%{transform:translate(-10%,-4%) rotate(3deg) scaleX(1)}13%{transform:translate(-3%,3%) rotate(-4deg) scaleX(1)}20%{transform:translate(4%,-5%) rotate(4deg) scaleX(1)}27%{transform:translate(11%,3%) rotate(-3deg) scaleX(1)}34%{transform:translate(18%,-4%) rotate(5deg) scaleX(1)}38%{transform:translate(19%,-1%) rotate(0) scaleX(1)}43%{transform:translate(18%,-6%) rotate(0) scaleX(-1)}50%{transform:translate(10%,3%) rotate(4deg) scaleX(-1)}57%{transform:translate(3%,-5%) rotate(-4deg) scaleX(-1)}64%{transform:translate(-4%,3%) rotate(3deg) scaleX(-1)}71%{transform:translate(-11%,-4%) rotate(-4deg) scaleX(-1)}78%{transform:translate(-16%,2%) rotate(0) scaleX(-1)}84%{transform:translate(-16%,-5%) rotate(0) scaleX(1)}92%{transform:translate(-15%,3%) rotate(3deg) scaleX(1)}}
 .bigjar .nm{position:absolute;left:75%;top:40%;transform:translate(-50%,-50%) rotate(66deg);white-space:nowrap;font-family:"Patrick Hand",cursive;color:#3b1f08;line-height:1}
 .bigjar.flip{transform:rotate(180deg)}
+/* atelier vivant */
+.atl .hot{position:absolute;border:0;background:none;padding:0;cursor:pointer;border-radius:40%}
+.atl .hot::after{content:"";position:absolute;left:50%;top:30%;width:14px;height:14px;margin:-7px;background:#fff4c4;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px #ffd76a);animation:spk 2.4s ease-in-out infinite;pointer-events:none}
+.atl>img:first-of-type{transition:filter 1.2s}
+.atl.night>img:first-of-type{filter:sepia(.1) saturate(.85) brightness(.42) hue-rotate(-8deg)}
+.atl.night .glw{animation-duration:1.6s;scale:1.5}
+.atl.night .spk{scale:1.3}
+.plank{position:absolute;height:2.2%;border-radius:2px;background:linear-gradient(180deg,#9a6a3a,#6e4520 60%,#4a2a12);box-shadow:0 4px 5px #2a160866}
+.plank::before,.plank::after{content:"";position:absolute;top:100%;width:3%;min-width:4px;height:180%;background:#5a3418;clip-path:polygon(0 0,100% 0,0 100%)}
+.plank::before{left:8%}.plank::after{right:8%;transform:scaleX(-1)}
+.trs{position:absolute;bottom:0;transform-origin:50% 100%}
+.trs img{display:block;width:100%;height:100%;object-fit:contain}
+.trs.pot{width:7.5%;aspect-ratio:300/384;filter:drop-shadow(0 2px 2px #2a160866)}
+.trs.jr{width:7.4%;aspect-ratio:320/459}
+.trs.jr>img.dr{position:absolute;left:14%;top:46%;width:52%;height:38%;object-fit:contain;mix-blend-mode:multiply}
+.frd{position:absolute;bottom:6%;width:9%;aspect-ratio:1;pointer-events:none;animation:frWalk var(--d,16s) ease-in-out var(--l,0s) infinite}
+.frd img{width:100%;height:100%;object-fit:contain;animation:frHop .5s ease-in-out infinite alternate;filter:drop-shadow(0 3px 3px #2a160855)}
+@keyframes frWalk{0%,100%{left:var(--a);transform:scaleX(1)}45%{left:var(--b);transform:scaleX(1)}50%{left:var(--b);transform:scaleX(-1)}95%{left:var(--a);transform:scaleX(-1)}}
+@keyframes frHop{to{translate:0 -8%}}
+#poufPop{position:absolute;left:58%;top:58%;width:22%;pointer-events:none;opacity:0;transform:translateY(30%) scale(.6);transition:opacity .4s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+#poufPop.on{opacity:1;transform:none}
+#poufSay{position:absolute;left:30%;right:4%;top:30%;background:#fffaf0;border:2px solid #3b1f08;border-radius:18px 18px 6px 18px;padding:6px 12px;font:clamp(13px,2.4vmin,19px)/1.2 "Patrick Hand",cursive;color:#3b1f08;opacity:0;transform:scale(.7);transform-origin:80% 100%;transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.6,1);pointer-events:none;z-index:3}
+#poufSay.on{opacity:1;transform:none}
+/* mélangeur */
+#mx{position:fixed;inset:0;z-index:56;display:none;place-items:center;background:#120b06cc;backdrop-filter:blur(4px)}
+#mx.on{display:grid;animation:fadeIn .35s}
+.mxp{position:relative;width:min(94vw,520px);max-height:96dvh;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:clamp(14px,3vmin,26px);border-radius:8px;background:radial-gradient(ellipse at 50% 40%,#fcf6e8,#f1e2c2 80%);box-shadow:0 20px 50px #000c,inset 0 0 0 3px #c8902a66}
+.mxp h2{margin:0}
+#mxClose{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid #c8902a;background:#fffaf0;font:24px/1 "Patrick Hand",cursive;color:#5a2f0c;cursor:pointer}
+.mxrow{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,16px);font:700 30px "Patrick Hand",cursive;color:#7a4d12}
+.slot{width:clamp(56px,16vw,84px);aspect-ratio:300/384;border:2px dashed #b8955a;border-radius:12px;display:grid;place-items:center;background:#fffaf066}
+.slot .pt{width:100%;height:100%}
+#bowl{position:relative;width:clamp(90px,26vw,130px);aspect-ratio:1.5;border-radius:0 0 50% 50%/0 0 90% 90%;background:linear-gradient(180deg,#d9c7a0,#b8955a);box-shadow:inset 0 -8px 14px #5a3a1a55,0 6px 10px #5a3a1a44;overflow:hidden}
+#bowl i{position:absolute;inset:10% 6% 20%;border-radius:50%;background:var(--m,#fff0);transition:background .8s}
+#bowl.stir i{animation:stir 1.2s linear 2}
+@keyframes stir{to{transform:rotate(360deg)}}
+#bowl i::after{content:"";position:absolute;inset:25%;border-radius:50%;border:3px solid #ffffff55;border-left-color:transparent;border-bottom-color:transparent}
+#mxPal .sw{width:clamp(34px,9vw,46px)}
+#mxRes{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:24px;font:20px "Patrick Hand",cursive;color:#3b2a1a;text-align:center}
+#mxRes .slot{border-style:solid;border-color:#c8902a}
+.mxp .say{font:clamp(17px,2.6vmin,21px)/1.3 "Patrick Hand",cursive;color:#3b2a1a}
+.slot .pt,.slot img{display:block;width:100%;height:100%;object-fit:contain}
+
 .bigjar.flip .dr{top:18%}
 .bigjar.shake{animation:jshake .7s ease-in-out}
 .bigjar.shake .dr{animation:dshake .7s ease-in-out}
@@ -266,7 +309,20 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
     <div class="jstage" id="jstage"><div class="bigjar" id="bigjar"><img src="img/bocal.png" alt=""><img class="dr" id="jvImg" alt=""><span class="nm" id="jvTag"></span><span id="jvSpk"></span><i id="jvFog"></i></div></div>
     <p class="jhint">Secoue le bocal en le faisant glisser à gauche et à droite, glisse vers le haut pour le retourner, touche la vitre pour toquer, et touche le monstre pour le faire fuir !</p>
     <div class="row"><button class="btn" id="jShake">Secouer</button><button class="btn" id="jFlip">Retourner</button><button class="btn" id="jKnock">Toquer</button></div>
-    <div class="row" style="margin-top:6px"><button class="danger" id="jDel">Effacer ce cauchemar</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn" id="jFree" style="display:none">Le libérer</button><button class="danger" id="jDel">Effacer ce cauchemar</button></div>
+  </div>
+</div>
+
+<div id="mx" role="dialog" aria-modal="true" aria-label="Le mélangeur de couleurs">
+  <div class="mxp">
+    <button id="mxClose" aria-label="Fermer le mélangeur">×</button>
+    <h2>Le mélangeur</h2>
+    <p class="say" style="margin:0"><img class="free" src="img/pouf.png" alt=""><b>Pouf</b><span id="mxTxt">Choisis deux pots, verse-les dans le bol… et regarde quelle couleur apparaît !</span></p>
+    <div class="mxrow"><div class="slot" id="mxA"></div>+<div class="slot" id="mxB"></div></div>
+    <div id="bowl"><i></i></div>
+    <div id="mxRes"></div>
+    <div class="pal" id="mxPal"></div>
+    <div class="row"><button class="btn alt" id="mxEmpty">Vider le bol</button><button class="btn" id="mxGo" disabled>Mélanger</button></div>
   </div>
 </div>
 
@@ -432,7 +488,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
   .jar>img.dr{height:auto}.jar .dr{position:absolute;left:14%;top:46%;width:52%;mix-blend-mode:multiply;height:38%;object-fit:contain;animation:wander 11s ease-in-out infinite}
   .jar .nm{position:absolute;left:75%;top:40%;transform:translate(-50%,-50%) rotate(66deg);white-space:nowrap;font-family:'Patrick Hand',cursive;color:#3b1f08;line-height:1}
   @keyframes wob{50%{transform:rotate(-7deg) translateY(-3px)}}
-  .atl>img{display:block;width:100%;height:100%;mix-blend-mode:multiply;filter:sepia(.18) saturate(.95)}
+  .atl>img:first-of-type{display:block;width:100%;height:100%;mix-blend-mode:multiply;filter:sepia(.18) saturate(.95)}
   .glw{position:absolute;left:var(--x);top:var(--y);width:var(--s);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,var(--c) 0,color-mix(in srgb,var(--c) 45%,transparent) 30%,transparent 68%);mix-blend-mode:screen;pointer-events:none;animation:glw var(--d,2.6s) ease-in-out var(--l,0s) infinite}
   @keyframes glw{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
   .spk{position:absolute;left:var(--x);top:var(--y);width:var(--s,6%);aspect-ratio:1;translate:-50% -50%;pointer-events:none;background:radial-gradient(circle,#fff 0,#fff 8%,var(--c) 26%,color-mix(in srgb,var(--c) 70%,transparent) 50%,transparent 75%);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:spk var(--d,1.8s) ease-in-out var(--l,0s) infinite}
@@ -776,8 +832,8 @@ const enter={
  'p-pouf'(){const t=`La toute première nuit où Sasha est entré dans un rêve, il a trouvé un petit nuage perdu, tout seul au milieu du ciel. Quand le rêve s'est terminé, le petit nuage n'a pas voulu s'en aller : il s'est accroché au pyjama de Sasha et l'a suivi jusque dans sa chambre. Sasha l'a appelé Pouf, à cause du petit bruit qu'il fait quand il se pose. Depuis, Pouf le suit partout. Il dort dans un panier de l'atelier, il connaît tous les secrets de la nuit… et il est très content de te rencontrer, ${name} !`;$('#poufTxt').textContent=t;say(t)},
  'p-intro'(){const t=`Il était une fois un petit village appelé Clair-de-Lune. Depuis quelques nuits, une brume grise sortait du vieux clocher et avalait les couleurs des rêves. Au matin, tout le monde se réveillait triste et fatigué. Mais Sasha avait un secret : il savait entrer dans les rêves des autres. Et cette nuit, ${name}, il avait besoin d'un apprenti…`;$('#introTxt').textContent=t;say(t)},
  'p-map'(){renderMap();placeWalker(0);const t=done.rose?`Regarde, ${name} : la boulangerie et le moulin ont retrouvé leurs couleurs ! Le village revit.`:done.marcel?`Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=t;$('#mapAct').innerHTML='';say(t)},
- 'p-atelier'(){const t=jars.length?`Regarde, ${name} ! ${jars[jars.length-1].n} est tout petit dans son bocal. Touche un bocal pour le voir de plus près… il a des choses à te dire !`:pots.some(p=>p.special)?`Le pot ${pots.filter(p=>p.special).pop().n} est rangé avec les autres. Ta palette grandit à chaque rêve sauvé !`:`Bienvenue dans l'atelier, ${name} ! Ici, on range les pots de peinture de rêves… et les bocaux à cauchemars.`;$('#atelierTxt').textContent=t;say(t);
-  $('#pots').innerHTML=pots.map(p=>`<div class="mini${p.special?' new':''}" title="${esc(p.n)}">${potImg(p)}</div>`).join('');
+ 'p-atelier'(){const t=jars.length?`Regarde, ${name} ! ${jars[jars.length-1].n} est tout petit dans son bocal. Touche un bocal pour le voir de plus près… il a des choses à te dire !`:pots.some(p=>p.special)?`Le pot ${pots.filter(p=>p.special).pop().n} est rangé avec les autres. Ta palette grandit à chaque rêve sauvé !`:`Bienvenue dans l'atelier, ${name} ! Ici, on range les pots de peinture de rêves… et les bocaux à cauchemars. Touche les petites étoiles dans l'atelier : il s'y cache des surprises !`;$('#atelierTxt').textContent=t;say(t);
+  renderAtelier();$('#pots').innerHTML=pots.map(p=>`<div class="mini${p.special?' new':''}" title="${esc(p.n)}">${potImg(p)}</div>`).join('');
   $('#jars').innerHTML=jars.length?jars.slice(-5).map(j=>`<div class="jar" role="button" tabindex="0" data-j="${jars.indexOf(j)}" aria-label="Ouvrir le bocal de ${esc(j.n)}" title="${esc(j.n)}"><img src="img/bocal.png" alt=""><img class="dr" src="${j.img}" alt="" style="animation-delay:-${(jars.indexOf(j)*3.7)%11}s"><span class="nm" style="font-size:${Math.min(9.5,50/Math.max(4,j.n.length))}cqw">${esc(j.n)}</span>${jarSpk(7)}</div>`).join(''):'<p class="note">Aucun pour l\'instant.</p>'},
  'p-moulin'(){ch='rose';const t=`Pauvre Mamie Rose… Et sans farine, Marcel ne pourra plus faire ses croissants ! Cette nuit, ${name}, on va entrer dans son rêve et faire revenir le vent.`;$('#r2').textContent=t;say($('#r1').textContent)},
  'p-matin'(){ch='marcel';const t=`Pauvre Marcel… Cette nuit, ${name}, on va entrer dans son rêve et lui rendre ses couleurs !`;$('#m2').textContent=t;say($('#m1').textContent)},
@@ -926,11 +982,12 @@ const LINES={
  shake:n=>[`Haaaaaa ! Au secouuurs !`,`Arrête, j'ai le tournis !`,`Ouh là là, je vais vomir des arcs-en-ciel !`,`Aaaah ! D'accord, d'accord, je serai sage !`,`Wouaaah ! C'est pire que le manège !`],
  flip:n=>[`Hé ! Je vois tout à l'envers !`,`Ma tête ! Ma pauvre tête !`,`Remets-moi à l'endroit, s'il te plaîîît !`,`Oups… Tout est tombé sur moi.`],
  unflip:n=>[`Ouf… Merci. J'avais le sang à la tête.`,`Ahh, enfin à l'endroit !`],
+ calm:n=>[`Tu sais quoi ? Je crois que je n'ai plus du tout envie de faire peur… On pourrait être copains ?`,`Je me sens tout léger… Tu veux bien me laisser sortir ? Je serai gentil, pour de vrai cette fois !`],
  knock:n=>[`Toc toc ? Qui est là ?`,`Hé ! Pas si fort, j'essaie de dormir !`,`Tu viens me libérer ? Non ? Dommage…`,`Aïe ! Mes oreilles !`]};
 let jvCur=null,lastLine='';
 function jSay(kind){const pool=LINES[kind](jvCur.n).filter(l=>l!==lastLine),t=pool[Math.random()*pool.length|0];lastLine=t;const b=$('#jvSay');b.textContent=t;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
  if(false)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.pitch=kind==='shake'?2:1.7;u.rate=kind==='shake'?1.25:1.05;duck(u);speechSynthesis.speak(u)}catch(e){}}
-function openJar(i){jvCur=jars[i];if(!jvCur)return;$('#jvName').textContent=jvCur.n;$('#jvImg').src=jvCur.img;const tg=$('#jvTag');tg.textContent=jvCur.n;tg.style.fontSize=Math.min(9.5,50/Math.max(4,jvCur.n.length))+'cqw';
+function openJar(i){jvCur=jars[i];if(!jvCur)return;if(jvCur.p==null)jvCur.p=100;$('#jFree').style.display=jvCur.p<=0?'':'none';$('#jvName').textContent=jvCur.n;$('#jvImg').src=jvCur.img;const tg=$('#jvTag');tg.textContent=jvCur.n;tg.style.fontSize=Math.min(9.5,50/Math.max(4,jvCur.n.length))+'cqw';
  $('#bigjar').className='bigjar';$('#jv').classList.add('on');note(1568,0,.3,.06);note(2093,.05,.4,.04);setTimeout(()=>jSay('idle'),350)}
 function closeJar(){delArm(false);$('#jv').classList.remove('on');$('#jvImg').style.translate='0px 0px';try{speechSynthesis.cancel()}catch(e){}}
 $('#jars').addEventListener('click',e=>{const j=e.target.closest('.jar');if(j)openJar(+j.dataset.j)});
@@ -938,11 +995,13 @@ $('#jars').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const
 $('#jvClose').onclick=closeJar;$('#jv').addEventListener('click',e=>{if(e.target.id==='jv')closeJar()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#jv').classList.contains('on'))closeJar()});
 const bj=$('#bigjar');
-function jShake(){bj.classList.remove('shake','knock');void bj.offsetWidth;bj.classList.add('shake');for(let i=0;i<6;i++){setTimeout(()=>rustle(.12,.25),i*110);note(1800+Math.random()*900,i*.11,.12,.05)}jSay('shake');const r=bj.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,16)}
-function jFlip(){const f=bj.classList.toggle('flip');note(f?330:440,0,.4,.1);note(f?220:660,.25,.5,.08);jSay(f?'flip':'unflip')}
-function jKnock(){bj.classList.remove('knock','shake');void bj.offsetWidth;bj.classList.add('knock');note(2400,0,.08,.15);note(2400,.18,.08,.15);jSay('knock')}
+function calm(n){if(!jvCur||jvCur.p<=0)return;jvCur.p=Math.max(0,jvCur.p-n);if(jvCur.p===0)setTimeout(()=>{jSay('calm');$('#jFree').style.display='';chime()},1600)}
+function jShake(){calm(20);bj.classList.remove('shake','knock');void bj.offsetWidth;bj.classList.add('shake');for(let i=0;i<6;i++){setTimeout(()=>rustle(.12,.25),i*110);note(1800+Math.random()*900,i*.11,.12,.05)}jSay('shake');const r=bj.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,16)}
+function jFlip(){calm(12);const f=bj.classList.toggle('flip');note(f?330:440,0,.4,.1);note(f?220:660,.25,.5,.08);jSay(f?'flip':'unflip')}
+function jKnock(){calm(10);bj.classList.remove('knock','shake');void bj.offsetWidth;bj.classList.add('knock');note(2400,0,.08,.15);note(2400,.18,.08,.15);jSay('knock')}
 let delT=null;
 function delArm(on){const b=$('#jDel');b.classList.toggle('sure',on);b.textContent=on?'Oui, effacer pour toujours':'Effacer ce cauchemar';clearTimeout(delT);if(on)delT=setTimeout(()=>delArm(false),5000)}
+$('#jFree').onclick=()=>{const j=jvCur,i=jars.indexOf(j);if(i<0)return;jars.splice(i,1);friends.push({n:j.n,img:j.img});closeJar();fanfare();saveGame();enter['p-atelier']()};
 $('#jDel').onclick=()=>{if(!$('#jDel').classList.contains('sure')){delArm(true);return}delArm(false);const i=jars.indexOf(jvCur);if(i>=0)jars.splice(i,1);closeJar();rustle(.5,.2);saveGame();enter['p-atelier']()};
 $('#jShake').onclick=jShake;$('#jFlip').onclick=jFlip;$('#jKnock').onclick=jKnock;
 let jg=null;const st=$('#jstage');
@@ -965,7 +1024,7 @@ function flee(px,py){const dr=$('#jvImg'),m=dr.getBoundingClientRect(),j=bj.getB
  const cur=(dr.style.translate||'0px 0px').split(' ').map(parseFloat);
  dr.classList.add('run');dr.style.translate=`${(cur[0]||0)+vx}px ${(cur[1]||0)+vy}px`;
  rustle(.25,.2);note(1500,0,.1,.06);note(1900,.08,.1,.06);
- clearTimeout(fleeT);fleeT=setTimeout(()=>{dr.classList.remove('run');dr.style.translate='0px 0px'},1800);return true}
+ clearTimeout(fleeT);fleeT=setTimeout(()=>{dr.classList.remove('run');dr.style.translate='0px 0px'},1800);calm(8);return true}
 /* buée sur la vitre */
 setInterval(()=>{if(!$('#jv').classList.contains('on'))return;if(Math.random()<.45)return;
  const dr=$('#jvImg'),m=dr.getBoundingClientRect(),j=bj.getBoundingClientRect();if(!j.width)return;
@@ -1012,6 +1071,56 @@ function fill(ctx,W,H,x,y,col){if(x<0||y<0||x>=W||y>=H)return false;const im=ctx
    if(qy<H-1){const v=i+W*4;if(same(v)){if(!dn){st.push([qx,qy+1]);dn=true}}else dn=false}
    qx++;i+=4}}
  ctx.putImageData(im,0,0);return true}
+/* ---------- mélangeur de couleurs ---------- */
+const RECIPES=[['Rouge-Cerise','Jaune-Soleil','Orange-Citrouille','#ee7a1f'],['Jaune-Soleil','Bleu-Lagon','Vert-Sapin','#2e8b57'],['Rouge-Cerise','Bleu-Lagon','Violet-Prune','#7a3b8f'],
+ ['Bleu-Lagon','Vert-Menthe','Bleu-Turquoise','#1fb5a8'],['Jaune-Soleil','Vert-Menthe','Vert-Pomme','#9ccf3f'],['Rose-Bonbon','Jaune-Soleil','Rose-Pêche','#ffad86'],
+ ['Bleu-Lagon','Rose-Bonbon','Mauve-Lilas','#b28be0'],['Rouge-Cerise','Brun-Chocolat','Rouge-Bordeaux','#7e1f30'],['Orange-Abricot','Brun-Chocolat','Brun-Caramel','#c27b38'],
+ ['Violet-Étoile','Rose-Bonbon','Rose-Framboise','#d2367c'],['Vert-Menthe','Brun-Chocolat','Vert-Olive','#6f7a2c'],['Bleu-Lagon','Violet-Étoile','Bleu-Nuit','#2c3a8c']];
+let potBase=null;const potBaseP=new Promise(r=>{const i=new Image();i.onload=()=>{potBase=i;r(i)};i.onerror=()=>r(null);i.src='img/pot.png'});
+function tintPot(hex){if(!potBase)return'img/pot.png';const W=potBase.naturalWidth,H=potBase.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(potBase,0,0);
+ const d=g.getImageData(0,0,W,H),p=d.data,t=[1,3,5].map(i=>parseInt(hex.substr(i,2),16));
+ for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],gg=p[i+1],b=p[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),w=Math.min(1,Math.max(0,(mx-mn-25)/60));if(!w)continue;
+  const L=(r+gg+b)/3/165;for(let k=0;k<3;k++)p[i+k]=Math.min(255,(p[i+k])*(1-w)+Math.min(255,t[k]*L)*w)}
+ g.putImageData(d,0,0);return c.toDataURL('image/png')}
+function addMixPot(n,hex){if(pots.some(p=>p.n===n))return null;const p={n,c:hex,f:'none',src:tintPot(hex),mix:true};pots.push(p);return p}
+let mxA=null,mxB=null;
+function mxShow(){const a=$('#mxA'),b=$('#mxB');a.innerHTML=mxA?potImg(mxA):'';b.innerHTML=mxB?potImg(mxB):'';$('#mxGo').disabled=!(mxA&&mxB)}
+function openMixer(){mxA=mxB=null;$('#mxRes').innerHTML='';$('#bowl').style.setProperty('--m','#fff0');$('#mxTxt').textContent='Choisis deux pots, verse-les dans le bol… et regarde quelle couleur apparaît !';
+ $('#mxPal').innerHTML=pots.map((p,i)=>`<button class="sw" data-i="${i}" title="${esc(p.n)}" aria-label="${esc(p.n)}" aria-pressed="false">${potImg(p)}</button>`).join('');mxShow();$('#mx').classList.add('on');rustle(.4,.12)}
+$('#mxPal').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;const p=pots[+b.dataset.i];if(!mxA)mxA=p;else if(!mxB)mxB=p;else{mxA=mxB;mxB=p}chime();mxShow()});
+$('#mxEmpty').onclick=()=>{mxA=mxB=null;$('#mxRes').innerHTML='';$('#bowl').style.setProperty('--m','#fff0');mxShow()};
+$('#mxClose').onclick=()=>$('#mx').classList.remove('on');$('#mx').addEventListener('click',e=>{if(e.target.id==='mx')$('#mx').classList.remove('on')});
+$('#mxGo').onclick=()=>{if(!(mxA&&mxB))return;const bw=$('#bowl');bw.classList.remove('stir');void bw.offsetWidth;bw.classList.add('stir');
+ const r=RECIPES.find(([a,b])=>(a===mxA.n&&b===mxB.n)||(a===mxB.n&&b===mxA.n));
+ const avg='#'+[1,3,5].map(i=>Math.round((parseInt(mxA.c.substr(i,2),16)+parseInt(mxB.c.substr(i,2),16))/2).toString(16).padStart(2,'0')).join('');
+ bw.style.setProperty('--m',r?r[3]:avg);note(520,0,.2,.06);note(660,.15,.2,.06);
+ setTimeout(()=>{const res=$('#mxRes');
+  if(mxA===mxB){res.textContent="C'est la même couleur dans les deux pots… Essaie deux couleurs différentes !";return}
+  if(!r){res.textContent='Hmm… ça fait une couleur toute boueuse. Essaie un autre mélange !';return}
+  const had=pots.find(p=>p.n===r[2]);const np=had||addMixPot(r[2],r[3]);
+  res.innerHTML=`<div class="slot">${potImg(np)}</div><span>${had?'Tu as déjà':'Nouvelle couleur :'} <b style="color:#a8701c">${esc(r[2])}</b>${had?'':' ! Elle est rangée dans ta palette.'}</span>`;
+  if(!had){fanfare();$('#mxPal').innerHTML=pots.map((p,i)=>`<button class="sw" data-i="${i}" title="${esc(p.n)}" aria-label="${esc(p.n)}" aria-pressed="false">${potImg(p)}</button>`).join('');saveGame();cur&&cur.id==='p-atelier'&&enter['p-atelier']()}},1300)};
+
+/* ---------- l'atelier vivant : étagère, panier de Pouf, lampe, cauchemars libérés ---------- */
+const friends=[];
+function atPct(x,y){return`left:${x/1152*100}%;top:${y/864*100}%`}
+function renderAtelier(){const f=$('#atFit');f.querySelectorAll('.plank,.trs,.frd,.hot,#poufPop,#poufSay').forEach(e=>e.remove());let h='';
+ h+=`<div class="plank" style="${atPct(288,402)};width:${160/1152*100}%"></div><div class="plank" style="${atPct(842,398)};width:${92/1152*100}%"></div>`;
+ pots.filter(p=>p.special).slice(0,4).forEach((p,i)=>{h+=`<div class="trs pot" style="left:${(298+i*38)/1152*100}%;bottom:${(864-402)/864*100}%">${potImg(p)}</div>`});
+ jars.slice(-2).forEach((j,i)=>{h+=`<div class="trs jr" style="left:${(848+i*42)/1152*100}%;bottom:${(864-398)/864*100}%"><img src="img/bocal.png" alt=""><img class="dr" src="${j.img}" alt=""></div>`});
+ friends.slice(-3).forEach((fr,i)=>{h+=`<div class="frd" style="--a:${22+i*4}%;--b:${44-i*3}%;--d:${14+i*5}s;--l:-${i*4}s"><img src="${fr.img}" alt="${esc(fr.n)}"></div>`});
+ h+=`<button class="hot" style="${atPct(650,640)};width:${240/1152*100}%;height:${160/864*100}%" data-h="pouf" aria-label="Réveiller Pouf"></button>`;
+ h+=`<button class="hot" style="${atPct(755,355)};width:${130/1152*100}%;height:${90/864*100}%" data-h="lampe" aria-label="Allumer ou éteindre la lampe"></button>`;
+ h+=`<button class="hot" style="${atPct(540,520)};width:${120/1152*100}%;height:${60/864*100}%" data-h="mix" aria-label="Le mélangeur de couleurs"></button>`;
+ h+=`<button class="hot" style="${atPct(850,530)};width:${70/1152*100}%;height:${45/864*100}%" data-h="mix" aria-label="Le mélangeur de couleurs"></button>`;
+ h+=`<img id="poufPop" src="img/pouf.png" alt=""><div id="poufSay"></div>`;
+ f.insertAdjacentHTML('beforeend',h)}
+let poufT=null;
+function poufHint(){const t=!done.marcel?`Bâââille… Tu sais quoi ? Marcel, le boulanger, avait l'air tout triste ce matin. Il faudrait aller le voir !`:!done.rose?`Mmmh… J'ai rêvé que le moulin de Mamie Rose ne tournait plus. Va voir sur la colline !`:`Psst… La Brume Grise sort du vieux clocher. Mais avant d'y aller, il faudra sauver encore d'autres rêves…`;
+ const pp=$('#poufPop'),ps=$('#poufSay');ps.textContent=t;pp.classList.add('on');ps.classList.add('on');note(880,0,.15,.06);note(1320,.12,.2,.05);clearTimeout(poufT);poufT=setTimeout(()=>{pp.classList.remove('on');ps.classList.remove('on')},6500)}
+$('#atFit').addEventListener('click',e=>{const b=e.target.closest('.hot');if(!b)return;const k=b.dataset.h;
+ if(k==='pouf')poufHint();else if(k==='lampe'){const n=$('#atFit').classList.toggle('night');note(n?440:660,0,.12,.06);note(n?330:880,.1,.15,.05)}else if(k==='mix')openMixer()});
+
 /* ---------- album ---------- */
 $('#albG').addEventListener('click',e=>{const b=e.target.closest('.albc');if(!b)return;$('#avImg').src=albums[b.dataset.k];$('#avT').textContent=CH[b.dataset.k].title;$('#av').classList.add('on');rustle(.4,.12)});
 $('#avClose').onclick=()=>$('#av').classList.remove('on');$('#av').addEventListener('click',e=>{if(e.target.id==='av')$('#av').classList.remove('on')});
@@ -1063,12 +1172,12 @@ $('#genX').onclick=closeGen;$('#genGo').onclick=openGen;$('#genOpt').onclick=()=
 const SAVE='dreamcolor-save-v1';let saved=null;
 function resumeOf(id){return({'p-garde':saved&&saved.page,'p-diplome':'p-album','p-dream':ch==='rose'?'p-moulin':'p-matin','p-win':'p-breath','p-night':'p-atelier'})[id]??id}
 function saveGame(){if(!cur)return;const page=resumeOf(cur.id);if(!page)return;
- const data={name,done,ch,at,page,albums,pots:pots.filter(p=>p.special).map(p=>p.n),jars:jars.slice(-20)};saved=data;
+ const data={name,done,ch,at,page,albums,friends,mix:pots.filter(p=>p.mix).map(p=>p.n),pots:pots.filter(p=>p.special).map(p=>p.n),jars:jars.slice(-20)};saved=data;
  try{localStorage.setItem(SAVE,JSON.stringify(data))}catch(e){try{data.jars=jars.slice(-6);localStorage.setItem(SAVE,JSON.stringify(data))}catch(e2){}}}
 try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.page){saved=d;name=d.name||name;Object.assign(done,d.done||{});ch=d.ch||ch;
  if(d.at&&N[d.at]){at=d.at;[sx,sy]=N[at]}
  (d.pots||[]).forEach(n=>{const sp=[special,specialRose].find(p=>p.n===n);if(sp&&!pots.includes(sp))pots.push(sp)});
- (d.jars||[]).forEach(j=>jars.push(j));Object.assign(albums,d.albums||{})}}catch(e){}
+ (d.jars||[]).forEach(j=>jars.push(j));(d.friends||[]).forEach(f=>friends.push(f));const mx=d.mix||[];potBaseP.then(()=>{mx.forEach(n=>{const r=RECIPES.find(x=>x[2]===n);r&&addMixPot(r[2],r[3])});cur&&cur.id==='p-atelier'&&enter['p-atelier']()});Object.assign(albums,d.albums||{})}}catch(e){}
 }
 </script>
 <script>try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(n=>caches.delete(n)))}catch(e){}</script>
