@@ -580,7 +580,8 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
   <style>
   #mapSvg{display:block;width:100%;height:100%;touch-action:manipulation;mix-blend-mode:multiply}
   .hit{cursor:pointer}.hit rect.z{fill:transparent}.hit:focus{outline:none}.hit:focus-visible .sign .st{fill:#fff1b8}
-  .sign text{font:40px "Patrick Hand",cursive;fill:#3b1f08;stroke:#fbf1da;stroke-width:10px;stroke-linejoin:round;paint-order:stroke}.sign .st{fill:#ffd76a;stroke:#a8701c;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:stp 2s ease-in-out infinite}@keyframes stp{50%{transform:scale(1.35) rotate(20deg);fill:#fff1b8}}.hit:hover .sign text{fill:#a8701c}
+  .sign text{font:40px "Patrick Hand",cursive;fill:#3b1f08;stroke:#fbf1da;stroke-width:10px;stroke-linejoin:round;paint-order:stroke}.sign .st{fill:#ffd76a;stroke:#a8701c;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:stp 2s ease-in-out infinite}  .sign.mission .st{fill:#ff6fa3;stroke:#8a1840;animation:stm 1.3s ease-in-out infinite}.sign.mission circle.st{fill:#ff8fbd;opacity:.45}@keyframes stm{50%{transform:scale(1.25) rotate(12deg)}}
+@keyframes stp{50%{transform:scale(1.35) rotate(20deg);fill:#fff1b8}}.hit:hover .sign text{fill:#a8701c}
   #boulColor,#moulColor,#moulAiles,#ecoleNet{opacity:0;transition:opacity 2s}
   #moulAiles{transform-box:view-box;transform-origin:875.7px 244px;animation:ailes 9s linear infinite}
   @keyframes ailes{to{transform:rotate(360deg)}}
@@ -1039,7 +1040,7 @@ const N={A:[318,770],SL:[420,800],SF:[560,845],SR:[715,800],B:[772,742],P:[160,8
 const EDGES=[['A','SL'],['SL','SF'],['SF','SR'],['SR','B'],['SL','L1'],['L1','P'],['SR','R1'],['R1','E'],['SR','U1'],['U1','U2'],['U2','U3'],['U3','U4'],['U4','H1'],['H1','M']];
 const HIDDEN=new Set(['U4>H1','H1>U4']);
 const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[150,440,250,320],s:[275,600]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[690,520,170,210],s:[775,500]},pharmacie:{node:'P',name:'La pharmacie',get open(){return done.compas},z:[0,560,150,240],s:[150,545]},ecole:{node:'E',name:"L'école",get open(){return done.rose},z:[930,500,222,330],s:[1045,610]},clocher:{node:'U3',name:'Le vieux clocher',z:[160,20,200,370],s:[270,420]},moulin:{node:'M',name:'Le moulin',get open(){return done.marcel},z:[800,150,170,240],s:[880,410]},fontaine:{node:'SF',name:'La fontaine',z:[450,640,210,170],s:null}};
-function renderMap(){$('#boulColor').style.opacity=done.marcel?1:0;$('#moulColor').style.opacity=$('#moulAiles').style.opacity=done.rose?1:0;$('#ecoleNet').style.opacity=done.compas?1:0;$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
+function renderMap(){$('#boulColor').style.opacity=done.marcel?1:0;$('#moulColor').style.opacity=$('#moulAiles').style.opacity=done.rose?1:0;$('#ecoleNet').style.opacity=done.compas?1:0;const mis=!done.marcel?'boulangerie':!done.rose?'moulin':!done.compas?'ecole':!done.camomille?'pharmacie':'';$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign${k===mis?' mission':''}"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
 let at='A',walking=false,sx=N.A[0],sy=N.A[1],face=1;
 const scaleAt=y=>Math.max(.2,Math.min(1.35,.5+(y-520)/320*.85));
 function placeWalker(bob=0){const ks=document.getElementById('kidS');if(ks&&kid.photo){ks.setAttribute('transform',`translate(${-face*46} ${4-Math.abs(Math.cos(bob/7*1.57))*5})`);$('#kidB').setAttribute('transform',`scale(${face} 1)`)}$('#walker').setAttribute('transform',`translate(${sx} ${sy}) scale(${scaleAt(sy)})`);$('#wsprite').setAttribute('transform',`translate(0 ${-Math.abs(bob)}) scale(${face} 1)`)}
@@ -1533,7 +1534,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-235358';
+const BUILD='2026-12-11-235450';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
