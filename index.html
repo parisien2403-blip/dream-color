@@ -112,7 +112,7 @@ button{font:inherit}
     <div class="layer" id="layB"><img src="img/bureau.jpg" alt="">
       <div class="firstp"></div>
       <div class="cover" id="cover">
-        <div class="face"><img src="img/couverture.jpg" alt=""><div class="glow" id="cvtitle" style="left:90px;top:204px;width:400px;height:300px;opacity:0"></div></div>
+        <div class="face"><img src="img/couverture.jpg" alt=""><div class="glow" id="cvtitle" style="left:100px;top:210px;width:344px;height:260px;opacity:0"></div></div>
         <div class="face back"></div>
       </div>
       <img id="clasp" src="img/fermoir.png" alt="">
@@ -351,7 +351,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 #leftp .page{display:flex;border-radius:8px 3px 3px 8px;box-shadow:inset -18px 0 30px -18px #8a6a3a88,inset 0 0 60px #a0783a33;animation:none!important}
 #leftp .page *{animation:none!important}
 #leftp::before{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(90deg,#0000 70%,#5a3a1a33);pointer-events:none}
-#bclasp{position:absolute;right:calc(-1 * clamp(46px,6.5vmin,70px));top:52%;width:clamp(56px,8vmin,84px);transform:translateY(-50%) scaleX(-1) rotate(-6deg);z-index:-1;filter:drop-shadow(-2px 3px 3px #0008);pointer-events:none}
+#bclasp{position:absolute;right:calc(-1 * clamp(46px,6.5vmin,70px));top:52%;width:clamp(56px,8vmin,84px);transform:translateY(-50%) scaleX(-1) rotate(-6deg);z-index:-2;filter:drop-shadow(-2px 3px 3px #0008);pointer-events:none}
 #ribs{position:absolute;right:-46px;top:8%;display:none;flex-direction:column;gap:10px;z-index:8}
 @media (orientation:landscape) and (max-height:520px){
 #pages{width:calc(100vw - max(48px,5vmin) - 34px)}
@@ -394,7 +394,8 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
 .say img{float:left;width:clamp(40px,7vmin,58px);height:clamp(40px,7vmin,58px);border-radius:50%;object-fit:cover;margin:2px 10px 0 0;filter:sepia(.15);-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 72%);mask-image:radial-gradient(circle,#000 60%,transparent 72%)}
 .say img.free{border-radius:0;object-fit:contain;-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 2px 3px #8a6a3a66);width:clamp(48px,8.5vmin,70px);height:clamp(48px,8.5vmin,70px);margin-top:-4px}
 .long{white-space:pre-line;font-size:.9em;line-height:1.3}
-.long::first-letter{font-size:2.9em;line-height:1;padding:0 4px 10px 0;margin:2px 10px 0 0}
+.long::first-letter{font-size:2.9em;line-height:1;padding:0 .6em .3em 0;margin:2px 0 0 0}
+.long.short::first-letter{padding:0 .25em .1em 0}
 .say b{font:700 .8em "Cinzel Decorative",serif;color:#8a5a12;margin-right:6px}
 .say span::before{content:"« "}.say span::after{content:" »"}
 .dc::first-letter{float:left;font:700 3.1em/.8 "Cinzel Decorative",serif;color:#a8701c;margin:4px 8px 0 0}
@@ -441,7 +442,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
     <h2>Clair-de-Lune</h2><span class="orn"></span>
     <div class="ill"><img src="img/village.jpg" alt="Le village de Clair-de-Lune, gris, envahi par la brume du vieux clocher"></div>
     <div class="txt">
-      <p class="dc long" id="introTxt" style="margin:0"></p>
+      <p class="dc long short" id="introTxt" style="margin:0"></p>
       <div class="row"><button class="btn" data-go="p-pouf">Tourner la page</button></div>
     </div>
     <p class="pnum">— 1 —</p>
@@ -1202,7 +1203,7 @@ try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.page){saved=d
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-f';
+const BUILD='2026-12-11-g';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
