@@ -17,6 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="Dream Color">
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
+*{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"dlig" 0,"clig" 0,"calt" 0!important}h1,h2,h3,.gc b,.lbl{letter-spacing:.05em;font-kerning:none!important}
 img,canvas,svg,image,.kidfig,#phBox{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 html{font-variant-ligatures:none;font-feature-settings:"liga" 0,"dlig" 0,"clig" 0,"calt" 0}
 /* VOICE: conte du soir, chaleureux, magique
@@ -207,6 +208,8 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .gjar{position:relative;width:clamp(90px,16vmin,130px);aspect-ratio:300/420}
 .gjar>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .gjar>img.dr{inset:auto;left:14%;top:46%;width:52%;height:38%;object-fit:contain;mix-blend-mode:multiply}
+.gfr{display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(100px,18vmin,140px)}.gfr img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 4px 6px #8a6a3a55);animation:aBob 2.6s ease-in-out infinite}.gfr b{font:400 20px "Patrick Hand",cursive;color:#5a2f0c}.gfr span{font:16px "Patrick Hand",cursive;color:#2f7a4a}
+@keyframes aBob{50%{transform:translateY(-6%)}}
 .gjar span{position:absolute;left:0;right:0;bottom:-26px;font:20px "Patrick Hand",cursive;color:#5a2f0c}
 #genX{position:absolute;right:max(16px,3vmin);top:max(16px,3vmin);z-index:2;width:48px;height:48px;border-radius:50%;border:2px solid #c8902a;background:#fffaf0;font:26px/1 "Patrick Hand",cursive;color:#5a2f0c;cursor:pointer}
 </style>
@@ -1472,6 +1475,7 @@ function openGen(){const cast=[['img/sasha.jpg','Sasha','Gardien des Rêves',0],
  $('#genRoll').innerHTML=`<h1>Dream Color</h1><p class="sub tsub">Les aventures de Sasha, Gardien des Rêves</p><h3>Avec</h3>`+
   cast.map(([i,n,r,f])=>`<div class="gc"><img src="${i}" alt=""${f?' class="free"':''}><b>${n}</b><span>${r}</span></div>`).join('')+
   (js.length?`<h3>Les cauchemars capturés</h3><div class="gjars">${js.map(j=>`<div class="gjar"><img src="img/bocal.png" alt=""><img class="dr" src="${j.img}" alt=""><span>${esc(j.n)}</span></div>`).join('')}</div>`:'')+
+  (friends.length?`<h3>Les cauchemars devenus gentils</h3><div class="gjars">${friends.map(f=>`<div class="gfr"><img src="${f.img}" alt=""><b>${esc(f.n)}</b><span>devenu gentil</span></div>`).join('')}</div>`:'')+
   `<h3>Et toi</h3><div class="gc">${kidFig()}<b>${esc(name==='apprenti'?'Apprenti':name)}</b><span>apprenti Gardien des Rêves</span></div><p class="sub" style="margin-bottom:40vh">À suivre…</p>`;
  $('#gen').classList.add('on');playTrack('theme');const roll=$('#genRoll'),box=$('#gen .gp');
  requestAnimationFrame(()=>{const dist=roll.offsetHeight+box.clientHeight;genAnim&&genAnim.cancel();genAnim=roll.animate([{transform:'translateY(0)'},{transform:`translateY(${-dist}px)`}],{duration:Math.max(18000,dist*16),easing:'linear'});genAnim.onfinish=closeGen})}
@@ -1493,7 +1497,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-c';
+const BUILD='2026-12-12-e';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
