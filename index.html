@@ -483,7 +483,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 .say img.free{border-radius:0;object-fit:contain;-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 2px 3px #8a6a3a66);width:clamp(48px,8.5vmin,70px);height:clamp(48px,8.5vmin,70px);margin-top:-4px}
 .long{white-space:pre-line;font-size:.9em;line-height:1.3}
 .long::first-letter{font-size:2.9em;line-height:1;padding:0 .6em .3em 0;margin:2px 0 0 0}
-.long.short::first-letter{padding:0 .25em .1em 0}
+.long.short::first-letter{padding:0 .1em .1em 0;margin-left:-.04em}
 .say b{font:700 .8em "Cinzel Decorative",serif;color:#8a5a12;margin-right:6px}
 .say span::before{content:"« "}.say span::after{content:" »"}
 .dc::first-letter{float:left;font:700 3.1em/.8 "Cinzel Decorative",serif;color:#a8701c;margin:4px 8px 0 0}
@@ -942,7 +942,12 @@ function show(id,turn=true){const nx=$('#'+id),old=cur;if(nx===old)return;nx.cla
  $$('.rib').forEach(r=>r.setAttribute('aria-current',r.dataset.go===id));playTrack(trackFor(id));try{speechSynthesis.cancel()}catch(e){}enter[id]&&enter[id]();saveGame()}
 
 /* la page tournée se pose à gauche du livre ouvert */
-function setLeft(pgEl){const lp=$('#leftp');const c=pgEl.cloneNode(true);const src=[...pgEl.querySelectorAll('canvas')],dst=[...c.querySelectorAll('canvas')];
+function setLeft(pgEl){const lp=$('#leftp');const c=pgEl.cloneNode(true);
+ /* les styles qui visent un id ne s'appliquent plus au double : on recopie l'apparence calculée */
+ const P=['display','position','left','top','right','bottom','width','height','overflow','border-radius','background-color','background-image','background-size','background-position','box-shadow','transform','transform-origin','opacity','filter','z-index','font-size','color','max-width','max-height','min-width','min-height','object-fit','padding','margin','gap','border','font-family','font-weight','line-height','letter-spacing','text-align','white-space','flex','flex-direction','flex-wrap','align-items','justify-content'];
+ const so=[pgEl,...pgEl.querySelectorAll('*')],sc=[c,...c.querySelectorAll('*')];
+ so.forEach((o,i)=>{if(i===0||!sc[i]||o.tagName==='CANVAS')return;const cs=getComputedStyle(o),d=sc[i].style;for(const p of P)if(o.id&&!/^(BUTTON|INPUT)$/.test(o.tagName)||!/^(width|height)$/.test(p))d.setProperty(p,cs.getPropertyValue(p))});
+const src=[...pgEl.querySelectorAll('canvas')],dst=[...c.querySelectorAll('canvas')];
  dst.forEach((cv,i)=>{const o=src[i];if(!o||getComputedStyle(o).display==='none'||o.style.opacity==='0'){cv.remove();return}try{const im=document.createElement('img');im.src=o.toDataURL();im.style.cssText='display:block;width:100%;height:100%;mix-blend-mode:multiply';cv.replaceWith(im)}catch(e){cv.remove()}});
  c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.classList.remove('turn','fresh');c.classList.add('on');
  lp.classList.remove('endp');lp.replaceChildren(c)}
@@ -1516,7 +1521,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-i';
+const BUILD='2026-12-12-j';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
