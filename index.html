@@ -655,6 +655,16 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
     </div>
   </section>
 
+  <section class="page" id="p-pharmacie">
+    <h2>La pharmacie</h2><span class="orn"></span>
+    <div class="ill"><img src="img/pharmacie.jpg" alt="Madame Camomille, toute triste dans sa pharmacie, et Sasha à la porte"></div>
+    <div class="txt">
+      <p class="say"><img src="img/camomille-triste.jpg" alt=""><b>Mme Camomille</b><span id="f1">Oh, bonjour Sasha… Cette nuit, j'ai rêvé d'un jardin magique, avec des fleurs qui soignent tous les bobos. Et puis la brume est arrivée… et toutes mes fleurs ont fané. Regarde mes bouquets : ils sont tout secs.</span></p>
+      <p class="say"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span id="f2"></span></p>
+      <div class="row"><button class="btn" data-go="p-dream">Au lit, et en route !</button></div>
+    </div>
+  </section>
+
   <section class="page" id="p-moulin">
     <h2>Le moulin</h2><span class="orn"></span>
     <div class="ill"><img src="img/moulin.jpg" alt="Mamie Rose, toute triste dans son moulin, et Sasha à la porte"></div>
@@ -736,7 +746,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
   <style>
   .albg{position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(42%,170px),1fr));gap:14px;align-content:start;padding:6px}
   .albc{border:0;background:#fffaf0;padding:6px 6px 4px;box-shadow:0 3px 8px #5a3a1a44;cursor:pointer;rotate:var(--r,-1.5deg);font:17px "Patrick Hand",cursive;color:#5a2f0c}
-  .albc img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#fff}
+  .albc img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#fff}
   .albc span{display:block;margin-top:4px}
   .albe{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;font:20px "Patrick Hand",cursive;color:#8a6a3a}
   #av{position:fixed;inset:0;z-index:59;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:#120b06dd}
@@ -815,7 +825,7 @@ function musicTick(){if(!music)return;const f=scale[Math.random()*7|0];note(f,0,
 function say(t){return;if(!voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.95;u.pitch=1.1;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('fr'));if(v)u.voice=v;duck(u);speechSynthesis.speak(u)}catch(e){}}
 /* musiques : boucles sans coupure, fondu enchaîné d'une page à l'autre */
 const TRACKS={theme:{url:'audio/theme.mp3'},village:{url:'audio/village.mp3'},ecole:{url:'audio/ecole.mp3'}};
-const PAGE_TRACK={'p-map':'village','p-matin':'village','p-ecole':'ecole'};
+const PAGE_TRACK={'p-map':'village','p-matin':'village','p-ecole':'ecole','p-pharmacie':'village'};
 const trackFor=id=>PAGE_TRACK[id]||(typeof ch!=='undefined'&&ch==='compas'&&(id==='p-dream'||id==='p-win')?'ecole':'theme');
 const MUSIC_VOL=.6;let master=null,curTrack='theme';
 for(const t of Object.values(TRACKS))fetch(t.url).then(r=>r.arrayBuffer()).then(b=>{t.ab=b;if(music)startTracks()}).catch(()=>{});
@@ -963,42 +973,48 @@ const pots=[
  {n:'Violet-Étoile',c:'#845ef7',f:'hue-rotate(-128deg) saturate(1.2)'},{n:'Brun-Chocolat',c:'#8d5b3a',f:'none',src:'img/pot-brun.png'}];
 const special={n:'Doré-Croissant',c:'#f2a93b',f:'none',special:true};
 const specialCompas={n:'Bleu-Encre',c:'#1f4e9a',f:'none',src:'img/pot-encre.png',special:true};
+const specialCamo={n:'Violet-Lavande',c:'#b197fc',f:'hue-rotate(-128deg) saturate(.7) brightness(1.22)',special:true};
 const specialRose={n:'Rose-Moulin',c:'#f7a1c4',f:'hue-rotate(-70deg) saturate(.75) brightness(1.18)',special:true};
 const CH={
- marcel:{title:'Le rêve de Marcel',img:'img/reve-marcel.jpg',fog:"La Brume Grise recouvre le rêve de Marcel ! Frotte l'image avec ton doigt pour la chasser.",
-  col:()=>`Voici le rêve de Marcel : un monde en gâteaux ! Avant, il était plein de couleurs… mais la Brume les a toutes avalées. Touche le dessin pour l'ouvrir en grand, puis choisis un pot de peinture et touche une zone pour lui rendre ses couleurs.`,colWho:'Sasha',colImg:'img/sasha.jpg',colFree:false,
+ marcel:{w:1000,h:1068,title:'Le rêve de Marcel',img:'img/reve-marcel.jpg',fog:"La Brume Grise recouvre le rêve de Marcel ! Frotte l'image avec ton doigt pour la chasser.",
+  col:()=>`Voici le rêve de Marcel : il danse avec ses croissants ! Avant, tout était plein de couleurs… mais la Brume les a toutes avalées. Touche le dessin pour l'ouvrir en grand, puis choisis un pot de peinture et touche une zone pour lui rendre ses couleurs.`,colWho:'Sasha',colImg:'img/sasha.jpg',colFree:false,
   winImg:'img/marcel-heureux.jpg',winAlt:'Marcel, tout joyeux, avec des croissants dorés',winWho:'Marcel',
   win:()=>`Merci ${name} ! Mon rêve a retrouvé toutes ses couleurs, et regarde mes croissants : dorés comme jamais ! Je t'offre un pot de peinture tout neuf.`,pot:special},
- rose:{title:'Le rêve de Mamie Rose',img:'img/reve-rose.jpg',fog:"La Brume Grise a avalé le vent ! Frotte l'image avec ton doigt pour la chasser.",
+ rose:{w:1088,h:994,title:'Le rêve de Mamie Rose',img:'img/reve-rose.jpg',fog:"La Brume Grise a avalé le vent ! Frotte l'image avec ton doigt pour la chasser.",
   col:()=>`Bravo ! Maintenant, touche une zone pour rendre ses couleurs au rêve de Mamie Rose.`,colWho:'Pouf',colImg:'img/pouf.png',colFree:true,
   winImg:'img/rose-heureuse.jpg',winAlt:'Mamie Rose, toute joyeuse, avec sa farine bien blanche et Plume la chouette',winWho:'Mamie Rose',
   win:()=>`Merci ${name} ! Le vent est revenu, mon moulin tourne, et ma farine est toute blanche ! Je l'apporte tout de suite à Marcel. Tiens, je t'offre un pot de peinture tout neuf.`,pot:specialRose},
  compas:{title:'Le rêve de M. Compas',img:'img/reve-compas.jpg',fog:"Oh non… La Brume Grise a effacé tout le ciel ! Frotte l'image avec ton doigt pour la chasser.",
   col:()=>`Regarde ! La lune, les planètes, les nuages… Touche une zone pour leur rendre leurs couleurs.`,colWho:'Pouf',colImg:'img/pouf.png',colFree:true,
   winImg:'img/compas-heureux.jpg',winAlt:'Monsieur Compas, tout joyeux, avec son cartable',winWho:'M. Compas',
-  win:()=>`Merveilleux ! Les étoiles brillent de nouveau, et toutes mes leçons me reviennent : les planètes, les nuages, la lune… Tu mérites une bonne note${name==='apprenti'?'':', '+name} : dix sur dix ! Tiens, voici un pot de peinture tout neuf.`,pot:specialCompas}};
+  win:()=>`Merveilleux ! Les étoiles brillent de nouveau, et toutes mes leçons me reviennent : les planètes, les nuages, la lune… Tu mérites une bonne note${name==='apprenti'?'':', '+name} : dix sur dix ! Tiens, voici un pot de peinture tout neuf.`,pot:specialCompas},
+ camomille:{w:1088,h:994,title:'Le rêve de Camomille',img:'img/reve-camomille.jpg',fog:"Oh non… La Brume Grise a fané tout le jardin ! Frotte l'image avec ton doigt pour la chasser.",
+  col:()=>`Regarde ! Les fleurs, les animaux, le grand panier… Touche une zone pour leur rendre leurs couleurs.`,colWho:'Pouf',colImg:'img/pouf.png',colFree:true,
+  winImg:'img/camomille-heureuse.jpg',winAlt:'Madame Camomille, toute joyeuse, avec des bouquets de lavande et de camomille',winWho:'Mme Camomille',
+  win:()=>`Quelle merveille ! Mes fleurs ont refleuri, et ma pharmacie sent de nouveau la lavande ! Merci${name==='apprenti'?'':', '+name}. Tiens, voici un pot de peinture tout neuf.`,pot:specialCamo}};
 let ch='marcel';const albums={};
-Object.values(CH).forEach(c=>[c.img,c.winImg].forEach(u=>{const i=new Image();i.src=u}));['img/moulin.jpg','img/rose-triste.jpg','img/ecole.jpg','img/compas-triste.jpg'].forEach(u=>{const i=new Image();i.src=u});
+Object.values(CH).forEach(c=>[c.img,c.winImg].forEach(u=>{const i=new Image();i.src=u}));['img/moulin.jpg','img/rose-triste.jpg','img/ecole.jpg','img/compas-triste.jpg','img/pharmacie.jpg','img/camomille-triste.jpg'].forEach(u=>{const i=new Image();i.src=u});
 const jars=[];let color=pots[2].c;
 const potImg=p=>`<span class="pt"><img src="${p.src||'img/pot.png'}" alt="" style="filter:${p.f}"><i>${esc(p.n).replace('-','<br>')}</i></span>`;
 function palette(el,onPick){el.innerHTML=pots.map(p=>`<button class="sw" title="${esc(p.n)}" aria-label="${esc(p.n)}" aria-pressed="${p.c===color}" data-c="${p.c}">${potImg(p)}</button>`).join('');
  el.onclick=e=>{const b=e.target.closest('.sw');if(!b)return;color=b.dataset.c;el.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b));chime();onPick&&onPick()}}
 
 /* ---------- textes de chaque page ---------- */
-const done={marcel:false,rose:false,compas:false};
+const done={marcel:false,rose:false,compas:false,camomille:false};
 const enter={
  'p-garde'(){if(saved&&saved.page&&saved.page!=='p-garde'){$('#name').value=saved.name==='apprenti'?'':saved.name;$('#startBtn').textContent="Continuer l'histoire"}say("Dream Color. Écris ton prénom dans le livre, et l'aventure peut commencer.")},
  'p-moi'(){phEnd();kidSync();const t=`Bonjour${name==='apprenti'?'':' '+name} ! Avant de partir, dis-moi : tu es un garçon ou une fille ? Et si tu veux, ajoute ta photo : comme ça, tu marcheras à côté de moi dans le village !`;$('#moiTxt').textContent=t;say(t)},
  'p-pouf'(){const t=`La toute première fois que Sasha est entré dans un rêve, il a entendu un tout petit bruit : pouf !\nLà, perdu au milieu du ciel, un nuage pas plus gros qu'un oreiller flottait tout seul. Il était si doux, si léger, qu'il riait chaque fois que le vent le chatouillait.\nQuand le rêve s'est terminé, le petit nuage n'a pas voulu disparaître. Il s'est accroché au bonnet de Sasha… et il l'a suivi jusque dans le monde réveillé.\nDepuis ce jour, Pouf ne le quitte plus. Il dort dans un panier de l'atelier, il connaît tous les chemins de la nuit, et il garde au fond de lui un peu de la lumière du tout premier rêve.\nEt ce soir${name==='apprenti'?'':', '+name}, il est tout content : il a enfin un nouvel ami.`;$('#poufTxt').textContent=t;say(t)},
  'p-intro'(){const t=`Il était une fois, tout au bout du monde, un village si petit qu'il tenait dans le creux d'une colline : Clair-de-Lune. Chaque nuit, ses habitants s'endormaient, et leurs rêves s'envolaient comme des bulles de savon, pleines de couleurs qui dansaient au-dessus des toits.\nMais un soir, une brume grise s'est échappée du vieux clocher. Sans un bruit, elle a glissé dans les rues, s'est faufilée sous les portes… et elle a bu les couleurs des rêves, une à une.\nDepuis, au réveil, plus personne ne sourit à Clair-de-Lune.\nPlus personne… sauf un petit garçon en pyjama étoilé, qui garde un secret : Sasha sait entrer dans les rêves des autres. Et cette nuit${name==='apprenti'?'':', '+name}, il a besoin d'un apprenti.`;$('#introTxt').textContent=t;say(t)},
- 'p-map'(){renderMap();placeWalker(0);const t=done.compas?`Regarde, ${name} : la boulangerie, le moulin et l'école ont retrouvé leurs couleurs ! Le village revit.`:done.rose?`Tu entends ? D'habitude, à cette heure-ci, on entend les enfants réciter leurs leçons à l'école… Ce matin, c'est le silence. Allons voir !`:done.marcel?`Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=t;$('#mapAct').innerHTML='';say(t)},
+ 'p-map'(){renderMap();placeWalker(0);const t=done.camomille?`Regarde, ${name} : la boulangerie, le moulin, l'école et la pharmacie ont retrouvé leurs couleurs ! Le village revit.`:done.compas?`Tu sens ? D'habitude, la rue de la pharmacie sent bon la lavande… Ce matin, plus rien du tout. Allons voir !`:done.rose?`Tu entends ? D'habitude, à cette heure-ci, on entend les enfants réciter leurs leçons à l'école… Ce matin, c'est le silence. Allons voir !`:done.marcel?`Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=t;$('#mapAct').innerHTML='';say(t)},
  'p-atelier'(){const t=jars.length?`Regarde, ${name} ! ${jars[jars.length-1].n} est tout petit dans son bocal. Touche un bocal pour le voir de plus près… il a des choses à te dire !`:pots.some(p=>p.special)?`Le pot ${pots.filter(p=>p.special).pop().n} est rangé avec les autres. Ta palette grandit à chaque rêve sauvé !`:`Bienvenue dans l'atelier, ${name} ! Ici, on range les pots de peinture de rêves… et les bocaux à cauchemars. Touche Pouf dans son panier, ou la lampe du bureau pour faire la nuit !`;$('#atelierTxt').textContent=t;say(t);
   renderAtelier();$('#pots').innerHTML=pots.map(p=>`<div class="mini${p.special?' new':''}" title="${esc(p.n)}">${potImg(p)}</div>`).join('');
   $('#jars').innerHTML=jars.length?jars.slice(-5).map(j=>`<div class="jar" role="button" tabindex="0" data-j="${jars.indexOf(j)}" aria-label="Ouvrir le bocal de ${esc(j.n)}" title="${esc(j.n)}"><img src="img/bocal.png" alt=""><img class="dr" src="${j.img}" alt="" style="animation-delay:-${(jars.indexOf(j)*3.7)%11}s"><span class="nm" style="font-size:${Math.min(9.5,50/Math.max(4,j.n.length))}cqw">${esc(j.n)}</span>${jarSpk(7)}</div>`).join(''):'<p class="note">Aucun pour l\'instant.</p>'},
+ 'p-pharmacie'(){ch='camomille';const t=`Ne vous inquiétez pas, Madame Camomille.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans votre rêve et faire refleurir tout votre jardin !`;$('#f2').textContent=t;say($('#f1').textContent)},
  'p-ecole'(){ch='compas';const t=`Ne vous inquiétez pas, Monsieur Compas.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans son rêve et rallumer toutes les étoiles du ciel !`;$('#e2').textContent=t;say($('#e1').textContent)},
  'p-moulin'(){ch='rose';const t=`Pauvre Mamie Rose… Et sans farine, Marcel ne pourra plus faire ses croissants ! Cette nuit, ${name}, on va entrer dans son rêve et faire revenir le vent.`;$('#r2').textContent=t;say($('#r1').textContent)},
  'p-matin'(){ch='marcel';const t=`Pauvre Marcel… Cette nuit, ${name}, on va entrer dans son rêve et lui rendre ses couleurs !`;$('#m2').textContent=t;say($('#m1').textContent)},
- 'p-dream'(){const c=CH[ch];$('#dreamTitle').textContent=c.title;$('#paint').setAttribute('aria-label',c.title+' à colorier');$('#fogTxt').textContent=c.fog;if(!src.src.endsWith(c.img))src.src=c.img;startDream()},
+ 'p-dream'(){const c=CH[ch];$('#dreamTitle').textContent=c.title;$('#paint').setAttribute('aria-label',c.title+' à colorier');$('#fogTxt').textContent=c.fog;setDims(c);if(!src.src.endsWith(c.img))src.src=c.img;startDream()},
  'p-win'(){const c=CH[ch],t=c.win();$('#winImg').src=c.winImg;$('#winImg').alt=c.winAlt;$('#winWho').textContent=c.winWho;$('#winTxt').textContent=t;$('#rewardPot').innerHTML=potImg(c.pot);$('#rewardName').textContent=c.pot.n;say(t)},
  'p-breath'(){breathe()},
  'p-couleurs'(){openMixer();say($('#mxTxt').textContent)},
@@ -1011,7 +1027,7 @@ const enter={
 const N={A:[318,770],SL:[420,800],SF:[560,845],SR:[715,800],B:[772,742],P:[160,810],L1:[270,815],E:[985,800],R1:[870,815],U1:[690,700],U2:[612,610],U3:[612,540],U4:[616,470],H1:[818,393],M:[872,379]};
 const EDGES=[['A','SL'],['SL','SF'],['SF','SR'],['SR','B'],['SL','L1'],['L1','P'],['SR','R1'],['R1','E'],['SR','U1'],['U1','U2'],['U2','U3'],['U3','U4'],['U4','H1'],['H1','M']];
 const HIDDEN=new Set(['U4>H1','H1>U4']);
-const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[150,440,250,320],s:[275,600]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[690,520,170,210],s:[775,500]},papy:{node:'P',name:'Chez Papy Jo',z:[0,560,150,240],s:[150,545]},ecole:{node:'E',name:"L'école",get open(){return done.rose},z:[930,500,222,330],s:[1045,610]},clocher:{node:'U3',name:'Le vieux clocher',z:[160,20,200,370],s:[270,420]},moulin:{node:'M',name:'Le moulin',get open(){return done.marcel},z:[800,150,170,240],s:[880,410]},fontaine:{node:'SF',name:'La fontaine',z:[450,640,210,170],s:null}};
+const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[150,440,250,320],s:[275,600]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[690,520,170,210],s:[775,500]},pharmacie:{node:'P',name:'La pharmacie',get open(){return done.compas},z:[0,560,150,240],s:[150,545]},ecole:{node:'E',name:"L'école",get open(){return done.rose},z:[930,500,222,330],s:[1045,610]},clocher:{node:'U3',name:'Le vieux clocher',z:[160,20,200,370],s:[270,420]},moulin:{node:'M',name:'Le moulin',get open(){return done.marcel},z:[800,150,170,240],s:[880,410]},fontaine:{node:'SF',name:'La fontaine',z:[450,640,210,170],s:null}};
 function renderMap(){$('#boulColor').style.opacity=done.marcel?1:0;$('#moulColor').style.opacity=$('#moulAiles').style.opacity=done.rose?1:0;$('#ecoleNet').style.opacity=done.compas?1:0;$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
 let at='A',walking=false,sx=N.A[0],sy=N.A[1],face=1;
 const scaleAt=y=>Math.max(.2,Math.min(1.35,.5+(y-520)/320*.85));
@@ -1030,21 +1046,23 @@ function arrive(key){const p=PLACES[key];let t='',act='';const ring=$('#ringFx')
  else if(key==='clocher')t=`Brrr… Tu vois la brume qui sort du vieux clocher ? C'est la Brume Grise. On n'y va pas encore : il faut d'abord sauver d'autres rêves.`;
  else if(key==='moulin'){if(done.rose)t=`Écoute, ${name} : les ailes du moulin tournent de nouveau ! Mamie Rose a retrouvé sa belle farine blanche.`;else if(done.marcel){t=`Le moulin de Mamie Rose. D'habitude, ses grandes ailes tournent toute la journée… mais ce matin, elles ne bougent plus.`;act=`<button class="btn" data-go="p-moulin">Entrer dans le moulin</button>`}else t=`Le moulin de Mamie Rose est tout là-haut, sur la colline. On ira bientôt voir son rêve !`}
  else if(key==='ecole'){if(done.compas)t=`Écoute, ${name} : les enfants récitent leurs leçons en chantant ! Monsieur Compas a retrouvé toute sa mémoire.`;else if(done.rose){t=`L'école de Monsieur Compas. D'habitude, on entend les enfants réciter leurs leçons… mais ce matin, c'est le silence.`;act=`<button class="btn" data-go="p-ecole">Entrer dans l'école</button>`}else t=`L'école du village. Bientôt, on ira voir le rêve de Monsieur Compas !`}
+ else if(key==='pharmacie'){if(done.camomille)t=`Sens-tu cette bonne odeur, ${name} ? Madame Camomille prépare ses tisanes avec ses fleurs toutes neuves.`;else if(done.compas){t=`La pharmacie de Madame Camomille. D'habitude, ça sent bon la lavande jusque dans la rue… mais ce matin, rien du tout.`;act=`<button class="btn" data-go="p-pharmacie">Entrer dans la pharmacie</button>`}else t=`La pharmacie de Madame Camomille. On ira bientôt voir son rêve !`}
  else if(key==='fontaine')t=`La fontaine, au cœur du village. Même son eau est devenue grise…`;
- else t=`${p.name}… Bientôt, on pourra entrer dans ce rêve-là aussi ! Pour l'instant, c'est ${done.rose?'Monsieur Compas':done.marcel?'Mamie Rose':'Marcel'} qui a besoin de nous.`;
+ else t=`${p.name}… Bientôt, on pourra entrer dans ce rêve-là aussi ! Pour l'instant, c'est ${done.compas?'Madame Camomille':done.rose?'Monsieur Compas':done.marcel?'Mamie Rose':'Marcel'} qui a besoin de nous.`;
  $('#mapTxt').textContent=t;$('#mapAct').innerHTML=act;say(t)}
 $('#blds').addEventListener('click',e=>{const g=e.target.closest('.hit');if(g)walkTo(g.dataset.p)});
 $('#blds').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.hit');if(g){e.preventDefault();walkTo(g.dataset.p)}}});
 
 /* ---------- rêve : brume puis coloriage au toucher ---------- */
-const pg=$('#paint'),px=pg.getContext('2d',{willReadFrequently:true}),fog=$('#fog'),fx=fog.getContext('2d');
+const pg=$('#paint'),px=pg.getContext('2d',{willReadFrequently:true}),fog=$('#fog'),fx=fog.getContext('2d');let PW=864,PH=1152;
+function setDims(c){PW=c.w||864;PH=c.h||1152;if(pg.width!==PW||pg.height!==PH){pg.width=PW;pg.height=PH;fog.width=PW>>1;fog.height=PH>>1;spB.width=spA.width=PW;spB.height=spA.height=PH}zfit.dataset.ar=PW/PH}
 const src=new Image();src.src='img/reve-marcel.jpg';
 let rubbing=false,fogDone=false,fills=0,hist=[];
 function startDream(){zReset();$('#d1').style.display='contents';$('#d2').style.display='none';fills=0;hist=[];$('#finish').disabled=true;
- px.fillStyle='#fff';px.fillRect(0,0,864,1152);const draw=()=>{px.fillStyle='#fff';px.fillRect(0,0,864,1152);px.drawImage(src,0,0,864,1152)};src.complete&&src.naturalWidth?draw():src.onload=draw;
+ px.fillStyle='#fff';px.fillRect(0,0,PW,PH);const draw=()=>{px.fillStyle='#fff';px.fillRect(0,0,PW,PH);px.drawImage(src,0,0,PW,PH)};src.complete&&src.naturalWidth?draw():src.onload=draw;
  fogDone=false;fog.style.display='block';fog.style.opacity=1;fx.globalCompositeOperation='source-over';fx.putImageData(fogTex(),0,0);
  $('#fogBar').style.width='0';say($('#fogTxt').textContent)}
-function fogTex(){const W=432,H=576,im=fx.createImageData(W,H),d=im.data,G=64,rnd=new Float32Array(G*G).map(()=>Math.random());
+function fogTex(){const W=fog.width,H=fog.height,im=fx.createImageData(W,H),d=im.data,G=64,rnd=new Float32Array(G*G).map(()=>Math.random());
  const sm=t=>t*t*(3-2*t),vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=sm(x-xi),yf=sm(y-yi),g=(a,b)=>rnd[((b%G+G)%G)*G+((a%G+G)%G)];
   const a=g(xi,yi),b=g(xi+1,yi),c=g(xi,yi+1),e=g(xi+1,yi+1);return a+(b-a)*xf+(c-a)*yf+(a-b-c+e)*xf*yf};
  const fbm=(x,y)=>{let v=0,a=.5,f=1;for(let o=0;o<5;o++){v+=a*vn(x*f,y*f);f*=2.03;a*=.5}return v/.97};
@@ -1052,9 +1070,9 @@ function fogTex(){const W=432,H=576,im=fx.createImageData(W,H),d=im.data,G=64,rn
   t=Math.min(1,Math.max(0,(n-.25)*1.6)),i=(y*W+x)*4;
   d[i]=118+t*105;d[i+1]=124+t*100;d[i+2]=150+t*88;d[i+3]=228+t*27}
  return im}
-function rub(e){if(!rubbing||fogDone)return;const r=fog.getBoundingClientRect(),x=(e.clientX-r.left)*432/r.width,y=(e.clientY-r.top)*576/r.height;fx.globalCompositeOperation='destination-out';
+function rub(e){if(!rubbing||fogDone)return;const r=fog.getBoundingClientRect(),x=(e.clientX-r.left)*fog.width/r.width,y=(e.clientY-r.top)*fog.height/r.height;fx.globalCompositeOperation='destination-out';
  const g=fx.createRadialGradient(x,y,0,x,y,48);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');fx.fillStyle=g;fx.beginPath();fx.arc(x,y,48,0,7);fx.fill();if(Math.random()<.2)checkFog()}
-function checkFog(){const d=fx.getImageData(0,0,432,576).data;let c=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<40)c++}const p=c/t;$('#fogBar').style.width=Math.min(100,p/.6*100)+'%';
+function checkFog(){const d=fx.getImageData(0,0,fog.width,fog.height).data;let c=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<40)c++}const p=c/t;$('#fogBar').style.width=Math.min(100,p/.6*100)+'%';
  if(p>.6&&!fogDone){fogDone=true;fog.style.opacity=0;fanfare();setTimeout(()=>{fog.style.display='none';$('#d1').style.display='none';$('#d2').style.display='block';palette($('#pal'));
   const c=CH[ch],t=c.col();$('#colImg').src=c.colImg;$('#colImg').className=c.colFree?'free':'';$('#colWho').textContent=c.colWho;$('#colTxt').textContent=t;say(t)},900)}}
 fog.addEventListener('pointerdown',e=>{rubbing=true;fog.setPointerCapture(e.pointerId);rub(e)});
@@ -1078,7 +1096,7 @@ zfit.addEventListener('pointerup',pUp);zfit.addEventListener('pointercancel',pUp
 zfit.addEventListener('wheel',e=>{if(!coloring()||!cmOn)return;e.preventDefault();const q=rel(e);zoomAt(q.x,q.y,Z.s*(e.deltaY<0?1.15:1/1.15))},{passive:false});
 
 let cmOn=false,hintT=null;
-function fitCM(){const st=$('#cstage'),W=st.clientWidth-16,H=st.clientHeight-14;let w=W,h=W/.75;if(h>H){h=H;w=H*.75}zfit.style.width=w+'px';zfit.style.height=h+'px';zApply()}
+function fitCM(){const st=$('#cstage'),W=st.clientWidth-16,H=st.clientHeight-14;const ar=PW/PH;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}zfit.style.width=w+'px';zfit.style.height=h+'px';zApply()}
 function openCM(){cmOn=true;$('#cstage').appendChild(zfit);$('#cm').classList.add('on');palette($('#pal3'),()=>palette($('#pal')));$('#finish2').style.display=fills>=6?'':'none';
  requestAnimationFrame(fitCM);const h=$('#cmHint');h.classList.remove('off');clearTimeout(hintT);hintT=setTimeout(()=>h.classList.add('off'),6000);say($('#cmHint span').textContent);rustle(.4,.12)}
 function closeCM(){cmOn=false;zReset();$('#p-dream .ill').appendChild(zfit);$('#cm').classList.remove('on');palette($('#pal'));requestAnimationFrame(fitAll)}
@@ -1087,10 +1105,10 @@ $('#finish2').onclick=()=>{closeCM();$('#finish').click()};
 $('#cmHint').onclick=()=>$('#cmHint').classList.add('off');
 addEventListener('resize',()=>{if(cmOn)fitCM()});
 
-function doFill(cx,cy){const r=pg.getBoundingClientRect(),x=(cx-r.left)*864/r.width|0,y=(cy-r.top)*1152/r.height|0;
- if(spRun)spRun.stop();const before=px.getImageData(0,0,864,1152);if(fill(px,864,1152,x,y,color)){spreadFill(before,px.getImageData(0,0,864,1152),x,y);burst(cx,cy,22,color);hist.push(before);if(hist.length>8)hist.shift();fills++;chime();if(fills>=6){$('#finish').disabled=false;$('#finish2').style.display=''}}}
+function doFill(cx,cy){const r=pg.getBoundingClientRect(),x=(cx-r.left)*PW/r.width|0,y=(cy-r.top)*PH/r.height|0;
+ if(spRun)spRun.stop();const before=px.getImageData(0,0,PW,PH);if(fill(px,PW,PH,x,y,color)){spreadFill(before,px.getImageData(0,0,PW,PH),x,y);burst(cx,cy,22,color);hist.push(before);if(hist.length>8)hist.shift();fills++;chime();if(fills>=6){$('#finish').disabled=false;$('#finish2').style.display=''}}}
 $('#undo').onclick=()=>{if(spRun)spRun.stop();const h=hist.pop();if(h){px.putImageData(h,0,0);fills=Math.max(0,fills-1)}};
-$('#finish').onclick=()=>{try{const c=document.createElement('canvas');c.width=432;c.height=576;c.getContext('2d').drawImage(pg,0,0,432,576);albums[ch]=c.toDataURL('image/jpeg',.85)}catch(e){}done[ch]=true;fanfare();const sp=CH[ch].pot;if(!pots.includes(sp))pots.push(sp);show('p-win')};
+$('#finish').onclick=()=>{try{const c=document.createElement('canvas');c.width=PW>>1;c.height=PH>>1;c.getContext('2d').drawImage(pg,0,0,c.width,c.height);albums[ch]=c.toDataURL('image/jpeg',.85)}catch(e){}done[ch]=true;fanfare();const sp=CH[ch].pot;if(!pots.includes(sp))pots.push(sp);show('p-win')};
 let bt=null;
 function breathe(){let k=0;const w=['Inspire avec Pouf…','Souffle doucement…'];clearInterval(bt);const step=()=>{if(k>=6){clearInterval(bt);const t='Bonne nuit, '+name+' !';$('#breathTxt').textContent=t;say(t);return}const t=w[k%2];$('#breathTxt').textContent=t;say(t);k++};step();bt=setInterval(step,4000)}
 
@@ -1277,7 +1295,7 @@ function renderAtelier(){const f=$('#atFit');f.querySelectorAll('.plank,.trs,.fr
  h+=`<img id="poufPop" src="img/pouf.png" alt=""><div id="poufSay"></div>`;
  f.insertAdjacentHTML('beforeend',h)}
 let poufT=null;
-function poufHint(){const t=!done.marcel?`Bâââille… Tu sais quoi ? Marcel, le boulanger, avait l'air tout triste ce matin. Il faudrait aller le voir !`:!done.rose?`Mmmh… J'ai rêvé que le moulin de Mamie Rose ne tournait plus. Va voir sur la colline !`:!done.compas?`Rrr… Monsieur Compas, le maître d'école, a perdu toutes ses leçons. Tu devrais aller à l'école !`:`Psst… La Brume Grise sort du vieux clocher. Mais avant d'y aller, il faudra sauver encore d'autres rêves…`;
+function poufHint(){const t=!done.marcel?`Bâââille… Tu sais quoi ? Marcel, le boulanger, avait l'air tout triste ce matin. Il faudrait aller le voir !`:!done.rose?`Mmmh… J'ai rêvé que le moulin de Mamie Rose ne tournait plus. Va voir sur la colline !`:!done.compas?`Rrr… Monsieur Compas, le maître d'école, a perdu toutes ses leçons. Tu devrais aller à l'école !`:!done.camomille?`Mmmh… Ça ne sent plus la lavande dans le village. Madame Camomille, la pharmacienne, a sûrement besoin de toi !`:`Psst… La Brume Grise sort du vieux clocher. Mais avant d'y aller, il faudra sauver encore d'autres rêves…`;
  const pp=$('#poufPop'),ps=$('#poufSay');ps.textContent=t;pp.classList.add('on');ps.classList.add('on');note(880,0,.15,.06);note(1320,.12,.2,.05);clearTimeout(poufT);poufT=setTimeout(()=>{pp.classList.remove('on');ps.classList.remove('on')},6500)}
 $('#atFit').addEventListener('click',e=>{const b=e.target.closest('.hot');if(!b)return;const k=b.dataset.h;
  if(k==='pouf')poufHint();else if(k==='lampe'){const n=$('#atFit').classList.toggle('night');note(n?440:660,0,.12,.06);note(n?330:880,.1,.15,.05)}});
@@ -1306,8 +1324,8 @@ function showAlive(then){const al=$('#alv'),src=pg;al.innerHTML='';const list=(A
 
 /* ---------- coloriage magique : la peinture se répand ---------- */
 const spB=document.createElement('canvas'),spA=document.createElement('canvas');spB.width=spA.width=864;spB.height=spA.height=1152;let spRun=null;
-function spreadFill(before,after,x,y){if(spRun)spRun.stop();const a=new Uint32Array(after.data.buffer),b=new Uint32Array(before.data.buffer);let x0=864,y0=1152,x1=0,y1=0;
- for(let i=0;i<a.length;i++)if(a[i]!==b[i]){const px_=i%864,py=(i/864)|0;if(px_<x0)x0=px_;if(px_>x1)x1=px_;if(py<y0)y0=py;if(py>y1)y1=py}
+function spreadFill(before,after,x,y){if(spRun)spRun.stop();const a=new Uint32Array(after.data.buffer),b=new Uint32Array(before.data.buffer);let x0=PW,y0=PH,x1=0,y1=0;
+ for(let i=0;i<a.length;i++)if(a[i]!==b[i]){const px_=i%PW,py=(i/PW)|0;if(px_<x0)x0=px_;if(px_>x1)x1=px_;if(py<y0)y0=py;if(py>y1)y1=py}
  const R=Math.max(Math.hypot(x-x0,y-y0),Math.hypot(x-x1,y-y0),Math.hypot(x-x0,y-y1),Math.hypot(x-x1,y-y1))+4;
  spB.getContext('2d').putImageData(before,0,0);spA.getContext('2d').putImageData(after,0,0);px.drawImage(spB,0,0);
  const dur=Math.min(700,260+R*.9),t0=performance.now();let raf;const run={stop(){cancelAnimationFrame(raf);px.putImageData(after,0,0);spRun=null}};spRun=run;
@@ -1331,7 +1349,7 @@ async function buildBook(){const btn=$('#bookBtn'),lbl=btn.textContent;btn.disab
    g.fillStyle='#3b2a1a';g.font='48px "Patrick Hand",cursive';g.fillText('Le livre des rêves de',620,1380);g.fillStyle=gold(g,1400,1500);g.font='700 96px "Cinzel Decorative",serif';g.fillText(nm,620,1490);
    g.fillStyle='#6a4a2a';g.font='34px "Patrick Hand",cursive';g.fillText(new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),620,1600);pages.push(c)}
   for(const k of Object.keys(CH).filter(k=>albums[k])){const[c,g]=bookPage(),im=await loadImg(albums[k]);g.fillStyle='#7a4d12';g.font='700 64px "Cinzel Decorative",serif';g.font='700 56px "Cinzel Decorative",serif';g.fillText(CH[k].title.replace('M. ','Monsieur '),620,190);
-   if(im){g.fillStyle='#fff';g.fillRect(155,260,930,1240);g.drawImage(im,170,275,900,1200);g.strokeStyle='#c8902a';g.lineWidth=4;g.strokeRect(155,260,930,1240)}
+   if(im){const k=Math.min(900/im.width,1200/im.height),w=im.width*k,h=im.height*k,x=620-w/2,y=275+(1200-h)/2;g.fillStyle='#fff';g.fillRect(x-15,y-15,w+30,h+30);g.drawImage(im,x,y,w,h);g.strokeStyle='#c8902a';g.lineWidth=4;g.strokeRect(x-15,y-15,w+30,h+30)}
    g.fillStyle='#3b2a1a';g.font='42px "Patrick Hand",cursive';g.fillText(`Rêve colorié par ${nm}`,620,1590);pages.push(c)}
   const all=[...jars.map(j=>({...j,free:false})),...friends.map(f=>({...f,free:true}))];
   if(all.length){const bj=await loadImg('img/bocal.png');for(let s=0;s<all.length;s+=6){const[c,g]=bookPage();g.fillStyle='#7a4d12';g.font='700 64px "Cinzel Decorative",serif';
@@ -1471,6 +1489,7 @@ function openGen(){const cast=[['img/sasha.jpg','Sasha','Gardien des Rêves',0],
  if(done.marcel)cast.push(['img/marcel-heureux-tete.jpg','Marcel','le boulanger',0]);
  if(done.rose)cast.push(['img/rose-heureuse-tete.jpg','Mamie Rose','la meunière',0],['img/plume-tete.jpg','Plume','sa chouette',0]);
  if(done.compas)cast.push(['img/compas-heureux-tete.jpg','Monsieur Compas','le maître d\'école',0]);
+ if(done.camomille)cast.push(['img/camomille-heureuse-tete.jpg','Madame Camomille','la pharmacienne',0]);
  const js=jars.slice();
  $('#genRoll').innerHTML=`<h1>Dream Color</h1><p class="sub tsub">Les aventures de Sasha, Gardien des Rêves</p><h3>Avec</h3>`+
   cast.map(([i,n,r,f])=>`<div class="gc"><img src="${i}" alt=""${f?' class="free"':''}><b>${n}</b><span>${r}</span></div>`).join('')+
@@ -1484,24 +1503,24 @@ $('#genX').onclick=closeGen;$('#parOpt').onclick=openPar;$('#genGo').onclick=ope
 
 /* ---------- sauvegarde automatique ---------- */
 const SAVE='dreamcolor-save-v1';let saved=null;
-function resumeOf(id){const m=({'p-garde':saved&&saved.page,'p-diplome':'p-album','p-dream':ch==='compas'?'p-ecole':ch==='rose'?'p-moulin':'p-matin','p-win':'p-breath','p-night':'p-atelier'});return id in m?m[id]:id}
+function resumeOf(id){const m=({'p-garde':saved&&saved.page,'p-diplome':'p-album','p-dream':ch==='camomille'?'p-pharmacie':ch==='compas'?'p-ecole':ch==='rose'?'p-moulin':'p-matin','p-win':'p-breath','p-night':'p-atelier'});return id in m?m[id]:id}
 function saveGame(){if(!cur)return;const page=resumeOf(cur.id);if(!page)return;
  const data={name,done,ch,at,page,albums,friends,kid,mix:pots.filter(p=>p.mix).map(p=>p.n),pots:pots.filter(p=>p.special).map(p=>p.n),jars:jars.slice(-20)};saved=data;
  try{localStorage.setItem(SAVE,JSON.stringify(data))}catch(e){try{data.jars=jars.slice(-6);localStorage.setItem(SAVE,JSON.stringify(data))}catch(e2){}}}
 try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.page){saved=d;name=d.name||name;Object.assign(done,d.done||{});ch=d.ch||ch;
  if(d.at&&N[d.at]){at=d.at;[sx,sy]=N[at]}
- (d.pots||[]).forEach(n=>{const sp=[special,specialRose,specialCompas].find(p=>p.n===n);if(sp&&!pots.includes(sp))pots.push(sp)});
+ (d.pots||[]).forEach(n=>{const sp=[special,specialRose,specialCompas,specialCamo].find(p=>p.n===n);if(sp&&!pots.includes(sp))pots.push(sp)});
  (d.jars||[]).forEach(j=>jars.push(j));(d.friends||[]).forEach(f=>friends.push(f));const mx=d.mix||[];potBaseP.then(()=>{mx.forEach(n=>{const r=RECIPES.find(x=>x[2]===n);r&&addMixPot(r[2],r[3])});cur&&cur.id==='p-atelier'&&enter['p-atelier']()});Object.assign(albums,d.albums||{});Object.assign(kid,d.kid||{})}}catch(e){}
 try{kidSync()}catch(e){}
 }
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-e';
+const BUILD='2026-12-12-f';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
-  const A=["./", "index.html", "manifest.webmanifest", "img/ailes.png", "img/atelier.jpg", "img/bocal.jpg", "img/bocal.png", "img/boul-couleur.png", "img/boulangerie.jpg", "img/bureau.jpg", "img/chambre.jpg", "img/couverture.jpg", "img/fermoir.png", "img/marcel-heureux-tete.jpg", "img/marcel-heureux.jpg", "img/marcel-triste.jpg", "img/moulin-couleur.png", "img/moulin.jpg", "img/plume-tete.jpg", "img/pot-brun.png", "img/pot.jpg", "img/pot.png", "img/pouf-dort.jpg", "img/pouf-dort.png", "img/pouf.jpg", "img/pouf.png", "img/reve-marcel.jpg", "img/reve-rose.jpg", "img/rose-heureuse-tete.jpg", "img/rose-heureuse.jpg", "img/rose-triste.jpg", "img/sasha-mini.png", "img/sasha.jpg", "img/titre.jpg", "img/village.jpg"];Promise.all(A.map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())}).catch(()=>{})}catch(e){}})();
+  const A=["./", "index.html", "manifest.webmanifest", "img/ailes.png", "img/atelier.jpg", "img/bocal.jpg", "img/bocal.png", "img/pharmacie.jpg", "img/camomille-triste.jpg", "img/camomille-heureuse.jpg", "img/camomille-heureuse-tete.jpg", "img/reve-camomille.jpg", "img/boul-couleur.png", "img/boulangerie.jpg", "img/bureau.jpg", "img/chambre.jpg", "img/couverture.jpg", "img/fermoir.png", "img/marcel-heureux-tete.jpg", "img/marcel-heureux.jpg", "img/marcel-triste.jpg", "img/moulin-couleur.png", "img/moulin.jpg", "img/plume-tete.jpg", "img/pot-brun.png", "img/pot.jpg", "img/pot.png", "img/pouf-dort.jpg", "img/pouf-dort.png", "img/pouf.jpg", "img/pouf.png", "img/reve-marcel.jpg", "img/reve-rose.jpg", "img/rose-heureuse-tete.jpg", "img/rose-heureuse.jpg", "img/rose-triste.jpg", "img/sasha-mini.png", "img/sasha.jpg", "img/titre.jpg", "img/village.jpg"];Promise.all(A.map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())}).catch(()=>{})}catch(e){}})();
 </script>
 <script>try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(n=>caches.delete(n)))}catch(e){}</script>
 </body>
