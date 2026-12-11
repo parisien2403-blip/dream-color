@@ -840,7 +840,7 @@ function playTrack(name){if(!TRACKS[name]||name===curTrack)return;curTrack=name;
 async function setMusic(on){music=on;$('#tMusic').setAttribute('aria-pressed',on);const a=audio();if(!a)return;await startTracks();
  master.gain.cancelScheduledValues(a.currentTime);master.gain.setTargetAtTime(on?MUSIC_VOL:0,a.currentTime,on?.9:.35)}
 /* voix enregistrées : lues par-dessus la musique, qui baisse pendant qu'on parle */
-const VOIX={debut:'audio/voix/00-debut.mp3',intro:'audio/voix/03-clair-de-lune.mp3',pouf:'audio/voix/04-pouf.mp3',marcel1:'audio/voix/06-marcel.mp3',sasha1:'audio/voix/07-sasha.mp3',rose1:'audio/voix/12-rose.mp3',sasha2:'audio/voix/13-sasha.mp3',compas1:'audio/voix/17-compas.mp3',sasha3:'audio/voix/18-sasha.mp3',camo1:'audio/voix/22-camomille.mp3',sasha4:'audio/voix/23-sasha.mp3',carte1:'audio/voix/05-carte.mp3',boul1:'audio/voix/05b-boulangerie.mp3',winMarcel:'audio/voix/10-marcel-victoire.mp3',winMarcelAdam:'audio/voix/10-marcel-merci-adam.mp3',carte2:'audio/voix/11b-carte-moulin.mp3',moul1:'audio/voix/12b-moulin.mp3'},VB={};
+const VOIX={debut:'audio/voix/00-debut.mp3',intro:'audio/voix/03-clair-de-lune.mp3',pouf:'audio/voix/04-pouf.mp3',marcel1:'audio/voix/06-marcel.mp3',sasha1:'audio/voix/07-sasha.mp3',rose1:'audio/voix/12-rose.mp3',sasha2:'audio/voix/13-sasha.mp3',compas1:'audio/voix/17-compas.mp3',sasha3:'audio/voix/18-sasha.mp3',camo1:'audio/voix/22-camomille.mp3',sasha4:'audio/voix/23-sasha.mp3',carte1:'audio/voix/05-carte.mp3',boul1:'audio/voix/05b-boulangerie.mp3',winMarcel:'audio/voix/10-marcel-victoire.mp3',winMarcelAdam:'audio/voix/10-marcel-merci-adam.mp3',carte2:'audio/voix/11b-carte-moulin.mp3',moul1:'audio/voix/12b-moulin.mp3',winRose:'audio/voix/16-rose-victoire.mp3'},VB={};
 /* phrases de la carte qui ont leur voix enregistrée */
 const VTXT={"Le moulin de Mamie Rose. D'habitude, ses grandes ailes tournent toute la journée… mais ce matin, elles ne bougent plus.":'moul1',"Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?":'carte1',"Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !":'carte2',"La boulangerie de Marcel. D'habitude, ça sent bon le pain chaud… mais ce matin, quelque chose ne va pas.":'boul1'};let vSrc=null,vQ=null;
 for(const [k,u] of Object.entries(VOIX))fetch(u).then(r=>r.arrayBuffer()).then(b=>{VB[k]={raw:b}}).catch(()=>{});
@@ -1024,7 +1024,7 @@ const enter={
  'p-moulin'(){ch='rose';const t=`Pauvre Mamie Rose… Et sans farine, Marcel ne pourra plus faire ses croissants ! Cette nuit, ${name}, on va entrer dans son rêve et faire revenir le vent.`;$('#r2').textContent=t;narrate(['rose1','sasha2'])},
  'p-matin'(){ch='marcel';const t=`Pauvre Marcel… Cette nuit, ${name}, on va entrer dans son rêve et lui rendre ses couleurs !`;$('#m2').textContent=t;narrate(['marcel1','sasha1'])},
  'p-dream'(){const c=CH[ch];$('#dreamTitle').textContent=c.title;$('#paint').setAttribute('aria-label',c.title+' à colorier');$('#fogTxt').textContent=c.fog;setDims(c);if(!src.src.endsWith(c.img))src.src=c.img;startDream()},
- 'p-win'(){const c=CH[ch],t=c.win();$('#winImg').src=c.winImg;$('#winImg').alt=c.winAlt;$('#winWho').textContent=c.winWho;$('#winTxt').textContent=t;$('#rewardPot').innerHTML=potImg(c.pot);$('#rewardName').textContent=c.pot.n;const wv=ch==='marcel'?(/^adam$/i.test(name)?'winMarcelAdam':'winMarcel'):null;if(wv)narrate(wv)},
+ 'p-win'(){const c=CH[ch],t=c.win();$('#winImg').src=c.winImg;$('#winImg').alt=c.winAlt;$('#winWho').textContent=c.winWho;$('#winTxt').textContent=t;$('#rewardPot').innerHTML=potImg(c.pot);$('#rewardName').textContent=c.pot.n;const wv={marcel:/^adam$/i.test(name)?'winMarcelAdam':'winMarcel',rose:'winRose'}[ch];if(wv)narrate(wv)},
  'p-breath'(){breathe()},
  'p-couleurs'(){openMixer();say($('#mxTxt').textContent)},
  'p-album'(){const ks=Object.keys(CH).filter(k=>albums[k]);$('#albG').innerHTML=ks.length?ks.map((k,i)=>`<button class="albc" data-k="${k}" style="--r:${i%2?1.5:-1.5}deg"><img src="${albums[k]}" alt="${esc(CH[k].title)}"><span>${esc(CH[k].title)}</span></button>`).join(''):'<p class="albe">Les rêves que tu répares viendront se ranger ici.</p>'},
@@ -1528,7 +1528,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-x';
+const BUILD='2026-12-12-y';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
