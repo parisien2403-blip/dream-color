@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Fredoka:wght@500;600;700&family=Patrick+Hand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
+html{font-variant-ligatures:none;font-feature-settings:"liga" 0,"dlig" 0,"clig" 0,"calt" 0}
 /* VOICE: conte du soir, chaleureux, magique
    IDEA: un vieux livre en cuir dont les pages s'animent
    PICTURE: la chambre, le livre qui s'ouvre, puis les illustrations sur des pages de parchemin
@@ -265,9 +266,9 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .frd img{width:100%;height:100%;object-fit:contain;animation:frHop .5s ease-in-out infinite alternate;filter:drop-shadow(0 3px 3px #2a160855)}
 @keyframes frWalk{0%,100%{left:var(--a);transform:scaleX(1)}45%{left:var(--b);transform:scaleX(1)}50%{left:var(--b);transform:scaleX(-1)}95%{left:var(--a);transform:scaleX(-1)}}
 @keyframes frHop{to{translate:0 -8%}}
-#poufPop{position:absolute;left:58%;top:58%;width:22%;pointer-events:none;opacity:0;transform:translateY(30%) scale(.6);transition:opacity .4s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+#poufPop{position:absolute;left:55.3%;top:61.6%;width:25%;pointer-events:none;opacity:0;transform:translateY(22%);transition:opacity .35s,transform .55s cubic-bezier(.3,1.5,.5,1);-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 82%);mask-image:linear-gradient(180deg,#000 78%,transparent 82%)}
 #poufPop.on{opacity:1;transform:none}
-#poufSay{position:absolute;left:30%;right:4%;top:30%;background:#fffaf0;border:2px solid #3b1f08;border-radius:18px 18px 6px 18px;padding:6px 12px;font:clamp(13px,2.4vmin,19px)/1.2 "Patrick Hand",cursive;color:#3b1f08;opacity:0;transform:scale(.7);transform-origin:80% 100%;transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.6,1);pointer-events:none;z-index:3}
+#poufSay{position:absolute;left:24%;right:4%;top:34%;background:#fffaf0;border:2px solid #3b1f08;border-radius:18px 18px 6px 18px;padding:6px 12px;font:clamp(13px,2.4vmin,19px)/1.2 "Patrick Hand",cursive;color:#3b1f08;opacity:0;transform:scale(.7);transform-origin:80% 100%;transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.6,1);pointer-events:none;z-index:3}
 #poufSay.on{opacity:1;transform:none}
 /* mélangeur */
 #mx{position:fixed;inset:0;z-index:56;display:none;place-items:center;background:#120b06cc;backdrop-filter:blur(4px)}
@@ -388,7 +389,7 @@ h2{font-size:clamp(18px,5.5vh,26px)}
 .fit{position:relative}
 .fit.soft{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
 .txt{flex:0 0 auto;display:flex;flex-direction:column;gap:clamp(6px,1.3vmin,12px);font:clamp(17px,2.5vmin,23px)/1.35 "Patrick Hand",Nunito,cursive;color:#3b2a1a}
-h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;color:#7a4d12;text-align:center}
+h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;letter-spacing:.06em;font-kerning:none;color:#7a4d12;text-align:center}
 .orn{display:block;width:60%;height:10px;margin:2px auto 4px;background:radial-gradient(circle,#b8955a 2px,transparent 3px) center/14px 10px repeat-x}
 .say{margin:0;overflow:hidden}
 .say img{float:left;width:clamp(40px,7vmin,58px);height:clamp(40px,7vmin,58px);border-radius:50%;object-fit:cover;margin:2px 10px 0 0;filter:sepia(.15);-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 72%);mask-image:radial-gradient(circle,#000 60%,transparent 72%)}
@@ -1121,8 +1122,7 @@ $('#mxGo').onclick=()=>{if(!(mxA&&mxB))return;const bw=$('#bowl');bw.classList.r
 const friends=[];
 function atPct(x,y){return`left:${x/1152*100}%;top:${y/864*100}%`}
 function renderAtelier(){const f=$('#atFit');f.querySelectorAll('.plank,.trs,.frd,.hot,#poufPop,#poufSay').forEach(e=>e.remove());let h='';
- h+=`<div class="plank" style="${atPct(288,402)};width:${160/1152*100}%"></div><div class="plank" style="${atPct(842,398)};width:${92/1152*100}%"></div>`;
- pots.filter(p=>p.special).slice(0,4).forEach((p,i)=>{h+=`<div class="trs pot" style="left:${(298+i*38)/1152*100}%;bottom:${(864-402)/864*100}%">${potImg(p)}</div>`});
+ h+=`<div class="plank" style="${atPct(842,398)};width:${92/1152*100}%"></div>`;
  jars.slice(-2).forEach((j,i)=>{h+=`<div class="trs jr" style="left:${(848+i*42)/1152*100}%;bottom:${(864-398)/864*100}%"><img src="img/bocal.png" alt=""><img class="dr" src="${j.img}" alt=""></div>`});
  friends.slice(-3).forEach((fr,i)=>{h+=`<div class="frd" style="--a:${22+i*4}%;--b:${44-i*3}%;--d:${14+i*5}s;--l:-${i*4}s"><img src="${fr.img}" alt="${esc(fr.n)}"></div>`});
  h+=`<button class="hot" style="${atPct(650,640)};width:${240/1152*100}%;height:${160/864*100}%" data-h="pouf" aria-label="Réveiller Pouf"></button>`;
@@ -1203,7 +1203,7 @@ try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.page){saved=d
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-g';
+const BUILD='2026-12-11-h';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
