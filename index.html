@@ -985,20 +985,20 @@ const specialCompas={n:'Bleu-Encre',c:'#1f4e9a',f:'none',src:'img/pot-encre.png'
 const specialCamo={n:'Violet-Lavande',c:'#b197fc',f:'hue-rotate(-128deg) saturate(.7) brightness(1.22)',special:true};
 const specialRose={n:'Rose-Moulin',c:'#f7a1c4',f:'hue-rotate(-70deg) saturate(.75) brightness(1.18)',special:true};
 const CH={
- marcel:{w:1000,h:1068,title:'Le rêve de Marcel',img:'img/reve-marcel.jpg',fog:"La Brume Grise recouvre le rêve de Marcel ! Frotte l'image avec ton doigt pour la chasser.",
+ marcel:{w:1024,h:1024,title:'Le rêve de Marcel',img:'img/reve-marcel.jpg',fog:"La Brume Grise recouvre le rêve de Marcel ! Frotte l'image avec ton doigt pour la chasser.",
   col:()=>`Voici le rêve de Marcel : il danse avec ses croissants ! Avant, tout était plein de couleurs… mais la Brume les a toutes avalées. Touche le dessin pour l'ouvrir en grand, puis choisis un pot de peinture et touche une zone pour lui rendre ses couleurs.`,colWho:'Sasha',colImg:'img/sasha.jpg',colFree:false,
   winImg:'img/marcel-heureux.jpg',winAlt:'Marcel, tout joyeux, avec des croissants dorés',winWho:'Marcel',
   win:()=>`Merci ${name} ! Mon rêve a retrouvé toutes ses couleurs, et regarde mes croissants : dorés comme jamais ! Je t'offre un pot de peinture tout neuf.`,pot:special},
- rose:{w:1088,h:994,title:'Le rêve de Mamie Rose',img:'img/reve-rose.jpg',fog:"La Brume Grise a avalé le vent ! Frotte l'image avec ton doigt pour la chasser.",
+ rose:{w:1024,h:1024,title:'Le rêve de Mamie Rose',img:'img/reve-rose.jpg',fog:"La Brume Grise a avalé le vent ! Frotte l'image avec ton doigt pour la chasser.",
   col:()=>`Bravo ! Maintenant, touche une zone pour rendre ses couleurs au rêve de Mamie Rose.`,colWho:'Pouf',colImg:'img/pouf.png',colFree:true,
   winImg:'img/rose-heureuse.jpg',winAlt:'Mamie Rose, toute joyeuse, avec sa farine bien blanche et Plume la chouette',winWho:'Mamie Rose',
   win:()=>`Merci ${name} ! Le vent est revenu, mon moulin tourne, et ma farine est toute blanche ! Je l'apporte tout de suite à Marcel. Tiens, je t'offre un pot de peinture tout neuf.`,pot:specialRose},
- compas:{title:'Le rêve de M. Compas',img:'img/reve-compas.jpg',fog:"Oh non… La Brume Grise a effacé tout le ciel ! Frotte l'image avec ton doigt pour la chasser.",
+ compas:{w:1024,h:1024,title:'Le rêve de M. Compas',img:'img/reve-compas.jpg',fog:"Oh non… La Brume Grise a effacé tout le ciel ! Frotte l'image avec ton doigt pour la chasser.",
   col:()=>`Regarde ! La lune, les planètes, les nuages… Touche une zone pour leur rendre leurs couleurs.`,colWho:'Pouf',colImg:'img/pouf.png',colFree:true,
   winImg:'img/compas-heureux.jpg',winAlt:'Monsieur Compas, tout joyeux, avec son cartable',winWho:'M. Compas',
   win:()=>`Merveilleux ! Les étoiles brillent de nouveau, et toutes mes leçons me reviennent : les planètes, les nuages, la lune… Tu mérites une bonne note${name==='apprenti'?'':', '+name} : dix sur dix ! Tiens, voici un pot de peinture tout neuf.`,pot:specialCompas},
- camomille:{w:1088,h:994,title:'Le rêve de Camomille',img:'img/reve-camomille.jpg',fog:"Oh non… La Brume Grise a fané tout le jardin ! Frotte l'image avec ton doigt pour la chasser.",
-  col:()=>`Regarde ! Les fleurs, les animaux, le grand panier… Touche une zone pour leur rendre leurs couleurs.`,colWho:'Pouf',colImg:'img/pouf.png',colFree:true,
+ camomille:{w:1024,h:1024,title:'Le rêve de Camomille',img:'img/reve-camomille.jpg',fog:"Oh non… La Brume Grise a fané tout le jardin ! Frotte l'image avec ton doigt pour la chasser.",
+  col:()=>`Regarde ! Les fleurs, la montgolfière, la grosse fiole… Touche une zone pour leur rendre leurs couleurs.`,colWho:'Pouf',colImg:'img/pouf.png',colFree:true,
   winImg:'img/camomille-heureuse.jpg',winAlt:'Madame Camomille, toute joyeuse, avec des bouquets de lavande et de camomille',winWho:'Mme Camomille',
   win:()=>`Quelle merveille ! Mes fleurs ont refleuri, et ma pharmacie sent de nouveau la lavande ! Merci${name==='apprenti'?'':', '+name}. Tiens, voici un pot de peinture tout neuf.`,pot:specialCamo}};
 let ch='marcel';const albums={};
@@ -1528,7 +1528,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-231954';
+const BUILD='2026-12-11-234156';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
