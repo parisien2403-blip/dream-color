@@ -238,6 +238,10 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 @keyframes wander{0%,100%{transform:translate(-14%,4%) rotate(-4deg) scaleX(1)}6%{transform:translate(-10%,-4%) rotate(3deg) scaleX(1)}13%{transform:translate(-3%,3%) rotate(-4deg) scaleX(1)}20%{transform:translate(4%,-5%) rotate(4deg) scaleX(1)}27%{transform:translate(11%,3%) rotate(-3deg) scaleX(1)}34%{transform:translate(18%,-4%) rotate(5deg) scaleX(1)}38%{transform:translate(19%,-1%) rotate(0) scaleX(1)}43%{transform:translate(18%,-6%) rotate(0) scaleX(-1)}50%{transform:translate(10%,3%) rotate(4deg) scaleX(-1)}57%{transform:translate(3%,-5%) rotate(-4deg) scaleX(-1)}64%{transform:translate(-4%,3%) rotate(3deg) scaleX(-1)}71%{transform:translate(-11%,-4%) rotate(-4deg) scaleX(-1)}78%{transform:translate(-16%,2%) rotate(0) scaleX(-1)}84%{transform:translate(-16%,-5%) rotate(0) scaleX(1)}92%{transform:translate(-15%,3%) rotate(3deg) scaleX(1)}}
 .bigjar .nm{position:absolute;left:75%;top:40%;transform:translate(-50%,-50%) rotate(66deg);white-space:nowrap;font-family:"Patrick Hand",cursive;color:#3b1f08;line-height:1}
 .bigjar.flip{transform:rotate(180deg)}
+.fear{display:flex;align-items:center;gap:8px;width:min(80%,320px);font:18px "Patrick Hand",cursive;color:#5a2f0c}
+.fbar{flex:1;height:12px;border-radius:99px;background:#e6d2a8;box-shadow:inset 0 1px 3px #5a3a1a55;overflow:hidden}
+.fbar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#7ccf6a,#f2c14e 50%,#d9534f);background-size:var(--bw,100%) 100%;transition:width .6s ease}
+.fear b{font-weight:400;min-width:3.2em;text-align:right}
 /* atelier vivant */
 .atl .hot{position:absolute;border:0;background:none;padding:0;cursor:pointer;border-radius:40%}
 .atl .hot::after{content:"";position:absolute;left:50%;top:30%;width:14px;height:14px;margin:-7px;background:#fff4c4;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px #ffd76a);animation:spk 2.4s ease-in-out infinite;pointer-events:none}
@@ -305,6 +309,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
   <div class="jvp">
     <button id="jvClose" aria-label="Reposer le bocal">×</button>
     <h2 id="jvName"></h2>
+    <div class="fear" id="fear"><span>Peur</span><div class="fbar"><i id="fearBar"></i></div><b id="fearTxt"></b></div>
     <div class="speech" id="jvSay"></div>
     <div class="jstage" id="jstage"><div class="bigjar" id="bigjar"><img src="img/bocal.png" alt=""><img class="dr" id="jvImg" alt=""><span class="nm" id="jvTag"></span><span id="jvSpk"></span><i id="jvFog"></i></div></div>
     <p class="jhint">Secoue le bocal en le faisant glisser à gauche et à droite, glisse vers le haut pour le retourner, touche la vitre pour toquer, et touche le monstre pour le faire fuir !</p>
@@ -987,7 +992,7 @@ const LINES={
 let jvCur=null,lastLine='';
 function jSay(kind){const pool=LINES[kind](jvCur.n).filter(l=>l!==lastLine),t=pool[Math.random()*pool.length|0];lastLine=t;const b=$('#jvSay');b.textContent=t;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
  if(false)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.pitch=kind==='shake'?2:1.7;u.rate=kind==='shake'?1.25:1.05;duck(u);speechSynthesis.speak(u)}catch(e){}}
-function openJar(i){jvCur=jars[i];if(!jvCur)return;if(jvCur.p==null)jvCur.p=100;$('#jFree').style.display=jvCur.p<=0?'':'none';$('#jvName').textContent=jvCur.n;$('#jvImg').src=jvCur.img;const tg=$('#jvTag');tg.textContent=jvCur.n;tg.style.fontSize=Math.min(9.5,50/Math.max(4,jvCur.n.length))+'cqw';
+function openJar(i){jvCur=jars[i];if(!jvCur)return;if(jvCur.p==null)jvCur.p=100;fearShow();$('#jFree').style.display=jvCur.p<=0?'':'none';$('#jvName').textContent=jvCur.n;$('#jvImg').src=jvCur.img;const tg=$('#jvTag');tg.textContent=jvCur.n;tg.style.fontSize=Math.min(9.5,50/Math.max(4,jvCur.n.length))+'cqw';
  $('#bigjar').className='bigjar';$('#jv').classList.add('on');note(1568,0,.3,.06);note(2093,.05,.4,.04);setTimeout(()=>jSay('idle'),350)}
 function closeJar(){delArm(false);$('#jv').classList.remove('on');$('#jvImg').style.translate='0px 0px';try{speechSynthesis.cancel()}catch(e){}}
 $('#jars').addEventListener('click',e=>{const j=e.target.closest('.jar');if(j)openJar(+j.dataset.j)});
@@ -995,7 +1000,8 @@ $('#jars').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const
 $('#jvClose').onclick=closeJar;$('#jv').addEventListener('click',e=>{if(e.target.id==='jv')closeJar()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#jv').classList.contains('on'))closeJar()});
 const bj=$('#bigjar');
-function calm(n){if(!jvCur||jvCur.p<=0)return;jvCur.p=Math.max(0,jvCur.p-n);if(jvCur.p===0)setTimeout(()=>{jSay('calm');$('#jFree').style.display='';chime()},1600)}
+function fearShow(){const p=jvCur?Math.max(0,jvCur.p??100):100,b=$('#fearBar');b.style.width=p+'%';b.style.setProperty('--bw',(p?10000/p:100)+'%');$('#fearTxt').textContent=p?Math.round(p)+' %':'Gentil !'}
+function calm(n){if(!jvCur||jvCur.p<=0)return;jvCur.p=Math.max(0,jvCur.p-n);fearShow();if(jvCur.p===0)setTimeout(()=>{jSay('calm');$('#jFree').style.display='';chime()},1600)}
 function jShake(){calm(20);bj.classList.remove('shake','knock');void bj.offsetWidth;bj.classList.add('shake');for(let i=0;i<6;i++){setTimeout(()=>rustle(.12,.25),i*110);note(1800+Math.random()*900,i*.11,.12,.05)}jSay('shake');const r=bj.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,16)}
 function jFlip(){calm(12);const f=bj.classList.toggle('flip');note(f?330:440,0,.4,.1);note(f?220:660,.25,.5,.08);jSay(f?'flip':'unflip')}
 function jKnock(){calm(10);bj.classList.remove('knock','shake');void bj.offsetWidth;bj.classList.add('knock');note(2400,0,.08,.15);note(2400,.18,.08,.15);jSay('knock')}
