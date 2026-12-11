@@ -1107,7 +1107,7 @@ zfit.addEventListener('wheel',e=>{if(!coloring()||!cmOn)return;e.preventDefault(
 let cmOn=false,hintT=null;
 function fitCM(){const st=$('#cstage'),W=st.clientWidth-16,H=st.clientHeight-14;const ar=PW/PH;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}zfit.style.width=w+'px';zfit.style.height=h+'px';zApply()}
 function openCM(){cmOn=true;$('#cstage').appendChild(zfit);$('#cm').classList.add('on');palette($('#pal3'),()=>palette($('#pal')));$('#finish2').style.display=fills>=6?'':'none';
- requestAnimationFrame(fitCM);const h=$('#cmHint');h.classList.remove('off');clearTimeout(hintT);hintT=setTimeout(()=>h.classList.add('off'),6000);say($('#cmHint span').textContent);rustle(.4,.12)}
+ requestAnimationFrame(fitCM);const h=$('#cmHint');h.classList.remove('off');clearTimeout(hintT);hintT=setTimeout(()=>h.classList.add('off'),6000);if(!window._cmSaid){window._cmSaid=1;say($('#cmHint span').textContent)}rustle(.4,.12)}
 function closeCM(){cmOn=false;zReset();$('#p-dream .ill').appendChild(zfit);$('#cm').classList.remove('on');palette($('#pal'));requestAnimationFrame(fitAll)}
 $('#cmClose').onclick=closeCM;$('#undo2').onclick=()=>$('#undo').click();
 $('#finish2').onclick=()=>{closeCM();$('#finish').click()};
