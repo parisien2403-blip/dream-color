@@ -351,7 +351,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 #leftp .page{display:flex;border-radius:8px 3px 3px 8px;box-shadow:inset -18px 0 30px -18px #8a6a3a88,inset 0 0 60px #a0783a33;animation:none!important}
 #leftp .page *{animation:none!important}
 #leftp::before{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(90deg,#0000 70%,#5a3a1a33);pointer-events:none}
-#bclasp{position:absolute;right:calc(-1 * clamp(46px,6.5vmin,70px));top:52%;width:clamp(56px,8vmin,84px);transform:translateY(-50%) scaleX(-1) rotate(-6deg);z-index:7;filter:drop-shadow(-2px 3px 3px #0008);pointer-events:none}
+#bclasp{position:absolute;right:calc(-1 * clamp(46px,6.5vmin,70px));top:74%;width:clamp(56px,8vmin,84px);transform:translateY(-50%) scaleX(-1) rotate(-6deg);z-index:7;filter:drop-shadow(-2px 3px 3px #0008);pointer-events:none}
 #ribs{position:absolute;right:-46px;top:8%;display:none;flex-direction:column;gap:10px;z-index:8}
 @media (orientation:landscape) and (max-height:520px){
 #pages{width:calc(100vw - max(48px,5vmin) - 34px)}
@@ -794,7 +794,7 @@ function setLeft(pgEl){const lp=$('#leftp');const c=pgEl.cloneNode(true);const s
  lp.classList.remove('endp');lp.replaceChildren(c)}
 function openBook(){$('#book').classList.add('on');show('p-garde',false)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
-$('#fName').addEventListener('submit',e=>{e.preventDefault();const v=$('#name').value.trim();if(v)name=v;$('#book').classList.add('ribs-on');window.kbHide&&kbHide();show(saved&&saved.page?saved.page:'p-intro')});
+$('#fName').addEventListener('submit',e=>{e.preventDefault();const v=$('#name').value.trim();if(v)name=v;$('#book').classList.add('ribs-on');window.kbHide&&kbHide();show(saved&&saved.page&&saved.page!=='p-garde'?saved.page:'p-intro')});
 
 /* ---------- clavier en bois ---------- */
 (()=>{const kb=$('#wkb'),bk=$('#book');let open=false,inp=$('#name');
@@ -838,7 +838,7 @@ function palette(el,onPick){el.innerHTML=pots.map(p=>`<button class="sw" title="
 /* ---------- textes de chaque page ---------- */
 const done={marcel:false,rose:false};
 const enter={
- 'p-garde'(){if(saved&&saved.page){$('#name').value=saved.name==='apprenti'?'':saved.name;$('#startBtn').textContent="Continuer l'histoire"}say("Dream Color. Écris ton prénom dans le livre, et l'aventure peut commencer.")},
+ 'p-garde'(){if(saved&&saved.page&&saved.page!=='p-garde'){$('#name').value=saved.name==='apprenti'?'':saved.name;$('#startBtn').textContent="Continuer l'histoire"}say("Dream Color. Écris ton prénom dans le livre, et l'aventure peut commencer.")},
  'p-pouf'(){const t=`La toute première nuit où Sasha est entré dans un rêve, il a trouvé un petit nuage perdu, tout seul au milieu du ciel. Quand le rêve s'est terminé, le petit nuage n'a pas voulu s'en aller : il s'est accroché au pyjama de Sasha et l'a suivi jusque dans sa chambre. Sasha l'a appelé Pouf, à cause du petit bruit qu'il fait quand il se pose. Depuis, Pouf le suit partout. Il dort dans un panier de l'atelier, il connaît tous les secrets de la nuit… et il est très content de te rencontrer, ${name} !`;$('#poufTxt').textContent=t;say(t)},
  'p-intro'(){const t=`Il était une fois un petit village appelé Clair-de-Lune. Depuis quelques nuits, une brume grise sortait du vieux clocher et avalait les couleurs des rêves. Au matin, tout le monde se réveillait triste et fatigué. Mais Sasha avait un secret : il savait entrer dans les rêves des autres. Et cette nuit, ${name}, il avait besoin d'un apprenti…`;$('#introTxt').textContent=t;say(t)},
  'p-map'(){renderMap();placeWalker(0);const t=done.rose?`Regarde, ${name} : la boulangerie et le moulin ont retrouvé leurs couleurs ! Le village revit.`:done.marcel?`Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=t;$('#mapAct').innerHTML='';say(t)},
@@ -1186,7 +1186,7 @@ $('#genX').onclick=closeGen;$('#genGo').onclick=openGen;$('#genOpt').onclick=()=
 
 /* ---------- sauvegarde automatique ---------- */
 const SAVE='dreamcolor-save-v1';let saved=null;
-function resumeOf(id){return({'p-garde':saved&&saved.page,'p-diplome':'p-album','p-dream':ch==='rose'?'p-moulin':'p-matin','p-win':'p-breath','p-night':'p-atelier'})[id]??id}
+function resumeOf(id){const m=({'p-garde':saved&&saved.page,'p-diplome':'p-album','p-dream':ch==='rose'?'p-moulin':'p-matin','p-win':'p-breath','p-night':'p-atelier'});return id in m?m[id]:id}
 function saveGame(){if(!cur)return;const page=resumeOf(cur.id);if(!page)return;
  const data={name,done,ch,at,page,albums,friends,mix:pots.filter(p=>p.mix).map(p=>p.n),pots:pots.filter(p=>p.special).map(p=>p.n),jars:jars.slice(-20)};saved=data;
  try{localStorage.setItem(SAVE,JSON.stringify(data))}catch(e){try{data.jars=jars.slice(-6);localStorage.setItem(SAVE,JSON.stringify(data))}catch(e2){}}}
