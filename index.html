@@ -839,6 +839,13 @@ function playTrack(name){if(!TRACKS[name]||name===curTrack)return;curTrack=name;
  for(const [k,t] of Object.entries(TRACKS))if(t.gain){t.gain.gain.cancelScheduledValues(a.currentTime);t.gain.gain.setTargetAtTime(k===name?1:0,a.currentTime,.7)}}
 async function setMusic(on){music=on;$('#tMusic').setAttribute('aria-pressed',on);const a=audio();if(!a)return;await startTracks();
  master.gain.cancelScheduledValues(a.currentTime);master.gain.setTargetAtTime(on?MUSIC_VOL:0,a.currentTime,on?.9:.35)}
+/* voix enregistrées : lues par-dessus la musique, qui baisse pendant qu'on parle */
+const VOIX={debut:'audio/voix/00-debut.mp3'},VB={};let vSrc=null;
+for(const [k,u] of Object.entries(VOIX))fetch(u).then(r=>r.arrayBuffer()).then(b=>{VB[k]={raw:b}}).catch(()=>{});
+async function voiceBuf(k){const v=VB[k];if(!v)return null;if(!v.buf){const a=audio();if(!a)return null;v.buf=await a.decodeAudioData(v.raw.slice(0))}return v.buf}
+function stopVoice(){if(vSrc){try{vSrc.onended=null;vSrc.stop()}catch(e){}vSrc=null;if(music&&master&&ac)master.gain.setTargetAtTime(MUSIC_VOL,ac.currentTime,.6)}}
+async function narrate(k){stopVoice();try{const b=await voiceBuf(k);const a=audio();if(!b||!a)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=1;s.buffer=b;s.connect(g).connect(a.destination);
+ if(master&&music)master.gain.setTargetAtTime(MUSIC_VOL*.3,a.currentTime,.2);s.onended=()=>{if(vSrc===s){vSrc=null;if(music&&master)master.gain.setTargetAtTime(MUSIC_VOL,a.currentTime,.6)}};vSrc=s;s.start()}catch(e){}}
 function duck(u){if(!master||!music||!ac)return;master.gain.setTargetAtTime(MUSIC_VOL*.35,ac.currentTime,.25);u.onend=u.onerror=()=>{if(music&&master)master.gain.setTargetAtTime(MUSIC_VOL,ac.currentTime,.6)}}
 $('#tMusic').onclick=e=>{e.stopPropagation();setMusic(!music)};
 /* musique activée d'office : elle démarre dès que le navigateur l'autorise (premier toucher au plus tard) */
@@ -873,9 +880,9 @@ const T=(f,ms)=>timers.push(setTimeout(f,ms));
 function caption(t){const c=$('#caption');c.classList.remove('on');setTimeout(()=>{c.textContent=t;if(t)c.classList.add('on')},400)}
 function cinematic(){
  $('#cine').classList.add('on');fitScene();look(576,432,1,0);
- caption('Ce soir-là, dans une petite chambre sous les toits…');
+ narrate('debut');caption('Ce soir-là, dans une petite chambre sous les toits…');
  T(()=>look(645,522,2.7,4.6),1400);
- T(()=>caption('…un vieux livre attendait sur le bureau.'),3200);
+ T(()=>caption('…un vieux livre attendait sur le bureau.'),4600);
  T(()=>{look(645,522,4.4,.9);$('#layA').style.filter='blur(6px)';$('#gflash').style.opacity=1;burst(innerWidth/2,innerHeight/2,46);[1047,1319,1568].forEach((f,i)=>note(f,i*.08,.7,.07))},5500);
  T(()=>{$('#layA').style.transition='none';$('#layA').style.opacity=0;$('#layB').style.transition='none';$('#layB').style.filter='blur(6px)';$('#layB').style.opacity=1;look(576,432,1.35,0)},6300);
  T(()=>{$('#layB').style.transition='';$('#layB').style.filter='none';look(576,432,1,1.1);$('#gflash').style.opacity=0},6400);
@@ -885,7 +892,7 @@ function cinematic(){
  T(()=>{$('#flash').style.opacity=1},10800);
  T(endCine,11700);
 }
-function endCine(){timers.forEach(clearTimeout);timers=[];$('#cine').style.display='none';openBook()}
+function endCine(){stopVoice();timers.forEach(clearTimeout);timers=[];$('#cine').style.display='none';openBook()}
 $('#skip').onclick=endCine;
 addEventListener('resize',()=>{if($('#cine').style.display!=='none'&&$('#cine').classList.contains('on'))fitScene();fitAll()});
 
@@ -1519,7 +1526,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-m';
+const BUILD='2026-12-12-n';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
