@@ -172,11 +172,37 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
   <h2>Options</h2>
     <button class="tg" id="tMusic" aria-pressed="true">Musique <b></b></button>
   <button class="tg" id="tFull" aria-pressed="false">Plein écran <b></b></button>
+  <button class="btn alt" id="genOpt" style="align-self:center">Voir le générique</button>
   <button class="danger" id="resetBtn">Recommencer l'histoire</button>
   <p class="conf" id="resetConf">Le prénom, les rêves réparés, les pots gagnés et tous les cauchemars seront effacés. Touche encore pour confirmer.</p>
   <div class="row" style="margin-top:6px"><button class="btn alt" id="optClose">Reprendre</button><button class="btn" id="closeBook">Fermer le livre</button></div>
 </div></div>
 
+
+<div id="av" role="dialog" aria-modal="true" aria-label="Rêve en grand"><img id="avImg" alt=""><p id="avT"></p><button class="btn" id="avClose" style="background:#fffaf0">Fermer</button></div>
+
+<!-- GÉNÉRIQUE -->
+<style>
+#gen{position:fixed;inset:0;z-index:61;display:none;overflow:hidden;background:#2a1608}
+#gen.on{display:block;animation:fadeIn .8s}
+#gen .gp{position:absolute;inset:max(10px,2vmin);border-radius:4px 10px 10px 4px;background:radial-gradient(ellipse at 50% 40%,#fcf6e8 0%,#f4e7c9 60%,#e6d2a8 100%);box-shadow:inset 18px 0 30px -18px #8a6a3a88,inset 0 0 60px #c9a86a55,0 0 0 6px #4a2a17,0 0 0 8px #c8902a;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}
+#genRoll{position:absolute;left:0;right:0;top:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,4vh,40px);padding:0 6%;text-align:center;color:#3b2a1a;font:clamp(18px,3vmin,26px) "Patrick Hand",cursive}
+#genRoll h1{margin:0;font:700 clamp(40px,9vmin,84px)/1 "Cinzel Decorative",serif;background:linear-gradient(180deg,#a8701c,#e8b94a 45%,#7a4d12);-webkit-background-clip:text;background-clip:text;color:transparent}
+#genRoll h3{margin:0;font:700 clamp(20px,3.6vmin,32px) "Cinzel Decorative",serif;color:#7a4d12}
+#genRoll .sub{font-style:italic;color:#7a5a30}
+.gc{display:flex;flex-direction:column;align-items:center;gap:4px}
+.gc img{width:clamp(80px,15vmin,130px);aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #c8902a,0 6px 14px #5a3a1a55}
+.gc img.free{border-radius:0;object-fit:contain;box-shadow:none;filter:drop-shadow(0 4px 6px #8a6a3a55)}
+.gc b{font:700 clamp(18px,3vmin,26px) "Cinzel Decorative",serif;color:#7a4d12}
+.gc span{color:#6a4a2a}
+.gjars{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:760px}
+.gjar{position:relative;width:clamp(90px,16vmin,130px);aspect-ratio:300/420}
+.gjar>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.gjar>img.dr{left:14%;top:46%;width:52%;height:38%;inset:auto;mix-blend-mode:multiply}
+.gjar span{position:absolute;left:0;right:0;bottom:-26px;font:20px "Patrick Hand",cursive;color:#5a2f0c}
+#genX{position:absolute;right:max(16px,3vmin);top:max(16px,3vmin);z-index:2;width:48px;height:48px;border-radius:50%;border:2px solid #c8902a;background:#fffaf0;font:26px/1 "Patrick Hand",cursive;color:#5a2f0c;cursor:pointer}
+</style>
+<div id="gen" role="dialog" aria-modal="true" aria-label="Générique"><div class="gp"><div id="genRoll"></div></div><button id="genX" aria-label="Fermer le générique">×</button></div>
 
 <!-- COLORIAGE EN GRAND -->
 <style>
@@ -370,7 +396,9 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
   #mapSvg{display:block;width:100%;height:100%;touch-action:manipulation;mix-blend-mode:multiply}
   .hit{cursor:pointer}.hit rect.z{fill:transparent}.hit:focus{outline:none}.hit:focus-visible .sign .st{fill:#fff1b8}
   .sign text{font:40px "Patrick Hand",cursive;fill:#3b1f08;stroke:#fbf1da;stroke-width:10px;stroke-linejoin:round;paint-order:stroke}.sign .st{fill:#ffd76a;stroke:#a8701c;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:stp 2s ease-in-out infinite}@keyframes stp{50%{transform:scale(1.35) rotate(20deg);fill:#fff1b8}}.hit:hover .sign text{fill:#a8701c}
-  #boulColor{opacity:0;transition:opacity 2s}
+  #boulColor,#moulColor,#moulAiles{opacity:0;transition:opacity 2s}
+  #moulAiles{transform-box:view-box;transform-origin:875.7px 244px;animation:ailes 9s linear infinite}
+  @keyframes ailes{to{transform:rotate(360deg)}}
   .ring{transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
   @keyframes ring{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.6)}}
   </style>
@@ -379,7 +407,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
     <div class="ill"><div class="fit soft" data-ar="1.3333">
       <svg id="mapSvg" viewBox="0 0 1152 864" role="img" aria-label="Carte du village">
         <image href="img/village.jpg" width="1152" height="864"/>
-        <image id="boulColor" href="img/boul-couleur.png" x="660" y="470" width="220" height="280"/>
+        <image id="boulColor" href="img/boul-couleur.png" x="660" y="470" width="220" height="280"/><image id="moulColor" href="img/moulin-couleur.png" x="740" y="110" width="270" height="300"/><g id="moulAiles"><image href="img/ailes.png" x="746" y="114" width="260" height="260"/></g>
         <g id="blds"></g>
         <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g></g>
       </svg>
@@ -395,6 +423,8 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
   .shelf{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:flex-end}
   .mini{width:clamp(30px,5vmin,42px);aspect-ratio:5/6.4}
   .mini img{width:100%;height:100%;object-fit:cover}
+.pt{position:relative;display:block;width:100%;height:100%;container-type:inline-size}
+.pt>i{position:absolute;left:47%;top:52%;width:29%;height:18%;display:flex;align-items:center;justify-content:center;text-align:center;font:400 8.6cqw/.95 "Patrick Hand",cursive;font-style:normal;color:#4a2f14;rotate:-5deg;pointer-events:none;overflow:hidden}
   .mini.new{animation:glow 1.2s 3}
   @keyframes glow{50%{transform:scale(1.25)}}
   .jar{position:relative;width:clamp(64px,11vmin,96px);aspect-ratio:320/459;container-type:inline-size;isolation:isolate}
@@ -416,7 +446,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
       <p class="say"><img class="free" src="img/pouf.png" alt=""><b>Pouf</b><span id="atelierTxt"></span></p>
       <p class="lbl">Pots de peinture de rêves</p><div class="shelf" id="pots"></div>
       <p class="lbl">Bocaux à cauchemars</p><div class="shelf" id="jars"></div>
-      <div class="row"><button class="btn" data-go="p-map">Sortir au village</button><button class="btn alt" data-go="p-night">Les cauchemars</button></div>
+      <div class="row"><button class="btn" data-go="p-map">Sortir au village</button><button class="btn alt" data-go="p-night">Les cauchemars</button><button class="btn alt" data-go="p-album">L'album des rêves</button></div>
     </div>
   </section>
 
@@ -509,6 +539,34 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
   .stk button[aria-pressed=true]{border-style:solid;border-color:#c8902a;background:#f7e2a8}
   #nfit{transition:transform 1.5s cubic-bezier(.5,-0.3,.6,1),opacity 1.5s}
   </style>
+  <style>
+  .albg{position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(42%,170px),1fr));gap:14px;align-content:start;padding:6px}
+  .albc{border:0;background:#fffaf0;padding:6px 6px 4px;box-shadow:0 3px 8px #5a3a1a44;cursor:pointer;rotate:var(--r,-1.5deg);font:17px "Patrick Hand",cursive;color:#5a2f0c}
+  .albc img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#fff}
+  .albc span{display:block;margin-top:4px}
+  .albe{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;font:20px "Patrick Hand",cursive;color:#8a6a3a}
+  #av{position:fixed;inset:0;z-index:59;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:#120b06dd}
+  #av.on{display:flex;animation:fadeIn .3s}
+  #av img{max-width:100%;max-height:calc(100% - 80px);background:#fff;box-shadow:0 10px 30px #000a;border:8px solid #fffaf0}
+  #av p{margin:0;font:24px "Patrick Hand",cursive;color:#fff3d6}
+  #dipC{display:block;width:100%;height:100%}
+  </style>
+  <section class="page" id="p-album">
+    <h2>L'album des rêves</h2><span class="orn"></span>
+    <div class="ill"><div class="albg" id="albG"></div></div>
+    <div class="txt">
+      <div class="row"><button class="btn" data-go="p-diplome">Mon diplôme</button><button class="btn alt" data-go="p-atelier">Retour à l'atelier</button></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-diplome">
+    <h2>Mon diplôme</h2><span class="orn"></span>
+    <div class="ill"><div class="fit" data-ar="1.40625"><canvas id="dipC" width="900" height="640" aria-label="Diplôme de Gardien des Rêves"></canvas></div></div>
+    <div class="txt">
+      <div class="row"><button class="btn" id="dipSave">Garder l'image</button><button class="btn alt" id="genGo">Voir le générique</button><button class="btn alt" data-go="p-album">Retour</button></div>
+    </div>
+  </section>
+
   <section class="page" id="p-night">
     <h2>Les cauchemars</h2><span class="orn"></span>
     <div class="ill"><div class="fit" id="nfit" data-ar="1.4286"><canvas id="draw" width="800" height="560" aria-label="Zone de dessin du cauchemar"></canvas><div id="stkL"></div></div></div>
@@ -704,10 +762,10 @@ const CH={
   col:()=>`Bravo ! Maintenant, touche une zone pour rendre ses couleurs au rêve de Mamie Rose.`,colWho:'Pouf',colImg:'img/pouf.png',colFree:true,
   winImg:'img/rose-heureuse.jpg',winAlt:'Mamie Rose, toute joyeuse, avec sa farine bien blanche et Plume la chouette',winWho:'Mamie Rose',
   win:()=>`Merci ${name} ! Le vent est revenu, mon moulin tourne, et ma farine est toute blanche ! Je l'apporte tout de suite à Marcel. Tiens, je t'offre un pot de peinture tout neuf.`,pot:specialRose}};
-let ch='marcel';
+let ch='marcel';const albums={};
 Object.values(CH).forEach(c=>[c.img,c.winImg].forEach(u=>{const i=new Image();i.src=u}));['img/moulin.jpg','img/rose-triste.jpg'].forEach(u=>{const i=new Image();i.src=u});
 const jars=[];let color=pots[2].c;
-const potImg=p=>`<img src="${p.src||'img/pot.png'}" alt="" style="filter:${p.f}">`;
+const potImg=p=>`<span class="pt"><img src="${p.src||'img/pot.png'}" alt="" style="filter:${p.f}"><i>${esc(p.n).replace('-','<br>')}</i></span>`;
 function palette(el,onPick){el.innerHTML=pots.map(p=>`<button class="sw" title="${esc(p.n)}" aria-label="${esc(p.n)}" aria-pressed="${p.c===color}" data-c="${p.c}">${potImg(p)}</button>`).join('');
  el.onclick=e=>{const b=e.target.closest('.sw');if(!b)return;color=b.dataset.c;el.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b));chime();onPick&&onPick()}}
 
@@ -726,6 +784,8 @@ const enter={
  'p-dream'(){const c=CH[ch];$('#dreamTitle').textContent=c.title;$('#paint').setAttribute('aria-label',c.title+' à colorier');$('#fogTxt').textContent=c.fog;if(!src.src.endsWith(c.img))src.src=c.img;startDream()},
  'p-win'(){const c=CH[ch],t=c.win();$('#winImg').src=c.winImg;$('#winImg').alt=c.winAlt;$('#winWho').textContent=c.winWho;$('#winTxt').textContent=t;$('#rewardPot').innerHTML=potImg(c.pot);$('#rewardName').textContent=c.pot.n;say(t)},
  'p-breath'(){breathe()},
+ 'p-album'(){const ks=Object.keys(CH).filter(k=>albums[k]);$('#albG').innerHTML=ks.length?ks.map((k,i)=>`<button class="albc" data-k="${k}" style="--r:${i%2?1.5:-1.5}deg"><img src="${albums[k]}" alt="${esc(CH[k].title)}"><span>${esc(CH[k].title)}</span></button>`).join(''):'<p class="albe">Les rêves que tu répares viendront se ranger ici.</p>'},
+ 'p-diplome'(){drawDiploma()},
  'p-night'(){startNight()}
 };
 
@@ -734,7 +794,7 @@ const N={A:[318,770],SL:[420,800],SF:[560,845],SR:[715,800],B:[772,742],P:[160,8
 const EDGES=[['A','SL'],['SL','SF'],['SF','SR'],['SR','B'],['SL','L1'],['L1','P'],['SR','R1'],['R1','E'],['SR','U1'],['U1','U2'],['U2','U3'],['U3','U4'],['U4','H1'],['H1','M']];
 const HIDDEN=new Set(['U4>H1','H1>U4']);
 const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[150,440,250,320],s:[275,600]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[690,520,170,210],s:[775,500]},papy:{node:'P',name:'Chez Papy Jo',z:[0,560,150,240],s:[150,545]},ecole:{node:'E',name:"L'école",z:[930,500,222,300],s:[1050,470]},clocher:{node:'U3',name:'Le vieux clocher',z:[160,20,200,370],s:[270,420]},moulin:{node:'M',name:'Le moulin',get open(){return done.marcel},z:[800,150,170,240],s:[880,410]},fontaine:{node:'SF',name:'La fontaine',z:[450,640,210,170],s:null}};
-function renderMap(){$('#boulColor').style.opacity=done.marcel?1:0;$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
+function renderMap(){$('#boulColor').style.opacity=done.marcel?1:0;$('#moulColor').style.opacity=$('#moulAiles').style.opacity=done.rose?1:0;$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
 let at='A',walking=false,sx=N.A[0],sy=N.A[1],face=1;
 const scaleAt=y=>Math.max(.2,Math.min(1.35,.5+(y-520)/320*.85));
 function placeWalker(bob=0){$('#walker').setAttribute('transform',`translate(${sx} ${sy}) scale(${scaleAt(sy)})`);$('#wsprite').setAttribute('transform',`translate(0 ${-Math.abs(bob)}) scale(${face} 1)`)}
@@ -811,7 +871,7 @@ addEventListener('resize',()=>{if(cmOn)fitCM()});
 function doFill(cx,cy){const r=pg.getBoundingClientRect(),x=(cx-r.left)*864/r.width|0,y=(cy-r.top)*1152/r.height|0;
  const before=px.getImageData(0,0,864,1152);if(fill(px,864,1152,x,y,color)){burst(cx,cy,22,color);hist.push(before);if(hist.length>8)hist.shift();fills++;chime();if(fills>=6){$('#finish').disabled=false;$('#finish2').style.display=''}}}
 $('#undo').onclick=()=>{const h=hist.pop();if(h){px.putImageData(h,0,0);fills=Math.max(0,fills-1)}};
-$('#finish').onclick=()=>{done[ch]=true;fanfare();const sp=CH[ch].pot;if(!pots.includes(sp))pots.push(sp);show('p-win')};
+$('#finish').onclick=()=>{try{const c=document.createElement('canvas');c.width=432;c.height=576;c.getContext('2d').drawImage(pg,0,0,432,576);albums[ch]=c.toDataURL('image/jpeg',.85)}catch(e){}done[ch]=true;fanfare();const sp=CH[ch].pot;if(!pots.includes(sp))pots.push(sp);show('p-win')};
 let bt=null;
 function breathe(){let k=0;const w=['Inspire avec Pouf…','Souffle doucement…'];clearInterval(bt);const step=()=>{if(k>=6){clearInterval(bt);const t='Bonne nuit, '+name+' !';$('#breathTxt').textContent=t;say(t);return}const t=w[k%2];$('#breathTxt').textContent=t;say(t);k++};step();bt=setInterval(step,4000)}
 
@@ -952,16 +1012,60 @@ function fill(ctx,W,H,x,y,col){if(x<0||y<0||x>=W||y>=H)return false;const im=ctx
    if(qy<H-1){const v=i+W*4;if(same(v)){if(!dn){st.push([qx,qy+1]);dn=true}}else dn=false}
    qx++;i+=4}}
  ctx.putImageData(im,0,0);return true}
+/* ---------- album ---------- */
+$('#albG').addEventListener('click',e=>{const b=e.target.closest('.albc');if(!b)return;$('#avImg').src=albums[b.dataset.k];$('#avT').textContent=CH[b.dataset.k].title;$('#av').classList.add('on');rustle(.4,.12)});
+$('#avClose').onclick=()=>$('#av').classList.remove('on');$('#av').addEventListener('click',e=>{if(e.target.id==='av')$('#av').classList.remove('on')});
+
+/* ---------- diplôme ---------- */
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function drawDiploma(){const c=$('#dipC'),g=c.getContext('2d'),W=900,H=640;try{await document.fonts.ready}catch(e){}
+ const bg=g.createRadialGradient(W/2,H*.42,40,W/2,H/2,W*.62);bg.addColorStop(0,'#fdf8ea');bg.addColorStop(.65,'#f3e4c3');bg.addColorStop(1,'#e2c994');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.strokeStyle='#c8902a';g.lineWidth=6;g.strokeRect(18,18,W-36,H-36);g.strokeStyle='#7a4d12';g.lineWidth=2;g.strokeRect(30,30,W-60,H-60);
+ [[30,30],[W-30,30],[30,H-30],[W-30,H-30]].forEach(([x,y])=>{g.fillStyle='#c8902a';g.beginPath();g.arc(x,y,9,0,7);g.fill()});
+ g.textAlign='center';g.fillStyle='#7a4d12';g.font='700 40px "Cinzel Decorative",serif';g.fillText('Diplôme de Gardien des Rêves',W/2,96);
+ g.fillStyle='#6a4a2a';g.font='26px "Patrick Hand",cursive';g.fillText('décerné à',W/2,140);
+ const gold=g.createLinearGradient(0,150,0,215);gold.addColorStop(0,'#a8701c');gold.addColorStop(.5,'#e8b94a');gold.addColorStop(1,'#7a4d12');g.fillStyle=gold;g.font='700 60px "Cinzel Decorative",serif';g.fillText(name==='apprenti'?'Apprenti':name,W/2,205);
+ const nd=Object.keys(CH).filter(k=>done[k]).length;g.fillStyle='#3b2a1a';g.font='26px "Patrick Hand",cursive';
+ g.fillText(nd?`pour avoir rendu leurs couleurs à ${nd} rêve${nd>1?'s':''} du village de Clair-de-Lune`:'apprenti du village de Clair-de-Lune',W/2,252);
+ const won=pots.filter(p=>p.special),pi=await loadImg('img/pot.png');
+ g.fillStyle='#7a4d12';g.font='700 22px "Cinzel Decorative",serif';g.fillText('Pots gagnés',W*.3,305);g.fillText('Cauchemars capturés',W*.7,305);
+ g.fillStyle='#8a6a3a';g.font='22px "Patrick Hand",cursive';
+ if(won.length&&pi){won.slice(0,3).forEach((p,i)=>{const n=Math.min(3,won.length),x=W*.3+(i-(n-1)/2)*118;g.save();g.filter=p.f&&p.f!=='none'?p.f:'none';g.drawImage(pi,x-28,322,56,72);g.restore();g.fillStyle='#5a2f0c';g.font='17px "Patrick Hand",cursive';g.fillText(p.n,x,414)})}else g.fillText('Bientôt…',W*.3,360);
+ const bj=await loadImg('img/bocal.png'),list=jars.slice(-4);g.fillStyle='#8a6a3a';g.font='22px "Patrick Hand",cursive';
+ if(list.length&&bj){for(let i=0;i<list.length;i++){const x=W*.7+(i-(list.length-1)/2)*84,j=list[i],d=await loadImg(j.img);g.drawImage(bj,x-30,318,60,84);if(d){const s=Math.min(31/d.width,32/d.height);g.drawImage(d,x-30+60*.14+(31-d.width*s)/2,318+84*.46+(32-d.height*s)/2,d.width*s,d.height*s)}g.fillStyle='#5a2f0c';g.font='17px "Patrick Hand",cursive';g.fillText(j.n.length>12?j.n.slice(0,11)+'…':j.n,x,420)}}
+ else g.fillText('Aucun pour l\'instant',W*.7,360);
+ g.fillStyle='#3b2a1a';g.font='24px "Patrick Hand",cursive';g.fillText('Signé :',W*.22,520);
+ g.fillStyle='#5a2f0c';g.font='700 30px "Cinzel Decorative",serif';g.fillText('Sasha',W*.22,560);
+ const pf=await loadImg('img/pouf.png');if(pf)g.drawImage(pf,W*.36,478,96,87);g.font='22px "Patrick Hand",cursive';g.fillText('et Pouf',W*.36+48,590);
+ const sasha=await loadImg('img/sasha.jpg');if(sasha){g.save();g.beginPath();g.arc(W*.78,530,58,0,7);g.clip();g.drawImage(sasha,W*.78-58,472,116,116);g.restore();g.strokeStyle='#c8902a';g.lineWidth=4;g.beginPath();g.arc(W*.78,530,58,0,7);g.stroke()}
+ const dt=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});g.fillStyle='#6a4a2a';g.font='20px "Patrick Hand",cursive';g.fillText('le '+dt,W*.57,592)}
+$('#dipSave').onclick=()=>{try{const a=document.createElement('a');a.href=$('#dipC').toDataURL('image/png');a.download='Diplome Dream Color.png';document.body.appendChild(a);a.click();a.remove()}catch(e){}};
+
+/* ---------- générique de fin ---------- */
+let genAnim=null;
+function openGen(){const cast=[['img/sasha.jpg','Sasha','Gardien des Rêves',0],['img/pouf.png','Pouf','son petit nuage',1]];
+ if(done.marcel)cast.push(['img/marcel-heureux-tete.jpg','Marcel','le boulanger',0]);
+ if(done.rose)cast.push(['img/rose-heureuse-tete.jpg','Mamie Rose','la meunière',0],['img/plume-tete.jpg','Plume','sa chouette',0]);
+ const js=jars.slice();
+ $('#genRoll').innerHTML=`<h1>Dream Color</h1><p class="sub">Les aventures de Sasha, Gardien des Rêves</p><h3>Avec</h3>`+
+  cast.map(([i,n,r,f])=>`<div class="gc"><img src="${i}" alt=""${f?' class="free"':''}><b>${n}</b><span>${r}</span></div>`).join('')+
+  (js.length?`<h3>Les cauchemars capturés</h3><div class="gjars">${js.map(j=>`<div class="gjar"><img src="img/bocal.png" alt=""><img class="dr" src="${j.img}" alt=""><span>${esc(j.n)}</span></div>`).join('')}</div>`:'')+
+  `<h3>Et toi</h3><div class="gc"><b>${esc(name==='apprenti'?'Apprenti':name)}</b><span>apprenti Gardien des Rêves</span></div><p class="sub" style="margin-bottom:40vh">À suivre…</p>`;
+ $('#gen').classList.add('on');playTrack('theme');const roll=$('#genRoll'),box=$('#gen .gp');
+ requestAnimationFrame(()=>{const dist=roll.offsetHeight+box.clientHeight;genAnim&&genAnim.cancel();genAnim=roll.animate([{transform:'translateY(0)'},{transform:`translateY(${-dist}px)`}],{duration:Math.max(18000,dist*16),easing:'linear'});genAnim.onfinish=closeGen})}
+function closeGen(){genAnim&&genAnim.cancel();genAnim=null;$('#gen').classList.remove('on');cur&&playTrack(PAGE_TRACK[cur.id]||'theme')}
+$('#genX').onclick=closeGen;$('#genGo').onclick=openGen;$('#genOpt').onclick=()=>{$('#opt').classList.remove('on');openGen()};
+
 /* ---------- sauvegarde automatique ---------- */
 const SAVE='dreamcolor-save-v1';let saved=null;
-function resumeOf(id){return({'p-garde':saved&&saved.page,'p-dream':ch==='rose'?'p-moulin':'p-matin','p-win':'p-breath','p-night':'p-atelier'})[id]??id}
+function resumeOf(id){return({'p-garde':saved&&saved.page,'p-diplome':'p-album','p-dream':ch==='rose'?'p-moulin':'p-matin','p-win':'p-breath','p-night':'p-atelier'})[id]??id}
 function saveGame(){if(!cur)return;const page=resumeOf(cur.id);if(!page)return;
- const data={name,done,ch,at,page,pots:pots.filter(p=>p.special).map(p=>p.n),jars:jars.slice(-20)};saved=data;
+ const data={name,done,ch,at,page,albums,pots:pots.filter(p=>p.special).map(p=>p.n),jars:jars.slice(-20)};saved=data;
  try{localStorage.setItem(SAVE,JSON.stringify(data))}catch(e){try{data.jars=jars.slice(-6);localStorage.setItem(SAVE,JSON.stringify(data))}catch(e2){}}}
 try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.page){saved=d;name=d.name||name;Object.assign(done,d.done||{});ch=d.ch||ch;
  if(d.at&&N[d.at]){at=d.at;[sx,sy]=N[at]}
  (d.pots||[]).forEach(n=>{const sp=[special,specialRose].find(p=>p.n===n);if(sp&&!pots.includes(sp))pots.push(sp)});
- (d.jars||[]).forEach(j=>jars.push(j))}}catch(e){}
+ (d.jars||[]).forEach(j=>jars.push(j));Object.assign(albums,d.albums||{})}}catch(e){}
 }
 </script>
 <script>try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(n=>caches.delete(n)))}catch(e){}</script>
