@@ -81,7 +81,7 @@ button{font:inherit}
 .firstp{position:absolute;left:308px;top:105px;width:522px;height:667px;background:radial-gradient(ellipse at 40% 45%,#fbf4e3,#ecdcb6 80%,#d9c194);box-shadow:inset 8px 0 18px #8a6a3a55}
 .cover{position:absolute;left:296px;top:95px;width:572px;height:687px;transform-origin:10px 50%;transform-style:preserve-3d;transition:transform 2.2s cubic-bezier(.45,.05,.3,1)}
 .cover.open{transform:rotateY(-172deg)}
-#clasp{position:absolute;left:752px;top:380px;width:120px;height:106px;transform-origin:80px 53px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+#clasp{position:absolute;left:752px;top:380px;width:120px;height:120px;transform-origin:80px 53px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 #clasp.off{transform:translateX(34px) rotateY(60deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face img{width:100%;height:100%;display:block}
@@ -202,7 +202,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .jstage{flex:1 1 0;min-height:0;width:100%;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none}
 .bigjar{position:relative;height:100%;max-width:100%;aspect-ratio:320/459;isolation:isolate;container-type:inline-size;transition:transform .7s cubic-bezier(.5,-0.2,.4,1.3)}
 .bigjar>img{width:100%;height:100%;display:block;pointer-events:none}
-.bigjar .dr{position:absolute;left:14%;top:46%;width:52%;mix-blend-mode:multiply;pointer-events:none;transition:top .6s cubic-bezier(.6,0,.4,1.4);animation:wander 11s ease-in-out infinite}
+.bigjar .dr{position:absolute;left:14%;top:46%;width:52%;height:38%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none;transition:top .6s cubic-bezier(.6,0,.4,1.4);animation:wander 11s ease-in-out infinite}
 @keyframes wander{0%,100%{transform:translate(-14%,4%) rotate(-4deg) scaleX(1)}6%{transform:translate(-10%,-4%) rotate(3deg) scaleX(1)}13%{transform:translate(-3%,3%) rotate(-4deg) scaleX(1)}20%{transform:translate(4%,-5%) rotate(4deg) scaleX(1)}27%{transform:translate(11%,3%) rotate(-3deg) scaleX(1)}34%{transform:translate(18%,-4%) rotate(5deg) scaleX(1)}38%{transform:translate(19%,-1%) rotate(0) scaleX(1)}43%{transform:translate(18%,-6%) rotate(0) scaleX(-1)}50%{transform:translate(10%,3%) rotate(4deg) scaleX(-1)}57%{transform:translate(3%,-5%) rotate(-4deg) scaleX(-1)}64%{transform:translate(-4%,3%) rotate(3deg) scaleX(-1)}71%{transform:translate(-11%,-4%) rotate(-4deg) scaleX(-1)}78%{transform:translate(-16%,2%) rotate(0) scaleX(-1)}84%{transform:translate(-16%,-5%) rotate(0) scaleX(1)}92%{transform:translate(-15%,3%) rotate(3deg) scaleX(1)}}
 .bigjar .nm{position:absolute;left:75%;top:40%;transform:translate(-50%,-50%) rotate(66deg);white-space:nowrap;font-family:"Patrick Hand",cursive;color:#3b1f08;line-height:1}
 .bigjar.flip{transform:rotate(180deg)}
@@ -392,7 +392,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;col
   @keyframes glow{50%{transform:scale(1.25)}}
   .jar{position:relative;width:clamp(64px,11vmin,96px);aspect-ratio:320/459;container-type:inline-size;isolation:isolate}
   .jar>img{width:100%;height:100%}
-  .jar>img.dr{height:auto}.jar .dr{position:absolute;left:14%;top:46%;width:52%;mix-blend-mode:multiply;height:auto;animation:wander 11s ease-in-out infinite}
+  .jar>img.dr{height:auto}.jar .dr{position:absolute;left:14%;top:46%;width:52%;mix-blend-mode:multiply;height:38%;object-fit:contain;animation:wander 11s ease-in-out infinite}
   .jar .nm{position:absolute;left:75%;top:40%;transform:translate(-50%,-50%) rotate(66deg);white-space:nowrap;font-family:'Patrick Hand',cursive;color:#3b1f08;line-height:1}
   @keyframes wob{50%{transform:rotate(-7deg) translateY(-3px)}}
   .atl>img{display:block;width:100%;height:100%;mix-blend-mode:multiply;filter:sepia(.18) saturate(.95)}
@@ -809,19 +809,24 @@ function breathe(){let k=0;const w=['Inspire avec Pouf…','Souffle doucement…
 const cv=$('#draw'),cx=cv.getContext('2d',{willReadFrequently:true});let mode='draw',pen=false,last=null,sticker=null,nName='';
 const stickers=['🔴','🎩','👓','🎀','🧦','⭐'];
 const showOnly=id=>['n1','n2','n3','n4'].forEach(i=>$('#'+i).style.display=i===id?(i==='n1'||i==='n4'?'flex':'block'):'none');
-function startNight(){mode='draw';strokes=[];$('#stkL').innerHTML='';sos=[];cx.fillStyle='#fff';cx.fillRect(0,0,800,560);$('#nfit').style.transform='';$('#nfit').style.opacity=1;showOnly('n1');$('#nName').value='';
+function startNight(){mode='draw';skx.clearRect(0,0,800,560);strokes=[];$('#stkL').innerHTML='';sos=[];cx.fillStyle='#fff';cx.fillRect(0,0,800,560);$('#nfit').style.transform='';$('#nfit').style.opacity=1;showOnly('n1');$('#nName').value='';
  const t=`Tu fais parfois un mauvais rêve, ${name} ? Dessine-le ici avec ton doigt. N'aie pas peur, je suis là.`;$('#nTxt').textContent=t;say(t)}
 const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*560/r.height]};
 cv.addEventListener('pointerdown',e=>{const [x,y]=pos(e);
  if(mode==='draw'){pen=true;last=[x,y];stroke=[[x,y]];cv.setPointerCapture(e.pointerId);cx.fillStyle='#2a2540';cx.beginPath();cx.arc(x,y,4,0,7);cx.fill()}
  else if(mode==='color'){selSo(null);if(sticker){addSo(sticker,x,y);chime()}else if(fill(cx,800,560,x|0,y|0,color))chime()}});
 let stroke=[],strokes=[];
+const skc=document.createElement('canvas');skc.width=800;skc.height=560;const skx=skc.getContext('2d');
 function jarPng(){const W=400,H=280,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(cv,0,0,W,H);
- const d=g.getImageData(0,0,W,H),p=d.data,seen=new Uint8Array(W*H),q=[];const wh=i=>Math.min(p[i*4],p[i*4+1],p[i*4+2])>200;
+ const m=document.createElement('canvas');m.width=W;m.height=H;const mg=m.getContext('2d');mg.drawImage(skc,0,0,W,H);const sk=mg.getImageData(0,0,W,H).data;
+ const d=g.getImageData(0,0,W,H),p=d.data,seen=new Uint8Array(W*H),q=[];const wh=i=>sk[i*4+3]<40&&(p[i*4]+p[i*4+1]+p[i*4+2])/3>95;
  for(let x=0;x<W;x++){q.push(x,(H-1)*W+x)}for(let y=0;y<H;y++){q.push(y*W,y*W+W-1)}
  while(q.length){const i=q.pop();if(seen[i]||!wh(i))continue;seen[i]=1;const x=i%W;if(x>0)q.push(i-1);if(x<W-1)q.push(i+1);if(i>=W)q.push(i-W);if(i<W*(H-1))q.push(i+W)}
- for(let i=0;i<W*H;i++)if(seen[i]){const m=Math.min(p[i*4],p[i*4+1],p[i*4+2]);p[i*4+3]=m>238?0:Math.round((238-m)/38*255)}
- g.putImageData(d,0,0);return c.toDataURL('image/png')}
+ for(let i=0;i<W*H;i++)if(seen[i])p[i*4+3]=0;
+ for(let i=0;i<W*H;i++)if(!seen[i]&&p[i*4+3]){const x=i%W;let n=0;if(x>0&&seen[i-1])n++;if(x<W-1&&seen[i+1])n++;if(i>=W&&seen[i-W])n++;if(i<W*(H-1)&&seen[i+W])n++;if(n&&sk[i*4+3]<40&&(p[i*4]+p[i*4+1]+p[i*4+2])/3>70)p[i*4+3]=n>1?60:150}
+ g.putImageData(d,0,0);let x0=W,y0=H,x1=-1,y1=-1;for(let i=0;i<W*H;i++)if(p[i*4+3]>20){const x=i%W,y=(i/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return c.toDataURL('image/png');const pad=6;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
+ const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
 function ink(a,b){cx.strokeStyle='#2a2540';cx.lineWidth=9;cx.lineCap='round';cx.beginPath();cx.moveTo(...a);cx.lineTo(...b);cx.stroke()}
 cv.addEventListener('pointermove',e=>{if(!pen)return;const p=pos(e);ink(last,p);last=p;stroke.push(p)});
 function closeStroke(){if(stroke.length<3){strokes.push(stroke);return}
@@ -834,7 +839,7 @@ function closeStroke(){if(stroke.length<3){strokes.push(stroke);return}
  strokes.push(stroke)}
 cv.addEventListener('pointerup',()=>{if(pen&&mode==='draw')closeStroke();pen=false});
 cv.addEventListener('pointercancel',()=>{if(pen&&mode==='draw')closeStroke();pen=false});
-$('#clr').onclick=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,800,560);strokes=[]};
+$('#clr').onclick=()=>{skx.clearRect(0,0,800,560);cx.fillStyle='#fff';cx.fillRect(0,0,800,560);strokes=[]};
 $('#n1ok').onclick=()=>{mode='name';showOnly('n2');const t="Il a un nom, ton cauchemar ? Un cauchemar qui a un nom, ça fait déjà beaucoup moins peur.";$('#nTxt').textContent=t;say(t)};
 $('#n2').addEventListener('submit',e=>{e.preventDefault();nName=$('#nName').value.trim()||'Bouh-Bouh';mode='color';sticker=null;showOnly('n3');
  palette($('#pal2'),()=>{sticker=null;$$('#stk button').forEach(b=>b.setAttribute('aria-pressed',false))});
@@ -919,7 +924,7 @@ function addSo(ch,x,y){const el=document.createElement('div');el.className='so';
  const up=e=>{P.delete(e.pointerId);if(P.size===0)g=null;else if(P.size===1&&g&&g.pinch){const [p]=[...P.values()];g={dx:p[0]-o.x,dy:p[1]-o.y}}};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
  el.addEventListener('wheel',e=>{e.preventDefault();o.s=Math.min(400,Math.max(24,o.s*(e.deltaY<0?1.1:.9)));soRender(o)},{passive:false})}
-function bakeSos(){for(const o of sos){cx.save();cx.translate(o.x,o.y);cx.rotate(o.r);cx.font=`${o.s}px serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(o.ch,0,0);cx.restore();o.el.remove()}sos=[];selected=null}
+function bakeSos(){for(const o of sos){for(const g of [cx,skx]){g.save();g.translate(o.x,o.y);g.rotate(o.r);g.font=`${o.s}px serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(o.ch,0,0);g.restore()}o.el.remove()}sos=[];selected=null}
 
 /* ---------- remplissage : la couleur s'arrête sur les traits ---------- */
 function fill(ctx,W,H,x,y,col){if(x<0||y<0||x>=W||y>=H)return false;const im=ctx.getImageData(0,0,W,H),d=im.data;
