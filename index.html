@@ -1516,12 +1516,13 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-h';
+const BUILD='2026-12-12-i';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
   const A=["./", "index.html", "manifest.webmanifest", "img/ailes.png", "img/atelier.jpg", "img/bocal.jpg", "img/bocal.png", "img/pharmacie.jpg", "img/camomille-triste.jpg", "img/camomille-heureuse.jpg", "img/camomille-heureuse-tete.jpg", "img/reve-camomille.jpg", "img/boul-couleur.png", "img/boulangerie.jpg", "img/bureau.jpg", "img/chambre.jpg", "img/couverture.jpg", "img/fermoir.png", "img/marcel-heureux-tete.jpg", "img/marcel-heureux.jpg", "img/marcel-triste.jpg", "img/moulin-couleur.png", "img/moulin.jpg", "img/plume-tete.jpg", "img/pot-brun.png", "img/pot.jpg", "img/pot.png", "img/pouf-dort.jpg", "img/pouf-dort.png", "img/pouf.jpg", "img/pouf.png", "img/reve-marcel.jpg", "img/reve-rose.jpg", "img/rose-heureuse-tete.jpg", "img/rose-heureuse.jpg", "img/rose-triste.jpg", "img/sasha-mini.png", "img/sasha.jpg", "img/titre.jpg", "img/village.jpg"];Promise.all(A.map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())}).catch(()=>{})}catch(e){}})();
 </script>
-<script>try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(n=>caches.delete(n)))}catch(e){}</script>
+<script>/* hors ligne : garde une copie de l'appli sur l'appareil (pas dans l'appli Android, qui a déjà tout) */
+try{const nat=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();if(!nat&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
 </body>
 </html>
