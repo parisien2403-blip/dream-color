@@ -391,6 +391,7 @@ h2{font-size:clamp(18px,5.5vh,26px)}
 .fit.soft{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
 .txt{flex:0 0 auto;display:flex;flex-direction:column;gap:clamp(6px,1.3vmin,12px);font:clamp(17px,2.5vmin,23px)/1.35 "Patrick Hand",Nunito,cursive;color:#3b2a1a}
 h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;letter-spacing:.06em;font-kerning:none;color:#7a4d12;text-align:center}
+#dreamTitle{font-size:min(clamp(24px,4.2vmin,40px),5.6vw);letter-spacing:.03em;white-space:nowrap}
 .orn{display:block;width:60%;height:10px;margin:2px auto 4px;background:radial-gradient(circle,#b8955a 2px,transparent 3px) center/14px 10px repeat-x}
 .say{margin:0;overflow:hidden}
 .say img{float:left;width:clamp(40px,7vmin,58px);height:clamp(40px,7vmin,58px);border-radius:50%;object-fit:cover;margin:2px 10px 0 0;filter:sepia(.15);-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 72%);mask-image:radial-gradient(circle,#000 60%,transparent 72%)}
@@ -534,6 +535,16 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
       <div class="row"><button class="btn" data-go="p-dream">Au lit, et en route !</button></div>
     </div>
     <p class="pnum">— 4 —</p>
+  </section>
+
+  <section class="page" id="p-ecole">
+    <h2>L'école</h2><span class="orn"></span>
+    <div class="ill"><img src="img/ecole.jpg" alt="Monsieur Compas, tout triste dans sa salle de classe, et Sasha à la porte"></div>
+    <div class="txt">
+      <p class="say"><img src="img/compas-triste.jpg" alt=""><b>M. Compas</b><span id="e1">Ah… c'est toi, Sasha. Entre, entre… Cette nuit, j'ai rêvé que je volais sur mon grand crayon, tout là-haut, parmi les planètes et les étoiles. Et puis la brume est arrivée… et elle a tout effacé, comme un chiffon sur un tableau noir. Ce matin, je ne me souviens plus d'aucune leçon.</span></p>
+      <p class="say"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span id="e2"></span></p>
+      <div class="row"><button class="btn" data-go="p-dream">Au lit, et en route !</button></div>
+    </div>
   </section>
 
   <section class="page" id="p-moulin">
@@ -828,6 +839,7 @@ const pots=[
  {n:'Bleu-Lagon',c:'#339af0',f:'hue-rotate(172deg) saturate(1.2)'},{n:'Rose-Bonbon',c:'#f06595',f:'hue-rotate(-75deg) saturate(1.2)'},
  {n:'Violet-Étoile',c:'#845ef7',f:'hue-rotate(-128deg) saturate(1.2)'},{n:'Brun-Chocolat',c:'#8d5b3a',f:'none',src:'img/pot-brun.png'}];
 const special={n:'Doré-Croissant',c:'#f2a93b',f:'none',special:true};
+const specialCompas={n:'Bleu-Encre',c:'#1f4e9a',f:'hue-rotate(200deg) saturate(2.2) brightness(.5) contrast(1.2)',special:true};
 const specialRose={n:'Rose-Moulin',c:'#f7a1c4',f:'hue-rotate(-70deg) saturate(.75) brightness(1.18)',special:true};
 const CH={
  marcel:{title:'Le rêve de Marcel',img:'img/reve-marcel.jpg',fog:"La Brume Grise recouvre le rêve de Marcel ! Frotte l'image avec ton doigt pour la chasser.",
@@ -837,24 +849,29 @@ const CH={
  rose:{title:'Le rêve de Mamie Rose',img:'img/reve-rose.jpg',fog:"La Brume Grise a avalé le vent ! Frotte l'image avec ton doigt pour la chasser.",
   col:()=>`Bravo ! Maintenant, touche une zone pour rendre ses couleurs au rêve de Mamie Rose.`,colWho:'Pouf',colImg:'img/pouf.png',colFree:true,
   winImg:'img/rose-heureuse.jpg',winAlt:'Mamie Rose, toute joyeuse, avec sa farine bien blanche et Plume la chouette',winWho:'Mamie Rose',
-  win:()=>`Merci ${name} ! Le vent est revenu, mon moulin tourne, et ma farine est toute blanche ! Je l'apporte tout de suite à Marcel. Tiens, je t'offre un pot de peinture tout neuf.`,pot:specialRose}};
+  win:()=>`Merci ${name} ! Le vent est revenu, mon moulin tourne, et ma farine est toute blanche ! Je l'apporte tout de suite à Marcel. Tiens, je t'offre un pot de peinture tout neuf.`,pot:specialRose},
+ compas:{title:'Le rêve de M. Compas',img:'img/reve-compas.jpg',fog:"Oh non… La Brume Grise a effacé tout le ciel ! Frotte l'image avec ton doigt pour la chasser.",
+  col:()=>`Regarde ! La lune, les planètes, les nuages… Touche une zone pour leur rendre leurs couleurs.`,colWho:'Pouf',colImg:'img/pouf.png',colFree:true,
+  winImg:'img/compas-heureux.jpg',winAlt:'Monsieur Compas, tout joyeux, avec son cartable',winWho:'M. Compas',
+  win:()=>`Merveilleux ! Les étoiles brillent de nouveau, et toutes mes leçons me reviennent : les planètes, les nuages, la lune… Tu mérites une bonne note${name==='apprenti'?'':', '+name} : dix sur dix ! Tiens, voici un pot de peinture tout neuf.`,pot:specialCompas}};
 let ch='marcel';const albums={};
-Object.values(CH).forEach(c=>[c.img,c.winImg].forEach(u=>{const i=new Image();i.src=u}));['img/moulin.jpg','img/rose-triste.jpg'].forEach(u=>{const i=new Image();i.src=u});
+Object.values(CH).forEach(c=>[c.img,c.winImg].forEach(u=>{const i=new Image();i.src=u}));['img/moulin.jpg','img/rose-triste.jpg','img/ecole.jpg','img/compas-triste.jpg'].forEach(u=>{const i=new Image();i.src=u});
 const jars=[];let color=pots[2].c;
 const potImg=p=>`<span class="pt"><img src="${p.src||'img/pot.png'}" alt="" style="filter:${p.f}"><i>${esc(p.n).replace('-','<br>')}</i></span>`;
 function palette(el,onPick){el.innerHTML=pots.map(p=>`<button class="sw" title="${esc(p.n)}" aria-label="${esc(p.n)}" aria-pressed="${p.c===color}" data-c="${p.c}">${potImg(p)}</button>`).join('');
  el.onclick=e=>{const b=e.target.closest('.sw');if(!b)return;color=b.dataset.c;el.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b));chime();onPick&&onPick()}}
 
 /* ---------- textes de chaque page ---------- */
-const done={marcel:false,rose:false};
+const done={marcel:false,rose:false,compas:false};
 const enter={
  'p-garde'(){if(saved&&saved.page&&saved.page!=='p-garde'){$('#name').value=saved.name==='apprenti'?'':saved.name;$('#startBtn').textContent="Continuer l'histoire"}say("Dream Color. Écris ton prénom dans le livre, et l'aventure peut commencer.")},
  'p-pouf'(){const t=`La toute première fois que Sasha est entré dans un rêve, il a entendu un tout petit bruit : pouf !\nLà, perdu au milieu du ciel, un nuage pas plus gros qu'un oreiller flottait tout seul. Il était si doux, si léger, qu'il riait chaque fois que le vent le chatouillait.\nQuand le rêve s'est terminé, le petit nuage n'a pas voulu disparaître. Il s'est accroché au bonnet de Sasha… et il l'a suivi jusque dans le monde réveillé.\nDepuis ce jour, Pouf ne le quitte plus. Il dort dans un panier de l'atelier, il connaît tous les chemins de la nuit, et il garde au fond de lui un peu de la lumière du tout premier rêve.\nEt ce soir${name==='apprenti'?'':', '+name}, il est tout content : il a enfin un nouvel ami.`;$('#poufTxt').textContent=t;say(t)},
  'p-intro'(){const t=`Il était une fois, tout au bout du monde, un village si petit qu'il tenait dans le creux d'une colline : Clair-de-Lune. Chaque nuit, ses habitants s'endormaient, et leurs rêves s'envolaient comme des bulles de savon, pleines de couleurs qui dansaient au-dessus des toits.\nMais un soir, une brume grise s'est échappée du vieux clocher. Sans un bruit, elle a glissé dans les rues, s'est faufilée sous les portes… et elle a bu les couleurs des rêves, une à une.\nDepuis, au réveil, plus personne ne sourit à Clair-de-Lune.\nPlus personne… sauf un petit garçon en pyjama étoilé, qui garde un secret : Sasha sait entrer dans les rêves des autres. Et cette nuit${name==='apprenti'?'':', '+name}, il a besoin d'un apprenti.`;$('#introTxt').textContent=t;say(t)},
- 'p-map'(){renderMap();placeWalker(0);const t=done.rose?`Regarde, ${name} : la boulangerie et le moulin ont retrouvé leurs couleurs ! Le village revit.`:done.marcel?`Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=t;$('#mapAct').innerHTML='';say(t)},
+ 'p-map'(){renderMap();placeWalker(0);const t=done.compas?`Regarde, ${name} : la boulangerie, le moulin et l'école ont retrouvé leurs couleurs ! Le village revit.`:done.rose?`Tu entends ? D'habitude, à cette heure-ci, on entend les enfants réciter leurs leçons à l'école… Ce matin, c'est le silence. Allons voir !`:done.marcel?`Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=t;$('#mapAct').innerHTML='';say(t)},
  'p-atelier'(){const t=jars.length?`Regarde, ${name} ! ${jars[jars.length-1].n} est tout petit dans son bocal. Touche un bocal pour le voir de plus près… il a des choses à te dire !`:pots.some(p=>p.special)?`Le pot ${pots.filter(p=>p.special).pop().n} est rangé avec les autres. Ta palette grandit à chaque rêve sauvé !`:`Bienvenue dans l'atelier, ${name} ! Ici, on range les pots de peinture de rêves… et les bocaux à cauchemars. Touche les petites étoiles dans l'atelier : il s'y cache des surprises !`;$('#atelierTxt').textContent=t;say(t);
   renderAtelier();$('#pots').innerHTML=pots.map(p=>`<div class="mini${p.special?' new':''}" title="${esc(p.n)}">${potImg(p)}</div>`).join('');
   $('#jars').innerHTML=jars.length?jars.slice(-5).map(j=>`<div class="jar" role="button" tabindex="0" data-j="${jars.indexOf(j)}" aria-label="Ouvrir le bocal de ${esc(j.n)}" title="${esc(j.n)}"><img src="img/bocal.png" alt=""><img class="dr" src="${j.img}" alt="" style="animation-delay:-${(jars.indexOf(j)*3.7)%11}s"><span class="nm" style="font-size:${Math.min(9.5,50/Math.max(4,j.n.length))}cqw">${esc(j.n)}</span>${jarSpk(7)}</div>`).join(''):'<p class="note">Aucun pour l\'instant.</p>'},
+ 'p-ecole'(){ch='compas';const t=`Ne vous inquiétez pas, Monsieur Compas.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans son rêve et rallumer toutes les étoiles du ciel !`;$('#e2').textContent=t;say($('#e1').textContent)},
  'p-moulin'(){ch='rose';const t=`Pauvre Mamie Rose… Et sans farine, Marcel ne pourra plus faire ses croissants ! Cette nuit, ${name}, on va entrer dans son rêve et faire revenir le vent.`;$('#r2').textContent=t;say($('#r1').textContent)},
  'p-matin'(){ch='marcel';const t=`Pauvre Marcel… Cette nuit, ${name}, on va entrer dans son rêve et lui rendre ses couleurs !`;$('#m2').textContent=t;say($('#m1').textContent)},
  'p-dream'(){const c=CH[ch];$('#dreamTitle').textContent=c.title;$('#paint').setAttribute('aria-label',c.title+' à colorier');$('#fogTxt').textContent=c.fog;if(!src.src.endsWith(c.img))src.src=c.img;startDream()},
@@ -869,7 +886,7 @@ const enter={
 const N={A:[318,770],SL:[420,800],SF:[560,845],SR:[715,800],B:[772,742],P:[160,810],L1:[270,815],E:[985,800],R1:[870,815],U1:[690,700],U2:[612,610],U3:[612,540],U4:[616,470],H1:[818,393],M:[872,379]};
 const EDGES=[['A','SL'],['SL','SF'],['SF','SR'],['SR','B'],['SL','L1'],['L1','P'],['SR','R1'],['R1','E'],['SR','U1'],['U1','U2'],['U2','U3'],['U3','U4'],['U4','H1'],['H1','M']];
 const HIDDEN=new Set(['U4>H1','H1>U4']);
-const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[150,440,250,320],s:[275,600]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[690,520,170,210],s:[775,500]},papy:{node:'P',name:'Chez Papy Jo',z:[0,560,150,240],s:[150,545]},ecole:{node:'E',name:"L'école",z:[930,500,222,300],s:[1050,470]},clocher:{node:'U3',name:'Le vieux clocher',z:[160,20,200,370],s:[270,420]},moulin:{node:'M',name:'Le moulin',get open(){return done.marcel},z:[800,150,170,240],s:[880,410]},fontaine:{node:'SF',name:'La fontaine',z:[450,640,210,170],s:null}};
+const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[150,440,250,320],s:[275,600]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[690,520,170,210],s:[775,500]},papy:{node:'P',name:'Chez Papy Jo',z:[0,560,150,240],s:[150,545]},ecole:{node:'E',name:"L'école",get open(){return done.rose},z:[930,500,222,300],s:[1050,470]},clocher:{node:'U3',name:'Le vieux clocher',z:[160,20,200,370],s:[270,420]},moulin:{node:'M',name:'Le moulin',get open(){return done.marcel},z:[800,150,170,240],s:[880,410]},fontaine:{node:'SF',name:'La fontaine',z:[450,640,210,170],s:null}};
 function renderMap(){$('#boulColor').style.opacity=done.marcel?1:0;$('#moulColor').style.opacity=$('#moulAiles').style.opacity=done.rose?1:0;$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
 let at='A',walking=false,sx=N.A[0],sy=N.A[1],face=1;
 const scaleAt=y=>Math.max(.2,Math.min(1.35,.5+(y-520)/320*.85));
@@ -887,8 +904,9 @@ function arrive(key){const p=PLACES[key];let t='',act='';const ring=$('#ringFx')
  else if(key==='boulangerie'){if(done.marcel)t=`Écoute, ${name} : Marcel chante en pétrissant sa pâte ! Sa boulangerie a retrouvé toutes ses couleurs.`;else{t=`La boulangerie de Marcel. D'habitude, ça sent bon le pain chaud… mais ce matin, quelque chose ne va pas.`;act=`<button class="btn" data-go="p-matin">Entrer dans la boulangerie</button>`}}
  else if(key==='clocher')t=`Brrr… Tu vois la brume qui sort du vieux clocher ? C'est la Brume Grise. On n'y va pas encore : il faut d'abord sauver d'autres rêves.`;
  else if(key==='moulin'){if(done.rose)t=`Écoute, ${name} : les ailes du moulin tournent de nouveau ! Mamie Rose a retrouvé sa belle farine blanche.`;else if(done.marcel){t=`Le moulin de Mamie Rose. D'habitude, ses grandes ailes tournent toute la journée… mais ce matin, elles ne bougent plus.`;act=`<button class="btn" data-go="p-moulin">Entrer dans le moulin</button>`}else t=`Le moulin de Mamie Rose est tout là-haut, sur la colline. On ira bientôt voir son rêve !`}
+ else if(key==='ecole'){if(done.compas)t=`Écoute, ${name} : les enfants récitent leurs leçons en chantant ! Monsieur Compas a retrouvé toute sa mémoire.`;else if(done.rose){t=`L'école de Monsieur Compas. D'habitude, on entend les enfants réciter leurs leçons… mais ce matin, c'est le silence.`;act=`<button class="btn" data-go="p-ecole">Entrer dans l'école</button>`}else t=`L'école du village. Bientôt, on ira voir le rêve de Monsieur Compas !`}
  else if(key==='fontaine')t=`La fontaine, au cœur du village. Même son eau est devenue grise…`;
- else t=`${p.name}… Bientôt, on pourra entrer dans ce rêve-là aussi ! Pour l'instant, c'est ${done.marcel?'Mamie Rose':'Marcel'} qui a besoin de nous.`;
+ else t=`${p.name}… Bientôt, on pourra entrer dans ce rêve-là aussi ! Pour l'instant, c'est ${done.rose?'Monsieur Compas':done.marcel?'Mamie Rose':'Marcel'} qui a besoin de nous.`;
  $('#mapTxt').textContent=t;$('#mapAct').innerHTML=act;say(t)}
 $('#blds').addEventListener('click',e=>{const g=e.target.closest('.hit');if(g)walkTo(g.dataset.p)});
 $('#blds').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.hit');if(g){e.preventDefault();walkTo(g.dataset.p)}}});
@@ -1136,7 +1154,7 @@ function renderAtelier(){const f=$('#atFit');f.querySelectorAll('.plank,.trs,.fr
  h+=`<img id="poufPop" src="img/pouf.png" alt=""><div id="poufSay"></div>`;
  f.insertAdjacentHTML('beforeend',h)}
 let poufT=null;
-function poufHint(){const t=!done.marcel?`Bâââille… Tu sais quoi ? Marcel, le boulanger, avait l'air tout triste ce matin. Il faudrait aller le voir !`:!done.rose?`Mmmh… J'ai rêvé que le moulin de Mamie Rose ne tournait plus. Va voir sur la colline !`:`Psst… La Brume Grise sort du vieux clocher. Mais avant d'y aller, il faudra sauver encore d'autres rêves…`;
+function poufHint(){const t=!done.marcel?`Bâââille… Tu sais quoi ? Marcel, le boulanger, avait l'air tout triste ce matin. Il faudrait aller le voir !`:!done.rose?`Mmmh… J'ai rêvé que le moulin de Mamie Rose ne tournait plus. Va voir sur la colline !`:!done.compas?`Rrr… Monsieur Compas, le maître d'école, a perdu toutes ses leçons. Tu devrais aller à l'école !`:`Psst… La Brume Grise sort du vieux clocher. Mais avant d'y aller, il faudra sauver encore d'autres rêves…`;
  const pp=$('#poufPop'),ps=$('#poufSay');ps.textContent=t;pp.classList.add('on');ps.classList.add('on');note(880,0,.15,.06);note(1320,.12,.2,.05);clearTimeout(poufT);poufT=setTimeout(()=>{pp.classList.remove('on');ps.classList.remove('on')},6500)}
 $('#atFit').addEventListener('click',e=>{const b=e.target.closest('.hot');if(!b)return;const k=b.dataset.h;
  if(k==='pouf')poufHint();else if(k==='lampe'){const n=$('#atFit').classList.toggle('night');note(n?440:660,0,.12,.06);note(n?330:880,.1,.15,.05)}else if(k==='mix')openMixer()});
@@ -1183,6 +1201,7 @@ let genAnim=null;
 function openGen(){const cast=[['img/sasha.jpg','Sasha','Gardien des Rêves',0],['img/pouf.png','Pouf','son petit nuage',1]];
  if(done.marcel)cast.push(['img/marcel-heureux-tete.jpg','Marcel','le boulanger',0]);
  if(done.rose)cast.push(['img/rose-heureuse-tete.jpg','Mamie Rose','la meunière',0],['img/plume-tete.jpg','Plume','sa chouette',0]);
+ if(done.compas)cast.push(['img/compas-heureux-tete.jpg','Monsieur Compas','le maître d\'école',0]);
  const js=jars.slice();
  $('#genRoll').innerHTML=`<h1>Dream Color</h1><p class="sub tsub">Les aventures de Sasha, Gardien des Rêves</p><h3>Avec</h3>`+
   cast.map(([i,n,r,f])=>`<div class="gc"><img src="${i}" alt=""${f?' class="free"':''}><b>${n}</b><span>${r}</span></div>`).join('')+
@@ -1195,19 +1214,19 @@ $('#genX').onclick=closeGen;$('#genGo').onclick=openGen;$('#genOpt').onclick=()=
 
 /* ---------- sauvegarde automatique ---------- */
 const SAVE='dreamcolor-save-v1';let saved=null;
-function resumeOf(id){const m=({'p-garde':saved&&saved.page,'p-diplome':'p-album','p-dream':ch==='rose'?'p-moulin':'p-matin','p-win':'p-breath','p-night':'p-atelier'});return id in m?m[id]:id}
+function resumeOf(id){const m=({'p-garde':saved&&saved.page,'p-diplome':'p-album','p-dream':ch==='compas'?'p-ecole':ch==='rose'?'p-moulin':'p-matin','p-win':'p-breath','p-night':'p-atelier'});return id in m?m[id]:id}
 function saveGame(){if(!cur)return;const page=resumeOf(cur.id);if(!page)return;
  const data={name,done,ch,at,page,albums,friends,mix:pots.filter(p=>p.mix).map(p=>p.n),pots:pots.filter(p=>p.special).map(p=>p.n),jars:jars.slice(-20)};saved=data;
  try{localStorage.setItem(SAVE,JSON.stringify(data))}catch(e){try{data.jars=jars.slice(-6);localStorage.setItem(SAVE,JSON.stringify(data))}catch(e2){}}}
 try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.page){saved=d;name=d.name||name;Object.assign(done,d.done||{});ch=d.ch||ch;
  if(d.at&&N[d.at]){at=d.at;[sx,sy]=N[at]}
- (d.pots||[]).forEach(n=>{const sp=[special,specialRose].find(p=>p.n===n);if(sp&&!pots.includes(sp))pots.push(sp)});
+ (d.pots||[]).forEach(n=>{const sp=[special,specialRose,specialCompas].find(p=>p.n===n);if(sp&&!pots.includes(sp))pots.push(sp)});
  (d.jars||[]).forEach(j=>jars.push(j));(d.friends||[]).forEach(f=>friends.push(f));const mx=d.mix||[];potBaseP.then(()=>{mx.forEach(n=>{const r=RECIPES.find(x=>x[2]===n);r&&addMixPot(r[2],r[3])});cur&&cur.id==='p-atelier'&&enter['p-atelier']()});Object.assign(albums,d.albums||{})}}catch(e){}
 }
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-j';
+const BUILD='2026-12-11-l';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
