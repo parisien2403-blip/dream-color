@@ -472,7 +472,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
   #mapSvg{display:block;width:100%;height:100%;touch-action:manipulation;mix-blend-mode:multiply}
   .hit{cursor:pointer}.hit rect.z{fill:transparent}.hit:focus{outline:none}.hit:focus-visible .sign .st{fill:#fff1b8}
   .sign text{font:40px "Patrick Hand",cursive;fill:#3b1f08;stroke:#fbf1da;stroke-width:10px;stroke-linejoin:round;paint-order:stroke}.sign .st{fill:#ffd76a;stroke:#a8701c;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:stp 2s ease-in-out infinite}@keyframes stp{50%{transform:scale(1.35) rotate(20deg);fill:#fff1b8}}.hit:hover .sign text{fill:#a8701c}
-  #boulColor,#moulColor,#moulAiles{opacity:0;transition:opacity 2s}
+  #boulColor,#moulColor,#moulAiles,#ecoleNet{opacity:0;transition:opacity 2s}
   #moulAiles{transform-box:view-box;transform-origin:875.7px 244px;animation:ailes 9s linear infinite}
   @keyframes ailes{to{transform:rotate(360deg)}}
   .ring{transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
@@ -483,7 +483,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
     <div class="ill"><div class="fit soft" data-ar="1.3333">
       <svg id="mapSvg" viewBox="0 0 1152 864" role="img" aria-label="Carte du village">
         <image href="img/village.jpg" width="1152" height="864"/>
-        <image id="boulColor" href="img/boul-couleur.png" x="660" y="470" width="220" height="280"/><image id="moulColor" href="img/moulin-couleur.png" x="740" y="110" width="270" height="300"/><g id="moulAiles"><image href="img/ailes.png" x="746" y="114" width="260" height="260"/></g>
+        <image id="boulColor" href="img/boul-couleur.png" x="660" y="470" width="220" height="280"/><image id="ecoleNet" href="img/ecole-net.png" x="845" y="755" width="185" height="85"/><image id="moulColor" href="img/moulin-couleur.png" x="740" y="110" width="270" height="300"/><g id="moulAiles"><image href="img/ailes.png" x="746" y="114" width="260" height="260"/></g>
         <g id="blds"></g>
         <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g></g>
       </svg>
@@ -840,7 +840,7 @@ const pots=[
  {n:'Bleu-Lagon',c:'#339af0',f:'hue-rotate(172deg) saturate(1.2)'},{n:'Rose-Bonbon',c:'#f06595',f:'hue-rotate(-75deg) saturate(1.2)'},
  {n:'Violet-Étoile',c:'#845ef7',f:'hue-rotate(-128deg) saturate(1.2)'},{n:'Brun-Chocolat',c:'#8d5b3a',f:'none',src:'img/pot-brun.png'}];
 const special={n:'Doré-Croissant',c:'#f2a93b',f:'none',special:true};
-const specialCompas={n:'Bleu-Encre',c:'#1f4e9a',f:'hue-rotate(200deg) saturate(2.2) brightness(.5) contrast(1.2)',special:true};
+const specialCompas={n:'Bleu-Encre',c:'#1f4e9a',f:'none',src:'img/pot-encre.png',special:true};
 const specialRose={n:'Rose-Moulin',c:'#f7a1c4',f:'hue-rotate(-70deg) saturate(.75) brightness(1.18)',special:true};
 const CH={
  marcel:{title:'Le rêve de Marcel',img:'img/reve-marcel.jpg',fog:"La Brume Grise recouvre le rêve de Marcel ! Frotte l'image avec ton doigt pour la chasser.",
@@ -887,8 +887,8 @@ const enter={
 const N={A:[318,770],SL:[420,800],SF:[560,845],SR:[715,800],B:[772,742],P:[160,810],L1:[270,815],E:[985,800],R1:[870,815],U1:[690,700],U2:[612,610],U3:[612,540],U4:[616,470],H1:[818,393],M:[872,379]};
 const EDGES=[['A','SL'],['SL','SF'],['SF','SR'],['SR','B'],['SL','L1'],['L1','P'],['SR','R1'],['R1','E'],['SR','U1'],['U1','U2'],['U2','U3'],['U3','U4'],['U4','H1'],['H1','M']];
 const HIDDEN=new Set(['U4>H1','H1>U4']);
-const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[150,440,250,320],s:[275,600]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[690,520,170,210],s:[775,500]},papy:{node:'P',name:'Chez Papy Jo',z:[0,560,150,240],s:[150,545]},ecole:{node:'E',name:"L'école",get open(){return done.rose},z:[930,500,222,300],s:[1050,470]},clocher:{node:'U3',name:'Le vieux clocher',z:[160,20,200,370],s:[270,420]},moulin:{node:'M',name:'Le moulin',get open(){return done.marcel},z:[800,150,170,240],s:[880,410]},fontaine:{node:'SF',name:'La fontaine',z:[450,640,210,170],s:null}};
-function renderMap(){$('#boulColor').style.opacity=done.marcel?1:0;$('#moulColor').style.opacity=$('#moulAiles').style.opacity=done.rose?1:0;$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
+const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[150,440,250,320],s:[275,600]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[690,520,170,210],s:[775,500]},papy:{node:'P',name:'Chez Papy Jo',z:[0,560,150,240],s:[150,545]},ecole:{node:'E',name:"L'école",get open(){return done.rose},z:[930,500,222,330],s:[1045,610]},clocher:{node:'U3',name:'Le vieux clocher',z:[160,20,200,370],s:[270,420]},moulin:{node:'M',name:'Le moulin',get open(){return done.marcel},z:[800,150,170,240],s:[880,410]},fontaine:{node:'SF',name:'La fontaine',z:[450,640,210,170],s:null}};
+function renderMap(){$('#boulColor').style.opacity=done.marcel?1:0;$('#moulColor').style.opacity=$('#moulAiles').style.opacity=done.rose?1:0;$('#ecoleNet').style.opacity=done.compas?1:0;$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
 let at='A',walking=false,sx=N.A[0],sy=N.A[1],face=1;
 const scaleAt=y=>Math.max(.2,Math.min(1.35,.5+(y-520)/320*.85));
 function placeWalker(bob=0){$('#walker').setAttribute('transform',`translate(${sx} ${sy}) scale(${scaleAt(sy)})`);$('#wsprite').setAttribute('transform',`translate(0 ${-Math.abs(bob)}) scale(${face} 1)`)}
@@ -1171,7 +1171,7 @@ $('#avClose').onclick=()=>$('#av').classList.remove('on');$('#av').addEventListe
 
 /* ---------- diplôme ---------- */
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-async function drawDiploma(){const c=$('#dipC'),g=c.getContext('2d'),W=900,H=640;try{await document.fonts.ready}catch(e){}
+async function drawDiploma(){const c=$('#dipC'),g=c.getContext('2d'),W=900,H=640;try{g.letterSpacing='1px'}catch(e){}try{await document.fonts.ready}catch(e){}
  const bg=g.createRadialGradient(W/2,H*.42,40,W/2,H/2,W*.62);bg.addColorStop(0,'#fdf8ea');bg.addColorStop(.65,'#f3e4c3');bg.addColorStop(1,'#e2c994');g.fillStyle=bg;g.fillRect(0,0,W,H);
  g.strokeStyle='#c8902a';g.lineWidth=6;g.strokeRect(18,18,W-36,H-36);g.strokeStyle='#7a4d12';g.lineWidth=2;g.strokeRect(30,30,W-60,H-60);
  [[30,30],[W-30,30],[30,H-30],[W-30,H-30]].forEach(([x,y])=>{g.fillStyle='#c8902a';g.beginPath();g.arc(x,y,9,0,7);g.fill()});
@@ -1181,9 +1181,10 @@ async function drawDiploma(){const c=$('#dipC'),g=c.getContext('2d'),W=900,H=640
  const nd=Object.keys(CH).filter(k=>done[k]).length;g.fillStyle='#3b2a1a';g.font='26px "Patrick Hand",cursive';
  g.fillText(nd?`pour avoir rendu leurs couleurs à ${nd} rêve${nd>1?'s':''} du village de Clair-de-Lune`:'apprenti du village de Clair-de-Lune',W/2,252);
  const won=pots.filter(p=>p.special),pi=await loadImg('img/pot.png');
- g.fillStyle='#7a4d12';g.font='700 22px "Cinzel Decorative",serif';g.fillText('Pots gagnés',W*.3,305);g.fillText('Cauchemars capturés',W*.7,305);
+ g.fillStyle='#7a4d12';g.font='700 22px "Cinzel Decorative",serif';g.fillText('Pots gagnés',W*.3,305);(()=>{const t1='Cauch',t2='emars capturés',w1=g.measureText(t1).width,w2=g.measureText(t2).width,x=W*.7-(w1+w2+2)/2;g.textAlign='left';g.fillText(t1,x,305);g.fillText(t2,x+w1+2,305);g.textAlign='center'})();
  g.fillStyle='#8a6a3a';g.font='22px "Patrick Hand",cursive';
- if(won.length&&pi){won.slice(0,3).forEach((p,i)=>{const n=Math.min(3,won.length),x=W*.3+(i-(n-1)/2)*118;g.save();g.filter=p.f&&p.f!=='none'?p.f:'none';g.drawImage(pi,x-28,322,56,72);g.restore();g.fillStyle='#5a2f0c';g.font='17px "Patrick Hand",cursive';g.fillText(p.n,x,414)})}else g.fillText('Bientôt…',W*.3,360);
+ const pimgs=await Promise.all(won.slice(0,3).map(p=>p.src?loadImg(p.src):Promise.resolve(pi)));
+ if(won.length&&pi){won.slice(0,3).forEach((p,i)=>{const n=Math.min(3,won.length),x=W*.3+(i-(n-1)/2)*118;g.save();g.filter=p.f&&p.f!=='none'?p.f:'none';g.drawImage(pimgs[i]||pi,x-28,322,56,72);g.restore();g.fillStyle='#5a2f0c';g.font='17px "Patrick Hand",cursive';g.fillText(p.n,x,414)})}else g.fillText('Bientôt…',W*.3,360);
  const bj=await loadImg('img/bocal.png'),list=jars.slice(-4);g.fillStyle='#8a6a3a';g.font='22px "Patrick Hand",cursive';
  if(list.length&&bj){for(let i=0;i<list.length;i++){const x=W*.7+(i-(list.length-1)/2)*84,j=list[i],d=await loadImg(j.img);g.drawImage(bj,x-30,318,60,84);if(d){const s=Math.min(31/d.width,32/d.height);g.drawImage(d,x-30+60*.14+(31-d.width*s)/2,318+84*.46+(32-d.height*s)/2,d.width*s,d.height*s)}g.fillStyle='#5a2f0c';g.font='17px "Patrick Hand",cursive';g.fillText(j.n.length>12?j.n.slice(0,11)+'…':j.n,x,420)}}
  else g.fillText('Aucun pour l\'instant',W*.7,360);
@@ -1227,7 +1228,7 @@ try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.page){saved=d
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-m';
+const BUILD='2026-12-11-o';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
