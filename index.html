@@ -187,7 +187,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 </div></div>
 
 
-<div id="av" role="dialog" aria-modal="true" aria-label="Rêve en grand"><img id="avImg" alt=""><p id="avT"></p><button class="btn" id="avClose" style="background:#fffaf0">Fermer</button></div>
+<div id="av" role="dialog" aria-modal="true" aria-label="Rêve en grand"><img id="avImg" alt=""><p id="avT"></p><div class="row"><button class="btn" id="avRe" style="background:#fffaf0">Recolorier ce rêve</button><button class="btn" id="avClose" style="background:#fffaf0">Fermer</button></div></div>
 
 <!-- GÉNÉRIQUE -->
 <style>
@@ -685,6 +685,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
   .pal{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;padding-top:10px}
   .sw{width:clamp(36px,6vmin,50px);aspect-ratio:5/6.4;padding:0;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer}
   .sw img{width:100%;height:100%;object-fit:cover;display:block}
+  .sw.gomme svg{width:100%;height:100%;display:block}
   .sw[aria-pressed=true]{transform:translateY(-6px) scale(1.12);border-bottom-color:#c8902a}
   </style>
   <section class="page" id="p-dream">
@@ -948,7 +949,7 @@ $('#cine').addEventListener('click',e=>{if(e.target.id==='skip')return;reopenBoo
 let cur=null;
 const ro=new ResizeObserver(()=>fitAll());$$('.ill').forEach(el=>ro.observe(el));
 function fitAll(){$$('.page.on .fit').forEach(f=>{const p=f.parentElement,cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),ar=+f.dataset.ar;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}f.style.width=w+'px';f.style.height=h+'px'})}
-function show(id,turn=true){const nx=$('#'+id),old=cur;if(nx===old)return;nx.classList.remove('fresh');void nx.offsetWidth;nx.classList.add('on','fresh');setTimeout(()=>nx.classList.remove('fresh'),3000);if(old&&turn)turnTrail();cur=nx;requestAnimationFrame(fitAll);
+function show(id,turn=true){if(id!=='p-dream')replay=false;const nx=$('#'+id),old=cur;if(nx===old)return;nx.classList.remove('fresh');void nx.offsetWidth;nx.classList.add('on','fresh');setTimeout(()=>nx.classList.remove('fresh'),3000);if(old&&turn)turnTrail();cur=nx;requestAnimationFrame(fitAll);
  if(old&&turn){rustle();old.classList.add('turn');setTimeout(()=>setLeft(old),470);setTimeout(()=>old.classList.remove('on','turn'),950)}else if(old)old.classList.remove('on');
  $$('.rib').forEach(r=>r.setAttribute('aria-current',r.dataset.go===id));playTrack(trackFor(id));try{speechSynthesis.cancel()}catch(e){}stopVoice();enter[id]&&enter[id]();saveGame()}
 
@@ -1005,7 +1006,8 @@ let ch='marcel';const albums={};
 Object.values(CH).forEach(c=>[c.img,c.winImg].forEach(u=>{const i=new Image();i.src=u}));['img/moulin.jpg','img/rose-triste.jpg','img/ecole.jpg','img/compas-triste.jpg','img/pharmacie.jpg','img/camomille-triste.jpg'].forEach(u=>{const i=new Image();i.src=u});
 const jars=[];let color=pots[2].c;
 const potImg=p=>`<span class="pt"><img src="${p.src||'img/pot.png'}" alt="" style="filter:${p.f}"><i>${esc(p.n).replace('-','<br>')}</i></span>`;
-function palette(el,onPick){el.innerHTML=pots.map(p=>`<button class="sw" title="${esc(p.n)}" aria-label="${esc(p.n)}" aria-pressed="${p.c===color}" data-c="${p.c}">${potImg(p)}</button>`).join('');
+const GOMME=`<svg viewBox="0 0 50 64" aria-hidden="true"><g transform="rotate(-28 25 34)"><rect x="12" y="14" width="26" height="40" rx="5" fill="#f39ab8" stroke="#5a2f0c" stroke-width="2.5"/><rect x="12" y="40" width="26" height="14" rx="4" fill="#e9eef2" stroke="#5a2f0c" stroke-width="2.5"/><path d="M17 22h16" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></g></svg>`;
+function palette(el,onPick){el.innerHTML=pots.map(p=>`<button class="sw" title="${esc(p.n)}" aria-label="${esc(p.n)}" aria-pressed="${p.c===color}" data-c="${p.c}">${potImg(p)}</button>`).join('')+`<button class="sw gomme" title="Gomme" aria-label="Gomme : touche une zone pour l'effacer" aria-pressed="${color==='#ffffff'}" data-c="#ffffff">${GOMME}</button>`;
  el.onclick=e=>{const b=e.target.closest('.sw');if(!b)return;color=b.dataset.c;el.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b));chime();onPick&&onPick()}}
 
 /* ---------- textes de chaque page ---------- */
@@ -1023,7 +1025,7 @@ const enter={
  'p-ecole'(){ch='compas';const t=`Ne vous inquiétez pas, Monsieur Compas.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans son rêve et rallumer toutes les étoiles du ciel !`;$('#e2').textContent=t;narrate(['compas1','sasha3'])},
  'p-moulin'(){ch='rose';const t=`Pauvre Mamie Rose… Et sans farine, Marcel ne pourra plus faire ses croissants ! Cette nuit, ${name}, on va entrer dans son rêve et faire revenir le vent.`;$('#r2').textContent=t;narrate(['rose1','sasha2'])},
  'p-matin'(){ch='marcel';const t=`Pauvre Marcel… Cette nuit, ${name}, on va entrer dans son rêve et lui rendre ses couleurs !`;$('#m2').textContent=t;narrate(['marcel1','sasha1'])},
- 'p-dream'(){const c=CH[ch];$('#dreamTitle').textContent=c.title;$('#paint').setAttribute('aria-label',c.title+' à colorier');$('#fogTxt').textContent=c.fog;setDims(c);if(!src.src.endsWith(c.img))src.src=c.img;startDream()},
+ 'p-dream'(){const c=CH[ch];$('#dreamTitle').textContent=c.title;$('#paint').setAttribute('aria-label',c.title+' à colorier');$('#fogTxt').textContent=c.fog;setDims(c);if(!src.src.endsWith(c.img))src.src=c.img;startDream();$('#finish').textContent=$('#finish2').textContent=replay?"J'ai fini !":'Le rêve est réparé';if(replay)skipFog()},
  'p-win'(){const c=CH[ch],t=c.win();$('#winImg').src=c.winImg;$('#winImg').alt=c.winAlt;$('#winWho').textContent=c.winWho;$('#winTxt').textContent=t;$('#rewardPot').innerHTML=potImg(c.pot);$('#rewardName').textContent=c.pot.n;const wv={marcel:/^adam$/i.test(name)?'winMarcelAdam':'winMarcel',rose:'winRose',compas:'winCompas',camomille:/^adam$/i.test(name)?'winCamoAdam':'winCamo'}[ch];if(wv)narrate(wv)},
  'p-breath'(){breathe()},
  'p-couleurs'(){openMixer();say($('#mxTxt').textContent)},
@@ -1063,7 +1065,7 @@ $('#blds').addEventListener('click',e=>{const g=e.target.closest('.hit');if(g)wa
 $('#blds').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.hit');if(g){e.preventDefault();walkTo(g.dataset.p)}}});
 
 /* ---------- rêve : brume puis coloriage au toucher ---------- */
-const pg=$('#paint'),px=pg.getContext('2d',{willReadFrequently:true}),fog=$('#fog'),fx=fog.getContext('2d');let PW=864,PH=1152;
+const pg=$('#paint'),px=pg.getContext('2d',{willReadFrequently:true}),fog=$('#fog'),fx=fog.getContext('2d');let PW=864,PH=1152,replay=false;
 function setDims(c){PW=c.w||864;PH=c.h||1152;if(pg.width!==PW||pg.height!==PH){pg.width=PW;pg.height=PH;fog.width=PW>>1;fog.height=PH>>1;spB.width=spA.width=PW;spB.height=spA.height=PH}zfit.dataset.ar=PW/PH}
 const src=new Image();src.src='img/reve-marcel.jpg';
 let rubbing=false,fogDone=false,fills=0,hist=[];
@@ -1081,6 +1083,8 @@ function fogTex(){const W=fog.width,H=fog.height,im=fx.createImageData(W,H),d=im
  return im}
 function rub(e){if(!rubbing||fogDone)return;const r=fog.getBoundingClientRect(),x=(e.clientX-r.left)*fog.width/r.width,y=(e.clientY-r.top)*fog.height/r.height;fx.globalCompositeOperation='destination-out';
  const g=fx.createRadialGradient(x,y,0,x,y,48);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');fx.fillStyle=g;fx.beginPath();fx.arc(x,y,48,0,7);fx.fill();if(Math.random()<.2)checkFog()}
+function skipFog(){stopVoice();fogDone=true;fog.style.display='none';$('#d1').style.display='none';$('#d2').style.display='block';palette($('#pal'));
+ const c=CH[ch];$('#colImg').src=c.colImg;$('#colImg').className=c.colFree?'free':'';$('#colWho').textContent=c.colWho;$('#colTxt').textContent='Recolorie ce rêve comme tu veux ! Tu peux choisir de toutes nouvelles couleurs.'}
 function checkFog(){const d=fx.getImageData(0,0,fog.width,fog.height).data;let c=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<40)c++}const p=c/t;$('#fogBar').style.width=Math.min(100,p/.6*100)+'%';
  if(p>.6&&!fogDone){fogDone=true;fog.style.opacity=0;fanfare();setTimeout(()=>{fog.style.display='none';$('#d1').style.display='none';$('#d2').style.display='block';palette($('#pal'));
   const c=CH[ch],t=c.col();$('#colImg').src=c.colImg;$('#colImg').className=c.colFree?'free':'';$('#colWho').textContent=c.colWho;$('#colTxt').textContent=t;say(t)},900)}}
@@ -1117,7 +1121,7 @@ addEventListener('resize',()=>{if(cmOn)fitCM()});
 function doFill(cx,cy){const r=pg.getBoundingClientRect(),x=(cx-r.left)*PW/r.width|0,y=(cy-r.top)*PH/r.height|0;
  if(spRun)spRun.stop();const before=px.getImageData(0,0,PW,PH);if(fill(px,PW,PH,x,y,color)){spreadFill(before,px.getImageData(0,0,PW,PH),x,y);burst(cx,cy,22,color);hist.push(before);if(hist.length>8)hist.shift();fills++;chime();if(fills>=6){$('#finish').disabled=false;$('#finish2').style.display=''}}}
 $('#undo').onclick=()=>{if(spRun)spRun.stop();const h=hist.pop();if(h){px.putImageData(h,0,0);fills=Math.max(0,fills-1)}};
-$('#finish').onclick=()=>{try{const c=document.createElement('canvas');c.width=PW>>1;c.height=PH>>1;c.getContext('2d').drawImage(pg,0,0,c.width,c.height);albums[ch]=c.toDataURL('image/jpeg',.85)}catch(e){}done[ch]=true;fanfare();const sp=CH[ch].pot;if(!pots.includes(sp))pots.push(sp);show('p-win')};
+$('#finish').onclick=()=>{if(replay){try{const c=document.createElement('canvas');c.width=PW>>1;c.height=PH>>1;c.getContext('2d').drawImage(pg,0,0,c.width,c.height);albums[ch]=c.toDataURL('image/jpeg',.85)}catch(e){}replay=false;fanfare();saveGame();show('p-album');return}try{const c=document.createElement('canvas');c.width=PW>>1;c.height=PH>>1;c.getContext('2d').drawImage(pg,0,0,c.width,c.height);albums[ch]=c.toDataURL('image/jpeg',.85)}catch(e){}done[ch]=true;fanfare();const sp=CH[ch].pot;if(!pots.includes(sp))pots.push(sp);show('p-win')};
 let bt=null;
 function breathe(){let k=0;const w=['Inspire avec Pouf…','Souffle doucement…'];clearInterval(bt);const step=()=>{if(k>=6){clearInterval(bt);const t='Bonne nuit, '+name+' !';$('#breathTxt').textContent=t;say(t);return}const t=w[k%2];$('#breathTxt').textContent=t;say(t);k++};step();bt=setInterval(step,4000)}
 
@@ -1425,8 +1429,9 @@ document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventD
 
 /* ---------- album ---------- */
 $('#bookBtn').onclick=buildBook;
-$('#albG').addEventListener('click',e=>{const b=e.target.closest('.albc');if(!b)return;$('#avImg').src=albums[b.dataset.k];$('#avT').textContent=CH[b.dataset.k].title;$('#av').classList.add('on');rustle(.4,.12)});
-$('#avClose').onclick=()=>$('#av').classList.remove('on');$('#av').addEventListener('click',e=>{if(e.target.id==='av')$('#av').classList.remove('on')});
+$('#albG').addEventListener('click',e=>{const b=e.target.closest('.albc');if(!b)return;$('#avRe').dataset.k=b.dataset.k;$('#avImg').src=albums[b.dataset.k];$('#avT').textContent=CH[b.dataset.k].title;$('#av').classList.add('on');rustle(.4,.12)});
+$('#avClose').onclick=()=>$('#av').classList.remove('on');
+$('#avRe').onclick=()=>{const k=$('#avRe').dataset.k;if(!CH[k])return;$('#av').classList.remove('on');ch=k;replay=true;show('p-dream')};$('#av').addEventListener('click',e=>{if(e.target.id==='av')$('#av').classList.remove('on')});
 
 /* ---------- diplôme ---------- */
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
@@ -1528,7 +1533,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-234156';
+const BUILD='2026-12-11-234340';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
