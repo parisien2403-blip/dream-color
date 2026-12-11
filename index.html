@@ -1039,7 +1039,10 @@ async function drawDiploma(){const c=$('#dipC'),g=c.getContext('2d'),W=900,H=640
  const pf=await loadImg('img/pouf.png');if(pf)g.drawImage(pf,W*.36,478,96,87);g.font='22px "Patrick Hand",cursive';g.fillText('et Pouf',W*.36+48,590);
  const sasha=await loadImg('img/sasha.jpg');if(sasha){g.save();g.beginPath();g.arc(W*.78,530,58,0,7);g.clip();g.drawImage(sasha,W*.78-58,472,116,116);g.restore();g.strokeStyle='#c8902a';g.lineWidth=4;g.beginPath();g.arc(W*.78,530,58,0,7);g.stroke()}
  const dt=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});g.fillStyle='#6a4a2a';g.font='20px "Patrick Hand",cursive';g.fillText('le '+dt,W*.57,592)}
-$('#dipSave').onclick=()=>{try{const a=document.createElement('a');a.href=$('#dipC').toDataURL('image/png');a.download='Diplome Dream Color.png';document.body.appendChild(a);a.click();a.remove()}catch(e){}};
+let dlNs;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(n=>dlNs=n,()=>{})}catch(e){}
+$('#dipSave').onclick=()=>{const c=$('#dipC');c.toBlob(async blob=>{if(!blob)return;const fn='Diplome Dream Color.png';
+ if(dlNs){try{await dlNs.save({filename:fn,data:blob});return}catch(e){}}
+ try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){}},'image/png')};
 
 /* ---------- générique de fin ---------- */
 let genAnim=null;
