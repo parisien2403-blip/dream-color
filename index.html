@@ -163,11 +163,17 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .tg[aria-pressed=true] b{background:#c8902a;color:#fff8e6}
 .tg[aria-pressed=true] b::after{content:"Oui"}.tg[aria-pressed=false] b::after{content:"Non"}
 .optc .btn::after{content:""}
+.danger{min-height:46px;padding:6px 12px;border:2px dashed #a8452a;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:none;font:20px "Patrick Hand",cursive;color:#8a2f17;cursor:pointer}
+.danger.sure{border-style:solid;background:#a8452a;color:#fff6e6}
+.conf{margin:0;font:16px "Patrick Hand",cursive;color:#8a2f17;text-align:center;display:none}
+.conf.on{display:block}
 </style>
 <div id="opt" role="dialog" aria-modal="true" aria-label="Options"><div class="optc">
   <h2>Options</h2>
     <button class="tg" id="tMusic" aria-pressed="true">Musique <b></b></button>
   <button class="tg" id="tFull" aria-pressed="false">Plein écran <b></b></button>
+  <button class="danger" id="resetBtn">Recommencer l'histoire</button>
+  <p class="conf" id="resetConf">Le prénom, les rêves réparés, les pots gagnés et tous les cauchemars seront effacés. Touche encore pour confirmer.</p>
   <div class="row" style="margin-top:6px"><button class="btn alt" id="optClose">Reprendre</button><button class="btn" id="closeBook">Fermer le livre</button></div>
 </div></div>
 
@@ -234,6 +240,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
     <div class="jstage" id="jstage"><div class="bigjar" id="bigjar"><img src="img/bocal.png" alt=""><img class="dr" id="jvImg" alt=""><span class="nm" id="jvTag"></span><span id="jvSpk"></span><i id="jvFog"></i></div></div>
     <p class="jhint">Secoue le bocal en le faisant glisser à gauche et à droite, glisse vers le haut pour le retourner, touche la vitre pour toquer, et touche le monstre pour le faire fuir !</p>
     <div class="row"><button class="btn" id="jShake">Secouer</button><button class="btn" id="jFlip">Retourner</button><button class="btn" id="jKnock">Toquer</button></div>
+    <div class="row" style="margin-top:6px"><button class="danger" id="jDel">Effacer ce cauchemar</button></div>
   </div>
 </div>
 
@@ -626,7 +633,10 @@ function homography(w,h,q){const src=[[0,0],[w,0],[w,h],[0,h]],A=[],B=[];for(let
 
 /* options, fermer et rouvrir le livre */
 $('#optRib').onclick=e=>{e.stopPropagation();$('#opt').classList.add('on')};
-$('#optClose').onclick=()=>$('#opt').classList.remove('on');
+$('#optClose').onclick=()=>{$('#opt').classList.remove('on');resetArm(false)};
+let resetT=null;
+function resetArm(on){const b=$('#resetBtn');b.classList.toggle('sure',on);b.textContent=on?'Oui, tout effacer':"Recommencer l'histoire";$('#resetConf').classList.toggle('on',on);clearTimeout(resetT);if(on)resetT=setTimeout(()=>resetArm(false),6000)}
+$('#resetBtn').onclick=()=>{if(!$('#resetBtn').classList.contains('sure')){resetArm(true);return}try{localStorage.removeItem('dreamcolor-save-v1')}catch(e){}location.reload()};
 $('#opt').addEventListener('click',e=>{if(e.target.id==='opt')$('#opt').classList.remove('on')});
 let bookState='open';
 const kOpen=()=>Math.max(innerWidth/(522*base),innerHeight/(667*base))*1.04;
@@ -862,7 +872,7 @@ function jSay(kind){const pool=LINES[kind](jvCur.n).filter(l=>l!==lastLine),t=po
  if(false)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.pitch=kind==='shake'?2:1.7;u.rate=kind==='shake'?1.25:1.05;duck(u);speechSynthesis.speak(u)}catch(e){}}
 function openJar(i){jvCur=jars[i];if(!jvCur)return;$('#jvName').textContent=jvCur.n;$('#jvImg').src=jvCur.img;const tg=$('#jvTag');tg.textContent=jvCur.n;tg.style.fontSize=Math.min(9.5,50/Math.max(4,jvCur.n.length))+'cqw';
  $('#bigjar').className='bigjar';$('#jv').classList.add('on');note(1568,0,.3,.06);note(2093,.05,.4,.04);setTimeout(()=>jSay('idle'),350)}
-function closeJar(){$('#jv').classList.remove('on');$('#jvImg').style.translate='0px 0px';try{speechSynthesis.cancel()}catch(e){}}
+function closeJar(){delArm(false);$('#jv').classList.remove('on');$('#jvImg').style.translate='0px 0px';try{speechSynthesis.cancel()}catch(e){}}
 $('#jars').addEventListener('click',e=>{const j=e.target.closest('.jar');if(j)openJar(+j.dataset.j)});
 $('#jars').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const j=e.target.closest('.jar');if(j){e.preventDefault();openJar(+j.dataset.j)}}});
 $('#jvClose').onclick=closeJar;$('#jv').addEventListener('click',e=>{if(e.target.id==='jv')closeJar()});
@@ -871,6 +881,9 @@ const bj=$('#bigjar');
 function jShake(){bj.classList.remove('shake','knock');void bj.offsetWidth;bj.classList.add('shake');for(let i=0;i<6;i++){setTimeout(()=>rustle(.12,.25),i*110);note(1800+Math.random()*900,i*.11,.12,.05)}jSay('shake');const r=bj.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,16)}
 function jFlip(){const f=bj.classList.toggle('flip');note(f?330:440,0,.4,.1);note(f?220:660,.25,.5,.08);jSay(f?'flip':'unflip')}
 function jKnock(){bj.classList.remove('knock','shake');void bj.offsetWidth;bj.classList.add('knock');note(2400,0,.08,.15);note(2400,.18,.08,.15);jSay('knock')}
+let delT=null;
+function delArm(on){const b=$('#jDel');b.classList.toggle('sure',on);b.textContent=on?'Oui, effacer pour toujours':'Effacer ce cauchemar';clearTimeout(delT);if(on)delT=setTimeout(()=>delArm(false),5000)}
+$('#jDel').onclick=()=>{if(!$('#jDel').classList.contains('sure')){delArm(true);return}delArm(false);const i=jars.indexOf(jvCur);if(i>=0)jars.splice(i,1);closeJar();rustle(.5,.2);saveGame();enter['p-atelier']()};
 $('#jShake').onclick=jShake;$('#jFlip').onclick=jFlip;$('#jKnock').onclick=jKnock;
 let jg=null;const st=$('#jstage');
 st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);jg={x:e.clientX,y:e.clientY,lx:e.clientX,dir:0,turns:0,t:performance.now(),moved:false,done:false}});
