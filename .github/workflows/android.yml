@@ -1,0 +1,72 @@
+name: Application Android
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Dépendances
+        run: npm install
+
+      - name: Fichiers de l'application
+        run: bash scripts/build-www.sh
+
+      - name: Projet Android
+        run: |
+          npx cap add android
+          npx @capacitor/assets generate --android --assetPath store/assets --iconBackgroundColor '#3a2010' --splashBackgroundColor '#120b06'
+          npx cap sync android
+
+      - name: Numéro de version
+        run: |
+          VC=${{ github.run_number }}
+          VN=$(node -p "require('./package.json').version")
+          sed -i "s/versionCode [0-9]*/versionCode $VC/; s/versionName \".*\"/versionName \"$VN\"/" android/app/build.gradle
+
+      - name: Compilation
+        working-directory: android
+        run: ./gradlew assembleDebug assembleRelease bundleRelease
+
+      - name: Signature
+        if: ${{ env.KS != '' }}
+        env:
+          KS: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KS" | base64 -d > dreamcolor.jks
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          mkdir -p sortie
+          $BT/zipalign -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk sortie/aligned.apk
+          $BT/apksigner sign --ks dreamcolor.jks --ks-pass env:KS_PASS --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASS --out sortie/DreamColor.apk sortie/aligned.apk
+          jarsigner -keystore dreamcolor.jks -storepass "$KS_PASS" -keypass "$KEY_PASS" -signedjar sortie/DreamColor.aab android/app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS"
+          rm -f sortie/aligned.apk dreamcolor.jks
+
+      - name: APK de test
+        uses: actions/upload-artifact@v4
+        with:
+          name: DreamColor-test-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Fichiers pour les boutiques
+        uses: actions/upload-artifact@v4
+        with:
+          name: DreamColor-boutiques
+          path: sortie/
+          if-no-files-found: ignore

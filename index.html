@@ -15,8 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dream Color">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@1&family=Fredoka:wght@500;600;700&family=Patrick+Hand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 html{font-variant-ligatures:none;font-feature-settings:"liga" 0,"dlig" 0,"clig" 0,"calt" 0}
 /* VOICE: conte du soir, chaleureux, magique
@@ -245,6 +244,10 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 @keyframes wander{0%,100%{transform:translate(-14%,4%) rotate(-4deg) scaleX(1)}6%{transform:translate(-10%,-4%) rotate(3deg) scaleX(1)}13%{transform:translate(-3%,3%) rotate(-4deg) scaleX(1)}20%{transform:translate(4%,-5%) rotate(4deg) scaleX(1)}27%{transform:translate(11%,3%) rotate(-3deg) scaleX(1)}34%{transform:translate(18%,-4%) rotate(5deg) scaleX(1)}38%{transform:translate(19%,-1%) rotate(0) scaleX(1)}43%{transform:translate(18%,-6%) rotate(0) scaleX(-1)}50%{transform:translate(10%,3%) rotate(4deg) scaleX(-1)}57%{transform:translate(3%,-5%) rotate(-4deg) scaleX(-1)}64%{transform:translate(-4%,3%) rotate(3deg) scaleX(-1)}71%{transform:translate(-11%,-4%) rotate(-4deg) scaleX(-1)}78%{transform:translate(-16%,2%) rotate(0) scaleX(-1)}84%{transform:translate(-16%,-5%) rotate(0) scaleX(1)}92%{transform:translate(-15%,3%) rotate(3deg) scaleX(1)}}
 .bigjar .nm{position:absolute;left:75%;top:40%;transform:translate(-50%,-50%) rotate(66deg);white-space:nowrap;font-family:"Patrick Hand",cursive;color:#3b1f08;line-height:1}
 .bigjar.flip{transform:rotate(180deg)}
+#priv{position:fixed;inset:0;z-index:63;display:none;place-items:center;background:#120b06cc}#priv.on{display:grid}
+.privp{position:relative;width:min(94vw,640px);height:90dvh;border-radius:8px;overflow:hidden;background:#fcf6e8;box-shadow:0 20px 50px #000c}
+.privp iframe{width:100%;height:100%;border:0}
+#privClose{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid #c8902a;background:#fffaf0;font:24px/1 "Patrick Hand",cursive;color:#5a2f0c;cursor:pointer}
 /* rêve qui prend vie */
 #alive{position:fixed;inset:0;z-index:58;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:radial-gradient(ellipse at 50% 45%,#3a2410,#120b06 75%)}
 #alive.on{display:flex;animation:fadeIn .6s}
@@ -385,7 +388,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 
 <div id="par" role="dialog" aria-modal="true" aria-label="Espace parents"><div class="parp">
   <button id="parClose" aria-label="Fermer">×</button>
-  <h2>Espace parents</h2>
+  <h2 id="gTitle">Espace parents</h2>
   <div id="parGate">
     <p>Cet espace est réservé aux adultes. Pour entrer, réponds à cette question :</p>
     <p style="text-align:center;font-size:26px;margin:10px 0" id="gQ"></p>
@@ -397,8 +400,13 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
     <div id="kidSlotPar"></div>
     <h3>Ses cauchemars</h3>
     <div class="blst" id="bilan"></div>
+    <h3>Confidentialité</h3>
+    <p class="note2">Dream Color ne collecte aucune donnée : pas de compte, pas de publicité, pas de suivi. Les dessins, le prénom et la photo restent sur cet appareil.</p>
+    <div class="row"><button class="btn alt" id="privBtn">Lire la politique de confidentialité</button></div>
   </div>
 </div></div>
+
+<div id="priv" role="dialog" aria-modal="true" aria-label="Politique de confidentialité"><div class="privp"><button id="privClose" aria-label="Fermer">×</button><iframe src="about:blank" title="Politique de confidentialité" id="privF"></iframe></div></div>
 
 <!-- LE LIVRE : une seule page à la fois -->
 <style>
@@ -797,6 +805,7 @@ const unlock=()=>{if(music)setMusic(true);removeEventListener('pointerdown',unlo
 
 
 /* plein écran */
+try{const SB=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.StatusBar;if(SB){SB.hide().catch(()=>{});SB.setOverlaysWebView&&SB.setOverlaysWebView({overlay:true}).catch(()=>{})}}catch(e){}
 const isApp=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches;
 function goFull(){if(isApp())return;const d=document.documentElement;try{if(!document.fullscreenElement&&!document.webkitFullscreenElement){const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
 function toggleFull(){try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else goFull()}catch(e){}}
@@ -865,7 +874,7 @@ $('#optRib').onclick=e=>{e.stopPropagation();$('#opt').classList.add('on')};
 $('#optClose').onclick=()=>{$('#opt').classList.remove('on');resetArm(false)};
 let resetT=null;
 function resetArm(on){const b=$('#resetBtn');b.classList.toggle('sure',on);b.textContent=on?'Oui, tout effacer':"Recommencer l'histoire";$('#resetConf').classList.toggle('on',on);clearTimeout(resetT);if(on)resetT=setTimeout(()=>resetArm(false),6000)}
-$('#resetBtn').onclick=()=>{if(!$('#resetBtn').classList.contains('sure')){resetArm(true);return}try{localStorage.removeItem('dreamcolor-save-v1')}catch(e){}location.reload()};
+$('#resetBtn').onclick=()=>{if(!$('#resetBtn').classList.contains('sure')){resetArm(true);return}resetArm(false);openPar(()=>{try{localStorage.removeItem('dreamcolor-save-v1')}catch(e){}location.reload()})};
 $('#opt').addEventListener('click',e=>{if(e.target.id==='opt')$('#opt').classList.remove('on')});
 let bookState='open';
 const kOpen=()=>Math.max(innerWidth/(522*base),innerHeight/(667*base))*1.04;
@@ -1319,8 +1328,10 @@ function kidSync(){const k=$('#kidS');if(k){k.style.display=kid.photo?'':'none';
 function parGate(){const a=3+(Math.random()*7|0),b=4+(Math.random()*6|0),r=a*b,opts=new Set([r]);while(opts.size<4)opts.add(r+(Math.random()*14|0)-7||r+9);
  $('#gQ').textContent=`${a} × ${b} = ?`;$('#gA').innerHTML=[...opts].sort(()=>Math.random()-.5).map(v=>`<button data-v="${v}">${v}</button>`).join('');$('#gA').dataset.r=r}
 function kidEdTo(slot){const e=$('#kidEd')||document.getElementById('kidEdBox');slot.appendChild(e)}
-function openPar(){$('#opt').classList.remove('on');$('#parGate').style.display='';$('#parIn').style.display='none';parGate();$('#par').classList.add('on')}
-$('#gA').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v===$('#gA').dataset.r){$('#parGate').style.display='none';$('#parIn').style.display='flex';kidEdTo($('#kidSlotPar'));phEnd();kidSync();renderBilan()}else{parGate()}};
+let gateCb=null;
+function openPar(cb){gateCb=typeof cb==='function'?cb:null;$('#opt').classList.remove('on');$('#parGate').style.display='';$('#parIn').style.display='none';$('#gTitle').textContent=gateCb?'Question pour les parents':'Espace parents';parGate();$('#par').classList.add('on')}
+$('#gA').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v===$('#gA').dataset.r){if(gateCb){const f=gateCb;gateCb=null;$('#par').classList.remove('on');f();return}$('#parGate').style.display='none';$('#parIn').style.display='flex';kidEdTo($('#kidSlotPar'));phEnd();kidSync();renderBilan()}else{parGate()}};
+$('#privBtn').onclick=()=>{$('#privF').src='confidentialite.html';$('#priv').classList.add('on')};$('#privClose').onclick=()=>$('#priv').classList.remove('on');
 $('#parClose').onclick=()=>{$('#par').classList.remove('on');phEnd();const pm=$('#p-moi .txt'),r=pm.querySelector('.note2.small');pm.insertBefore($('#kidEd'),r)};
 $('#kidG').onclick=e=>{const b=e.target.closest('button');if(!b)return;kid.g=b.dataset.g;kidSync();saveGame()};
 let phEd=null;
@@ -1446,7 +1457,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-r';
+const BUILD='2026-12-11-t';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);

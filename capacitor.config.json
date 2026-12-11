@@ -1,0 +1,13 @@
+{
+  "appId": "fr.dreamcolor.app",
+  "appName": "Dream Color",
+  "webDir": "www",
+  "backgroundColor": "#120b06",
+  "android": {
+    "backgroundColor": "#120b06",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "StatusBar": { "overlaysWebView": true, "style": "DARK", "backgroundColor": "#00000000" }
+  }
+}
