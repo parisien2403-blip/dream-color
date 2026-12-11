@@ -17,6 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="Dream Color">
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
+img,canvas,svg,image,.kidfig,#phBox{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 html{font-variant-ligatures:none;font-feature-settings:"liga" 0,"dlig" 0,"clig" 0,"calt" 0}
 /* VOICE: conte du soir, chaleureux, magique
    IDEA: un vieux livre en cuir dont les pages s'animent
@@ -1378,6 +1379,10 @@ function renderBilan(){const d=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:
  $('#bilan').innerHTML=it.length?`<p class="note2">${it.length} cauchemar${it.length>1?'s':''} dessiné${it.length>1?'s':''}. C'est souvent une bonne occasion d'en parler avec votre enfant.</p>`+it.join(''):'<p class="note2">Aucun cauchemar dessiné pour l\'instant.</p>'}
 
 
+/* pas de menu « Copier / Télécharger l'image » en appuyant longtemps */
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
+
 /* ---------- album ---------- */
 $('#bookBtn').onclick=buildBook;
 $('#albG').addEventListener('click',e=>{const b=e.target.closest('.albc');if(!b)return;$('#avImg').src=albums[b.dataset.k];$('#avT').textContent=CH[b.dataset.k].title;$('#av').classList.add('on');rustle(.4,.12)});
@@ -1481,7 +1486,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-y';
+const BUILD='2026-12-11-z';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
