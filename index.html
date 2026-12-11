@@ -270,17 +270,19 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 #par.on{display:grid;animation:fadeIn .3s}
 .parp{position:relative;width:min(94vw,520px);max-height:94dvh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:clamp(16px,3vmin,26px);border-radius:8px;background:radial-gradient(ellipse at 50% 30%,#fcf6e8,#f1e2c2 80%);box-shadow:0 20px 50px #000c,inset 0 0 0 3px #c8902a66;font:18px/1.35 "Patrick Hand",cursive;color:#3b2a1a}
 .parp h2{margin:0}.parp h3{margin:6px 0 0;font:700 18px "Cinzel Decorative",serif;color:#7a4d12}
-.parp p{margin:0}.parp .note2{font-size:15px;color:#7a6040}
+.parp p{margin:0}.parp .note2,.note2.small{font-size:15px;color:#7a6040;margin:0}
+.kided #kidPrev:empty{display:none}
+.kided{display:flex;flex-direction:column;gap:10px;font:18px/1.3 "Patrick Hand",cursive;color:#3b2a1a}
 #parClose{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid #c8902a;background:#fffaf0;font:24px/1 "Patrick Hand",cursive;color:#5a2f0c;cursor:pointer}
 .gq{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .gq button,.seg button{min-width:64px;min-height:48px;border:2px solid #b8955a;border-radius:12px;background:#fffaf0;font:22px "Patrick Hand",cursive;color:#3b2a1a;cursor:pointer}
 .seg{display:flex;gap:8px}.seg button{flex:1}.seg button[aria-pressed=true]{background:#c8902a;color:#fff8e6;border-color:#a8701c}
 .phed{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
-#phBox{position:relative;width:150px;height:150px;border-radius:50%;overflow:hidden;background:#e6d2a8 center/cover;box-shadow:0 0 0 4px #c8902a;touch-action:none;cursor:grab}
+#phBox{position:relative;width:150px;height:190px;border-radius:50%;overflow:hidden;background:#e6d2a8 center/cover;box-shadow:0 0 0 4px #c8902a;touch-action:none;cursor:grab}
 #phBox img{position:absolute;left:50%;top:50%;transform-origin:0 0;pointer-events:none;user-select:none}
-.kidfig{position:relative;width:clamp(70px,13vmin,110px);aspect-ratio:140/250;margin:0 auto}
+.kidfig{position:relative;width:clamp(70px,13vmin,110px);aspect-ratio:140/262;margin:0 auto}
 .kidfig>img.b{position:absolute;left:0;bottom:0;width:100%}
-.kidfig>img.f{position:absolute;left:21%;top:4%;width:58%;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fffaf0}
+.kidfig>img.f{position:absolute;left:22%;top:0;width:56%;aspect-ratio:160/200}
 .blst{display:flex;flex-direction:column;gap:8px}
 .bit{display:flex;gap:10px;align-items:center;padding:6px;border-radius:10px;background:#fffaf099}
 .bit img{width:70px;height:50px;object-fit:contain;background:#fff;border-radius:6px;flex:0 0 auto}
@@ -391,16 +393,8 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
   </div>
   <div id="parIn" style="display:none;flex-direction:column;gap:12px">
     <h3>L'enfant dans l'histoire</h3>
-    <p class="note2">Ajoutez la photo de votre enfant : son visage apparaîtra à côté de Sasha sur la carte du village et dans le générique. La photo reste uniquement sur cet appareil.</p>
-    <div class="seg" id="kidG"><button data-g="g" aria-pressed="true">Garçon</button><button data-g="f" aria-pressed="false">Fille</button></div>
-    <div class="phed">
-      <div id="phBox"></div>
-      <div class="kidfig" id="kidPrev"></div>
-    </div>
-    <label class="note2" id="zoomL" style="display:none">Zoom <input type="range" id="phZoom" min="1" max="3" step=".01" value="1" style="width:160px;vertical-align:middle"></label>
-    <p class="note2" id="phHelp" style="display:none;text-align:center">Faites glisser la photo pour centrer le visage dans le cercle.</p>
-    <div class="row"><button class="btn" id="phPick">Choisir une photo</button><button class="btn" id="phOk" style="display:none">Valider</button><button class="btn alt" id="phDel" style="display:none">Retirer la photo</button></div>
-    <input type="file" id="phFile" accept="image/*" hidden>
+    <p class="note2">Le visage de votre enfant apparaît à côté de Sasha sur la carte du village et dans le générique. La photo reste uniquement sur cet appareil.</p>
+    <div id="kidSlotPar"></div>
     <h3>Ses cauchemars</h3>
     <div class="blst" id="bilan"></div>
   </div>
@@ -513,6 +507,26 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
     </form>
   </section>
 
+  <section class="page" id="p-moi">
+    <h2>Qui es-tu ?</h2><span class="orn"></span>
+    <div class="txt" style="flex:1 1 auto;justify-content:center">
+      <p class="say"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span id="moiTxt"></span></p>
+      <div id="kidEd" class="kided">    <div class="seg" id="kidG"><button data-g="g" aria-pressed="true">Garçon</button><button data-g="f" aria-pressed="false">Fille</button></div>
+    <div class="phed">
+      <div id="phBox"></div>
+      <div class="kidfig" id="kidPrev"></div>
+    </div>
+    <label class="note2" id="zoomL" style="display:none">Zoom <input type="range" id="phZoom" min="1" max="3" step=".01" value="1" style="width:160px;vertical-align:middle"></label>
+    <p class="note2" id="phHelp" style="display:none;text-align:center">Faites glisser la photo pour placer le visage dans l'ovale.</p>
+    <div class="row"><button class="btn" id="phPick">Choisir une photo</button><button class="btn" id="phOk" style="display:none">Valider</button><button class="btn alt" id="phDel" style="display:none">Retirer la photo</button></div>
+    <input type="file" id="phFile" accept="image/*" hidden>
+      </div>
+      <p class="note2 small" style="text-align:center">Demande à un adulte de t'aider pour la photo. Elle reste sur ce téléphone. Tu peux aussi passer cette étape.</p>
+      <div class="row"><button class="btn" data-go="p-intro" id="moiGo">C'est parti !</button></div>
+    </div>
+    <p class="pnum">— ✦ —</p>
+  </section>
+
   <section class="page" id="p-intro">
     <h2>Clair-de-Lune</h2><span class="orn"></span>
     <div class="ill"><img src="img/village.jpg" alt="Le village de Clair-de-Lune, gris, envahi par la brume du vieux clocher"></div>
@@ -554,7 +568,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
         <image href="img/village.jpg" width="1152" height="864"/>
         <image id="boulColor" href="img/boul-couleur.png" x="660" y="470" width="220" height="280"/><image id="ecoleNet" href="img/ecole-net.png" x="845" y="755" width="185" height="85"/><image id="moulColor" href="img/moulin-couleur.png" x="740" y="110" width="270" height="300"/><g id="moulAiles"><image href="img/ailes.png" x="746" y="114" width="260" height="260"/></g>
         <g id="blds"></g>
-        <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="kidS" style="display:none"><defs><clipPath id="kidC"><circle cx="0" cy="-97" r="20"/></clipPath></defs><g id="kidB"><image id="kidBody" href="img/corps-garcon.png" x="-31" y="-80" width="62" height="81"/></g><circle cx="0" cy="-97" r="21.5" fill="#fffaf0"/><image id="kidFace" clip-path="url(#kidC)" x="-20" y="-117" width="40" height="40"/></g><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g></g>
+        <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="kidS" style="display:none"><g id="kidB"><image id="kidBody" href="img/corps-garcon.png" x="-31" y="-80" width="62" height="81"/></g><image id="kidFace" x="-18" y="-120" width="36" height="45"/></g><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g></g>
       </svg>
     </div></div>
     <div class="txt">
@@ -885,7 +899,7 @@ function setLeft(pgEl){const lp=$('#leftp');const c=pgEl.cloneNode(true);const s
  lp.classList.remove('endp');lp.replaceChildren(c)}
 function openBook(){$('#book').classList.add('on');show('p-garde',false)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
-$('#fName').addEventListener('submit',e=>{e.preventDefault();const v=$('#name').value.trim();if(v)name=v;$('#book').classList.add('ribs-on');window.kbHide&&kbHide();show(saved&&saved.page&&saved.page!=='p-garde'?saved.page:'p-intro')});
+$('#fName').addEventListener('submit',e=>{e.preventDefault();const v=$('#name').value.trim();if(v)name=v;$('#book').classList.add('ribs-on');window.kbHide&&kbHide();show(saved&&saved.page&&saved.page!=='p-garde'?saved.page:'p-moi')});
 
 /* ---------- clavier en bois ---------- */
 (()=>{const kb=$('#wkb'),bk=$('#book');let open=false,inp=$('#name');
@@ -935,6 +949,7 @@ function palette(el,onPick){el.innerHTML=pots.map(p=>`<button class="sw" title="
 const done={marcel:false,rose:false,compas:false};
 const enter={
  'p-garde'(){if(saved&&saved.page&&saved.page!=='p-garde'){$('#name').value=saved.name==='apprenti'?'':saved.name;$('#startBtn').textContent="Continuer l'histoire"}say("Dream Color. Écris ton prénom dans le livre, et l'aventure peut commencer.")},
+ 'p-moi'(){phEnd();kidSync();const t=`Bonjour${name==='apprenti'?'':' '+name} ! Avant de partir, dis-moi : tu es un garçon ou une fille ? Et si tu veux, ajoute ta photo : comme ça, tu marcheras à côté de moi dans le village !`;$('#moiTxt').textContent=t;say(t)},
  'p-pouf'(){const t=`La toute première fois que Sasha est entré dans un rêve, il a entendu un tout petit bruit : pouf !\nLà, perdu au milieu du ciel, un nuage pas plus gros qu'un oreiller flottait tout seul. Il était si doux, si léger, qu'il riait chaque fois que le vent le chatouillait.\nQuand le rêve s'est terminé, le petit nuage n'a pas voulu disparaître. Il s'est accroché au bonnet de Sasha… et il l'a suivi jusque dans le monde réveillé.\nDepuis ce jour, Pouf ne le quitte plus. Il dort dans un panier de l'atelier, il connaît tous les chemins de la nuit, et il garde au fond de lui un peu de la lumière du tout premier rêve.\nEt ce soir${name==='apprenti'?'':', '+name}, il est tout content : il a enfin un nouvel ami.`;$('#poufTxt').textContent=t;say(t)},
  'p-intro'(){const t=`Il était une fois, tout au bout du monde, un village si petit qu'il tenait dans le creux d'une colline : Clair-de-Lune. Chaque nuit, ses habitants s'endormaient, et leurs rêves s'envolaient comme des bulles de savon, pleines de couleurs qui dansaient au-dessus des toits.\nMais un soir, une brume grise s'est échappée du vieux clocher. Sans un bruit, elle a glissé dans les rues, s'est faufilée sous les portes… et elle a bu les couleurs des rêves, une à une.\nDepuis, au réveil, plus personne ne sourit à Clair-de-Lune.\nPlus personne… sauf un petit garçon en pyjama étoilé, qui garde un secret : Sasha sait entrer dans les rêves des autres. Et cette nuit${name==='apprenti'?'':', '+name}, il a besoin d'un apprenti.`;$('#introTxt').textContent=t;say(t)},
  'p-map'(){renderMap();placeWalker(0);const t=done.compas?`Regarde, ${name} : la boulangerie, le moulin et l'école ont retrouvé leurs couleurs ! Le village revit.`:done.rose?`Tu entends ? D'habitude, à cette heure-ci, on entend les enfants réciter leurs leçons à l'école… Ce matin, c'est le silence. Allons voir !`:done.marcel?`Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=t;$('#mapAct').innerHTML='';say(t)},
@@ -1303,21 +1318,24 @@ function kidSync(){const k=$('#kidS');if(k){k.style.display=kid.photo?'':'none';
  $('#kidPrev').innerHTML=kidFig();$$('#kidG button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===kid.g));$('#phDel').style.display=kid.photo&&!phEd?'':'none'}
 function parGate(){const a=3+(Math.random()*7|0),b=4+(Math.random()*6|0),r=a*b,opts=new Set([r]);while(opts.size<4)opts.add(r+(Math.random()*14|0)-7||r+9);
  $('#gQ').textContent=`${a} × ${b} = ?`;$('#gA').innerHTML=[...opts].sort(()=>Math.random()-.5).map(v=>`<button data-v="${v}">${v}</button>`).join('');$('#gA').dataset.r=r}
+function kidEdTo(slot){const e=$('#kidEd')||document.getElementById('kidEdBox');slot.appendChild(e)}
 function openPar(){$('#opt').classList.remove('on');$('#parGate').style.display='';$('#parIn').style.display='none';parGate();$('#par').classList.add('on')}
-$('#gA').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v===$('#gA').dataset.r){$('#parGate').style.display='none';$('#parIn').style.display='flex';phEnd();kidSync();renderBilan()}else{parGate()}};
-$('#parClose').onclick=()=>{$('#par').classList.remove('on');phEnd()};
+$('#gA').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v===$('#gA').dataset.r){$('#parGate').style.display='none';$('#parIn').style.display='flex';kidEdTo($('#kidSlotPar'));phEnd();kidSync();renderBilan()}else{parGate()}};
+$('#parClose').onclick=()=>{$('#par').classList.remove('on');phEnd();const pm=$('#p-moi .txt'),r=pm.querySelector('.note2.small');pm.insertBefore($('#kidEd'),r)};
 $('#kidG').onclick=e=>{const b=e.target.closest('button');if(!b)return;kid.g=b.dataset.g;kidSync();saveGame()};
 let phEd=null;
-function phEnd(){phEd=null;const bx=$('#phBox');bx.innerHTML='';bx.style.backgroundImage=kid.photo?`url(${kid.photo})`:'';$('#zoomL').style.display=$('#phHelp').style.display=$('#phOk').style.display='none';$('#phPick').style.display=''}
+function phEnd(){phEd=null;const bx=$('#phBox');bx.innerHTML='';bx.style.backgroundImage=kid.photo?`url(${kid.photo})`:'';bx.style.backgroundSize='100% 100%';$('#zoomL').style.display=$('#phHelp').style.display=$('#phOk').style.display='none';$('#phPick').style.display=''}
 $('#phPick').onclick=()=>$('#phFile').click();
 $('#phFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image();im.onload=()=>{const bx=$('#phBox');bx.style.backgroundImage='';bx.innerHTML='';bx.appendChild(im);
- const S=150,base=Math.max(S/im.naturalWidth,S/im.naturalHeight);phEd={im,base,z:1,x:0,y:0};$('#phZoom').value=1;phDraw();$('#zoomL').style.display='';$('#phHelp').style.display='';$('#phOk').style.display='';$('#phPick').style.display='none';$('#phDel').style.display='none'};im.src=URL.createObjectURL(f)};
-function phDraw(){if(!phEd)return;const {im,base,z}=phEd,s=base*z,mx=Math.max(0,im.naturalWidth*s/2-75),my=Math.max(0,im.naturalHeight*s/2-75);phEd.x=Math.max(-mx,Math.min(mx,phEd.x));phEd.y=Math.max(-my,Math.min(my,phEd.y));const {x,y}=phEd;im.style.width=im.naturalWidth*s+'px';im.style.transform=`translate(${-im.naturalWidth*s/2+x}px,${-im.naturalHeight*s/2+y}px)`}
+ const base=Math.max(150/im.naturalWidth,190/im.naturalHeight);phEd={im,base,z:1,x:0,y:0};$('#phZoom').value=1;phDraw();$('#zoomL').style.display='';$('#phHelp').style.display='';$('#phOk').style.display='';$('#phPick').style.display='none';$('#phDel').style.display='none'};im.src=URL.createObjectURL(f)};
+function phDraw(){if(!phEd)return;const {im,base,z}=phEd,s=base*z,mx=Math.max(0,im.naturalWidth*s/2-75),my=Math.max(0,im.naturalHeight*s/2-95);phEd.x=Math.max(-mx,Math.min(mx,phEd.x));phEd.y=Math.max(-my,Math.min(my,phEd.y));const {x,y}=phEd;im.style.width=im.naturalWidth*s+'px';im.style.transform=`translate(${-im.naturalWidth*s/2+x}px,${-im.naturalHeight*s/2+y}px)`}
 $('#phZoom').oninput=e=>{if(phEd){phEd.z=+e.target.value;phDraw()}};
 (()=>{let d=null;const bx=$('#phBox');bx.addEventListener('pointerdown',e=>{if(!phEd)return;bx.setPointerCapture(e.pointerId);d={x:e.clientX,y:e.clientY,ox:phEd.x,oy:phEd.y}});
  bx.addEventListener('pointermove',e=>{if(!d||!phEd)return;phEd.x=d.ox+e.clientX-d.x;phEd.y=d.oy+e.clientY-d.y;phDraw()});bx.addEventListener('pointerup',()=>d=null)})();
-$('#phOk').onclick=()=>{if(!phEd)return;const {im,base,z,x,y}=phEd,s=base*z,O=200,c=document.createElement('canvas');c.width=c.height=O;const g=c.getContext('2d'),k=O/150;g.fillStyle='#f3e4c3';g.fillRect(0,0,O,O);
- g.drawImage(im,(75+x)*k-im.naturalWidth*s*k/2,(75+y)*k-im.naturalHeight*s*k/2,im.naturalWidth*s*k,im.naturalHeight*s*k);kid.photo=c.toDataURL('image/jpeg',.85);phEnd();kidSync();saveGame();chime()};
+$('#phOk').onclick=()=>{if(!phEd)return;const {im,base,z,x,y}=phEd,s=base*z,c=document.createElement('canvas');c.width=160;c.height=200;const g=c.getContext('2d'),k=160/150;
+ g.drawImage(im,(75+x)*k-im.naturalWidth*s*k/2,(95+y)*k-im.naturalHeight*s*k/2,im.naturalWidth*s*k,im.naturalHeight*s*k);
+ g.globalCompositeOperation='destination-in';g.setTransform(80,0,0,100,80,100);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'#000');gr.addColorStop(.86,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();
+ kid.photo=c.toDataURL('image/png');phEnd();kidSync();saveGame();chime()};
 $('#phDel').onclick=()=>{kid.photo=null;phEnd();kidSync();saveGame()};
 function renderBilan(){const d=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'';
  const it=[...jars.map(j=>`<div class="bit"><img src="${j.img}" alt=""><div><b>${esc(j.n)}</b><span>${j.d?'Dessiné le '+d(j.d)+' · ':''}Peur : ${Math.round(j.p??100)} %</span></div></div>`),
@@ -1333,27 +1351,65 @@ $('#avClose').onclick=()=>$('#av').classList.remove('on');$('#av').addEventListe
 /* ---------- diplôme ---------- */
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 async function drawDiploma(){const c=$('#dipC'),g=c.getContext('2d'),W=900,H=640;try{g.letterSpacing='1px'}catch(e){}try{await document.fonts.ready}catch(e){}
- const bg=g.createRadialGradient(W/2,H*.42,40,W/2,H/2,W*.62);bg.addColorStop(0,'#fdf8ea');bg.addColorStop(.65,'#f3e4c3');bg.addColorStop(1,'#e2c994');g.fillStyle=bg;g.fillRect(0,0,W,H);
- g.strokeStyle='#c8902a';g.lineWidth=6;g.strokeRect(18,18,W-36,H-36);g.strokeStyle='#7a4d12';g.lineWidth=2;g.strokeRect(30,30,W-60,H-60);
- [[30,30],[W-30,30],[30,H-30],[W-30,H-30]].forEach(([x,y])=>{g.fillStyle='#c8902a';g.beginPath();g.arc(x,y,9,0,7);g.fill()});
- g.textAlign='center';g.fillStyle='#7a4d12';g.font='700 40px "Cinzel Decorative",serif';g.fillText('Diplôme de Gardien des Rêves',W/2,96);
- g.fillStyle='#6a4a2a';g.font='26px "Patrick Hand",cursive';g.fillText('décerné à',W/2,140);
- const gold=g.createLinearGradient(0,150,0,215);gold.addColorStop(0,'#a8701c');gold.addColorStop(.5,'#e8b94a');gold.addColorStop(1,'#7a4d12');g.fillStyle=gold;g.font='700 60px "Cinzel Decorative",serif';g.fillText(name==='apprenti'?'Apprenti':name,W/2,205);
- const nd=Object.keys(CH).filter(k=>done[k]).length;g.fillStyle='#3b2a1a';g.font='26px "Patrick Hand",cursive';
- g.fillText(nd?`pour avoir rendu leurs couleurs à ${nd} rêve${nd>1?'s':''} du village de Clair-de-Lune`:'apprenti du village de Clair-de-Lune',W/2,252);
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
+ /* parchemin */
+ const bg=g.createRadialGradient(W/2,H*.45,60,W/2,H/2,W*.66);bg.addColorStop(0,'#fffaf0');bg.addColorStop(.55,'#f6ead0');bg.addColorStop(1,'#dcc08a');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ for(let i=0;i<900;i++){g.fillStyle=`rgba(${120+rnd()*60|0},${80+rnd()*40|0},30,${rnd()*.05})`;g.beginPath();g.arc(rnd()*W,rnd()*H,1+rnd()*14,0,7);g.fill()}
+ /* cadres */
+ const goldG=(y0,y1)=>{const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'#8a5a12');gr.addColorStop(.45,'#f0c75e');gr.addColorStop(.55,'#fff1b8');gr.addColorStop(1,'#8a5a12');return gr};
+ g.lineWidth=10;g.strokeStyle=goldG(0,H);g.strokeRect(16,16,W-32,H-32);
+ g.lineWidth=1.5;g.strokeStyle='#7a4d12';g.strokeRect(30,30,W-60,H-60);g.strokeRect(36,36,W-72,H-72);
+ /* coins ornés */
+ const corner=(x,y,sx,sy)=>{g.save();g.translate(x,y);g.scale(sx,sy);g.strokeStyle='#a8701c';g.lineWidth=2.2;g.lineCap='round';
+  g.beginPath();g.moveTo(0,70);g.bezierCurveTo(0,30,10,10,50,4);g.moveTo(70,0);g.bezierCurveTo(30,0,10,10,4,50);g.stroke();
+  g.beginPath();g.moveTo(18,58);g.bezierCurveTo(10,30,30,14,58,18);g.stroke();
+  [[50,4],[4,50],[58,18],[18,58]].forEach(([a,b])=>{g.beginPath();g.arc(a,b,3.2,0,7);g.fillStyle='#c8902a';g.fill()});
+  g.beginPath();g.moveTo(14,14);for(let k=0;k<8;k++){const an=k/8*6.283,r=k%2?4:9;g.lineTo(14+Math.cos(an)*r,14+Math.sin(an)*r)}g.closePath();g.fillStyle='#c8902a';g.fill();g.restore()};
+ corner(42,42,1,1);corner(W-42,42,-1,1);corner(42,H-42,1,-1);corner(W-42,H-42,-1,-1);
+ /* en-tête */
+ g.textAlign='center';g.fillStyle='#8a6a3a';g.font='italic 17px "IM Fell English",Georgia,serif';g.fillText('Village de Clair-de-Lune  ·  Confrérie des Gardiens des Rêves',W/2,72);
+ g.fillStyle=goldG(84,124);g.font='700 40px "Cinzel Decorative",serif';g.shadowColor='#5a3a1a55';g.shadowOffsetY=2;g.shadowBlur=2;g.fillText('Diplôme de Gardien des Rêves',W/2,120);g.shadowColor='transparent';
+ const rule=(y,w)=>{g.strokeStyle='#a8701c';g.lineWidth=1.5;g.beginPath();g.moveTo(W/2-w,y);g.lineTo(W/2-12,y);g.moveTo(W/2+12,y);g.lineTo(W/2+w,y);g.stroke();g.save();g.translate(W/2,y);g.rotate(Math.PI/4);g.fillStyle='#c8902a';g.fillRect(-5,-5,10,10);g.restore()};
+ rule(138,200);
+ g.fillStyle='#6a4a2a';g.font='italic 22px "IM Fell English",Georgia,serif';g.fillText('Ce diplôme est solennellement décerné à',W/2,170);
+ /* nom sur ruban */
+ const nm=name==='apprenti'?'Apprenti':name;g.font='700 54px "Cinzel Decorative",serif';const nw=Math.max(260,g.measureText(nm).width+90);
+ g.fillStyle='#8a2f2f';g.beginPath();g.moveTo(W/2-nw/2-34,190);g.lineTo(W/2-nw/2,190);g.lineTo(W/2-nw/2,246);g.lineTo(W/2-nw/2-34,246);g.lineTo(W/2-nw/2-20,218);g.closePath();g.fill();
+ g.beginPath();g.moveTo(W/2+nw/2+34,190);g.lineTo(W/2+nw/2,190);g.lineTo(W/2+nw/2,246);g.lineTo(W/2+nw/2+34,246);g.lineTo(W/2+nw/2+20,218);g.closePath();g.fill();
+ const rb=g.createLinearGradient(0,182,0,254);rb.addColorStop(0,'#c0483f');rb.addColorStop(.5,'#a8352d');rb.addColorStop(1,'#7e2620');g.fillStyle=rb;g.fillRect(W/2-nw/2,182,nw,72);
+ g.strokeStyle='#f0c75e';g.lineWidth=2;g.strokeRect(W/2-nw/2+6,188,nw-12,60);
+ g.fillStyle=goldG(196,246);g.shadowColor='#0006';g.shadowOffsetY=2;g.shadowBlur=3;g.fillText(nm,W/2,238);g.shadowColor='transparent';
+ const nd=Object.keys(CH).filter(k=>done[k]).length;g.fillStyle='#3b2a1a';g.font='italic 22px "IM Fell English",Georgia,serif';
+ g.fillText(nd?`pour avoir chassé la Brume Grise et rendu leurs couleurs à ${nd} rêve${nd>1?'s':''} du village.`:'apprenti du village de Clair-de-Lune, en route pour sa première aventure.',W/2,290);
+ /* pots et cauchemars */
  const won=pots.filter(p=>p.special),pi=await loadImg('img/pot.png');
- g.fillStyle='#7a4d12';g.font='700 22px "Cinzel Decorative",serif';g.fillText('Pots gagnés',W*.3,305);(()=>{const t1='Cauch',t2='emars capturés',w1=g.measureText(t1).width,w2=g.measureText(t2).width,x=W*.7-(w1+w2+2)/2;g.textAlign='left';g.fillText(t1,x,305);g.fillText(t2,x+w1+2,305);g.textAlign='center'})();
- g.fillStyle='#8a6a3a';g.font='22px "Patrick Hand",cursive';
- const pimgs=await Promise.all(won.slice(0,3).map(p=>p.src?loadImg(p.src):Promise.resolve(pi)));
- if(won.length&&pi){won.slice(0,3).forEach((p,i)=>{const n=Math.min(3,won.length),x=W*.3+(i-(n-1)/2)*118;g.save();g.filter=p.f&&p.f!=='none'?p.f:'none';g.drawImage(pimgs[i]||pi,x-28,322,56,72);g.restore();g.fillStyle='#5a2f0c';g.font='17px "Patrick Hand",cursive';g.fillText(p.n,x,414)})}else g.fillText('Bientôt…',W*.3,360);
- const bj=await loadImg('img/bocal.png'),list=jars.slice(-4);g.fillStyle='#8a6a3a';g.font='22px "Patrick Hand",cursive';
- if(list.length&&bj){for(let i=0;i<list.length;i++){const x=W*.7+(i-(list.length-1)/2)*84,j=list[i],d=await loadImg(j.img);g.drawImage(bj,x-30,318,60,84);if(d){const s=Math.min(31/d.width,32/d.height);g.drawImage(d,x-30+60*.14+(31-d.width*s)/2,318+84*.46+(32-d.height*s)/2,d.width*s,d.height*s)}g.fillStyle='#5a2f0c';g.font='17px "Patrick Hand",cursive';g.fillText(j.n.length>12?j.n.slice(0,11)+'…':j.n,x,420)}}
- else g.fillText('Aucun pour l\'instant',W*.7,360);
- g.fillStyle='#3b2a1a';g.font='24px "Patrick Hand",cursive';g.fillText('Signé :',W*.22,520);
- g.fillStyle='#5a2f0c';g.font='700 30px "Cinzel Decorative",serif';g.fillText('Sasha',W*.22,560);
- const pf=await loadImg('img/pouf.png');if(pf)g.drawImage(pf,W*.36,478,96,87);g.font='22px "Patrick Hand",cursive';g.fillText('et Pouf',W*.36+48,590);
- const sasha=await loadImg('img/sasha.jpg');if(sasha){g.save();g.beginPath();g.arc(W*.78,530,58,0,7);g.clip();g.drawImage(sasha,W*.78-58,472,116,116);g.restore();g.strokeStyle='#c8902a';g.lineWidth=4;g.beginPath();g.arc(W*.78,530,58,0,7);g.stroke()}
- const dt=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});g.fillStyle='#6a4a2a';g.font='20px "Patrick Hand",cursive';g.fillText('le '+dt,W*.57,592)}
+ g.fillStyle='#7a4d12';g.font='700 18px "Cinzel Decorative",serif';g.fillText('Pots gagnés',W*.3,330);
+ (()=>{const t1='Cauch',t2='emars capturés',w1=g.measureText(t1).width,w2=g.measureText(t2).width,x=W*.7-(w1+w2+2)/2;g.textAlign='left';g.fillText(t1,x,330);g.fillText(t2,x+w1+2,330);g.textAlign='center'})();
+ g.strokeStyle='#c8902a88';g.lineWidth=1;g.beginPath();g.moveTo(W/2,318);g.lineTo(W/2,430);g.stroke();
+ const pimgs=await Promise.all(won.slice(0,3).map(p=>p.src?loadImg(p.src):Promise.resolve(pi)));g.font='16px "Patrick Hand",cursive';
+ if(won.length&&pi){won.slice(0,3).forEach((p,i)=>{const n=Math.min(3,won.length),x=W*.3+(i-(n-1)/2)*104;g.save();g.filter=p.f&&p.f!=='none'?p.f:'none';g.drawImage(pimgs[i]||pi,x-25,342,50,64);g.restore();g.fillStyle='#5a2f0c';g.fillText(p.n,x,426)})}
+ else{g.fillStyle='#8a6a3a';g.fillText('Bientôt…',W*.3,380)}
+ const bj=await loadImg('img/bocal.png'),list=[...jars,...friends].slice(-4);
+ if(list.length&&bj){for(let i=0;i<list.length;i++){const x=W*.7+(i-(list.length-1)/2)*78,j=list[i],d=await loadImg(j.img);g.drawImage(bj,x-27,340,54,76);if(d){const s=Math.min(28/d.width,29/d.height);g.drawImage(d,x-27+54*.14+(28-d.width*s)/2,340+76*.46+(29-d.height*s)/2,d.width*s,d.height*s)}g.fillStyle='#5a2f0c';g.fillText(j.n.length>11?j.n.slice(0,10)+'…':j.n,x,430)}}
+ else{g.fillStyle='#8a6a3a';g.fillText('Aucun pour l\'instant',W*.7,380)}
+ rule(458,280);
+ /* signature */
+ g.fillStyle='#5a2f0c';g.font='italic 40px "IM Fell English",Georgia,serif';g.fillText('Sasha',W*.24,532);
+ g.strokeStyle='#2a1a0e';g.lineWidth=1.6;g.beginPath();g.moveTo(W*.24-70,520);g.bezierCurveTo(W*.24-20,500,W*.24+50,545,W*.24+85,512);g.stroke();
+ g.strokeStyle='#7a4d12';g.lineWidth=1;g.beginPath();g.moveTo(W*.24-100,548);g.lineTo(W*.24+100,548);g.stroke();
+ g.fillStyle='#6a4a2a';g.font='italic 17px "IM Fell English",Georgia,serif';g.fillText('Sasha, Gardien des Rêves',W*.24,570);
+ const pf=await loadImg('img/pouf.png');if(pf){g.drawImage(pf,W*.24+92,498,58,52)}g.font='italic 15px "IM Fell English",Georgia,serif';g.fillText('et son nuage Pouf',W*.24,590);
+ const dt=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});g.fillStyle='#6a4a2a';g.font='italic 18px "IM Fell English",Georgia,serif';g.fillText('Fait à Clair-de-Lune,',W*.5,540);g.fillText('le '+dt,W*.5,564);
+ /* sceau de cire */
+ const sx=W*.77,sy=512;
+ [['#8a2f2f',-0.5],['#a8352d',0.5]].forEach(([col,a],k)=>{g.save();g.translate(sx,sy+10);g.rotate(a*.5);g.fillStyle=col;g.beginPath();g.moveTo(-14,0);g.lineTo(14,0);g.lineTo(18,86);g.lineTo(0,72);g.lineTo(-18,86);g.closePath();g.fill();g.restore()});
+ g.save();g.translate(sx,sy);g.beginPath();for(let k=0;k<=64;k++){const an=k/64*6.283,r=58+Math.sin(an*7)*3+Math.sin(an*13+1)*2;g.lineTo(Math.cos(an)*r,Math.sin(an)*r)}g.closePath();
+ const wx=g.createRadialGradient(-18,-20,6,0,0,62);wx.addColorStop(0,'#e0675c');wx.addColorStop(.6,'#b3372e');wx.addColorStop(1,'#7a1f19');g.fillStyle=wx;g.shadowColor='#0007';g.shadowBlur=8;g.shadowOffsetY=3;g.fill();g.shadowColor='transparent';
+ g.strokeStyle='#ffffff22';g.lineWidth=3;g.beginPath();g.arc(0,0,44,0,7);g.stroke();g.strokeStyle='#5a120e66';g.lineWidth=2;g.beginPath();g.arc(1,1.5,44,0,7);g.stroke();
+ g.beginPath();for(let k=0;k<10;k++){const an=-Math.PI/2+k/10*6.283,r=k%2?11:26;g.lineTo(Math.cos(an)*r,Math.sin(an)*r-4)}g.closePath();g.fillStyle='#8f2721';g.fill();g.strokeStyle='#e88a80';g.lineWidth=1.2;g.stroke();
+ g.fillStyle='#f3b2aa';g.font='700 11px "Cinzel Decorative",serif';g.fillText('GARDIEN',0,30);g.restore();
+ g.setTransform(1,0,0,1,0,0)}
 let dlNs;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(n=>dlNs=n,()=>{})}catch(e){}
 $('#dipSave').onclick=()=>{const c=$('#dipC');c.toBlob(async blob=>{if(!blob)return;const fn='Diplome Dream Color.png';
  if(dlNs){try{await dlNs.save({filename:fn,data:blob});return}catch(e){}}
@@ -1390,7 +1446,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-q';
+const BUILD='2026-12-11-r';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
