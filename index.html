@@ -547,7 +547,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
     <input type="file" id="phFile" accept="image/*" hidden>
       </div>
       <p class="note2 small" style="text-align:center">Demande à un adulte de t'aider pour la photo. Elle reste sur ce téléphone. Tu peux aussi passer cette étape.</p>
-      <div class="row"><button class="btn" data-go="p-intro" id="moiGo">C'est parti !</button></div>
+      <div class="row"><button class="btn alt" data-go="p-garde" id="moiBack">← Mon prénom</button><button class="btn" data-go="p-intro" id="moiGo">C'est parti !</button></div>
     </div>
     <p class="pnum">— ✦ —</p>
   </section>
@@ -948,7 +948,7 @@ function setLeft(pgEl){const lp=$('#leftp');const c=pgEl.cloneNode(true);const s
  lp.classList.remove('endp');lp.replaceChildren(c)}
 function openBook(){$('#book').classList.add('on');show('p-garde',false)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
-$('#fName').addEventListener('submit',e=>{e.preventDefault();const v=$('#name').value.trim();if(v)name=v;$('#book').classList.add('ribs-on');window.kbHide&&kbHide();show(saved&&saved.page&&saved.page!=='p-garde'?saved.page:'p-moi')});
+$('#fName').addEventListener('submit',e=>{e.preventDefault();const v=$('#name').value.trim();name=v||'apprenti';$('#book').classList.add('ribs-on');window.kbHide&&kbHide();show(saved&&saved.page&&saved.page!=='p-garde'?saved.page:'p-moi')});
 
 /* ---------- clavier en bois ---------- */
 (()=>{const kb=$('#wkb'),bk=$('#book');let open=false,inp=$('#name');
@@ -1002,7 +1002,7 @@ function palette(el,onPick){el.innerHTML=pots.map(p=>`<button class="sw" title="
 /* ---------- textes de chaque page ---------- */
 const done={marcel:false,rose:false,compas:false,camomille:false};
 const enter={
- 'p-garde'(){if(saved&&saved.page&&saved.page!=='p-garde'){$('#name').value=saved.name==='apprenti'?'':saved.name;$('#startBtn').textContent="Continuer l'histoire"}say("Dream Color. Écris ton prénom dans le livre, et l'aventure peut commencer.")},
+ 'p-garde'(){$('#book').classList.remove('ribs-on');if(saved&&saved.page&&saved.page!=='p-garde'){$('#name').value=saved.name==='apprenti'?'':saved.name;$('#startBtn').textContent=saved.page==='p-moi'?"Commencer l'histoire":"Continuer l'histoire"}say("Dream Color. Écris ton prénom dans le livre, et l'aventure peut commencer.")},
  'p-moi'(){phEnd();kidSync();const t=`Bonjour${name==='apprenti'?'':' '+name} ! Avant de partir, dis-moi : tu es un garçon ou une fille ? Et si tu veux, ajoute ta photo : comme ça, tu marcheras à côté de moi dans le village !`;$('#moiTxt').textContent=t;say(t)},
  'p-pouf'(){const t=`La toute première fois que Sasha est entré dans un rêve, il a entendu un tout petit bruit : pouf !\nLà, perdu au milieu du ciel, un nuage pas plus gros qu'un oreiller flottait tout seul. Il était si doux, si léger, qu'il riait chaque fois que le vent le chatouillait.\nQuand le rêve s'est terminé, le petit nuage n'a pas voulu disparaître. Il s'est accroché au bonnet de Sasha… et il l'a suivi jusque dans le monde réveillé.\nDepuis ce jour, Pouf ne le quitte plus. Il dort dans un panier de l'atelier, il connaît tous les chemins de la nuit, et il garde au fond de lui un peu de la lumière du tout premier rêve.\nEt ce soir${name==='apprenti'?'':', '+name}, il est tout content : il a enfin un nouvel ami.`;$('#poufTxt').textContent=t;say(t)},
  'p-intro'(){const t=`Il était une fois, tout au bout du monde, un village si petit qu'il tenait dans le creux d'une colline : Clair-de-Lune. Chaque nuit, ses habitants s'endormaient, et leurs rêves s'envolaient comme des bulles de savon, pleines de couleurs qui dansaient au-dessus des toits.\nMais un soir, une brume grise s'est échappée du vieux clocher. Sans un bruit, elle a glissé dans les rues, s'est faufilée sous les portes… et elle a bu les couleurs des rêves, une à une.\nDepuis, au réveil, plus personne ne sourit à Clair-de-Lune.\nPlus personne… sauf un petit garçon en pyjama étoilé, qui garde un secret : Sasha sait entrer dans les rêves des autres. Et cette nuit${name==='apprenti'?'':', '+name}, il a besoin d'un apprenti.`;$('#introTxt').textContent=t;say(t)},
@@ -1516,7 +1516,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-g';
+const BUILD='2026-12-12-h';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
