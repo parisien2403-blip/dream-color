@@ -122,6 +122,10 @@ button{font:inherit}
   <div id="flash"></div><div id="gflash"></div>
   <button id="skip">Passer ›</button>
 </div>
+<style>
+#quit{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:54;width:42px;height:42px;border-radius:50%;border:2px solid #c8902a;background:#2a1608cc;color:#fff3d6;font:26px/1 "Patrick Hand",cursive;cursor:pointer;display:grid;place-items:center;padding:0 0 3px;box-shadow:0 3px 8px #0008}
+</style>
+<button id="quit" aria-label="Fermer l'application">×</button>
 
 
 <style>
@@ -688,16 +692,17 @@ const unlock=()=>{if(music)setMusic(true);removeEventListener('pointerdown',unlo
 
 
 /* plein écran */
-function goFull(){const d=document.documentElement;try{if(!document.fullscreenElement&&!document.webkitFullscreenElement){const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+const isApp=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches;
+function goFull(){if(isApp())return;const d=document.documentElement;try{if(!document.fullscreenElement&&!document.webkitFullscreenElement){const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
 function toggleFull(){try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else goFull()}catch(e){}}
 $('#tFull').onclick=e=>{e.stopPropagation();toggleFull()};
-const fsSync=()=>$('#tFull').setAttribute('aria-pressed',!!(document.fullscreenElement||document.webkitFullscreenElement));
+const fsSync=()=>$('#tFull').setAttribute('aria-pressed',!!(document.fullscreenElement||document.webkitFullscreenElement||matchMedia('(display-mode: fullscreen)').matches));
 document.addEventListener('fullscreenchange',()=>{fsSync();setTimeout(()=>{fitScene&&fitScene();fitAll()},200)});document.addEventListener('webkitfullscreenchange',fsSync);
 
 /* ---------- écran de démarrage ---------- */
 $('#stars').innerHTML=Array.from({length:110},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;--s:${(1+Math.random()*2.2).toFixed(1)}px;--d:${(.9+Math.random()*2.2).toFixed(2)}s;--dl:-${(Math.random()*3).toFixed(2)}s"></i>`).join('')+Array.from({length:40},()=>`<b style="left:${(Math.random()*100).toFixed(1)}%;top:${(20+Math.random()*80).toFixed(1)}%;--d:${(6+Math.random()*7).toFixed(1)}s;--dl:-${(Math.random()*10).toFixed(1)}s"></b>`).join('');
 let started=false;
-function begin(){if(started)return;started=true;goFull();audio();setMusic(true);$('#start').style.opacity=0;setTimeout(()=>{$('#start').remove();cinematic()},900)}
+function begin(){if(started)return;started=true;audio();setMusic(true);$('#start').style.opacity=0;setTimeout(()=>{$('#start').remove();cinematic()},900)}
 $('#start').addEventListener('click',begin);$('#start').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')begin()});
 
 /* ---------- cinématique ---------- */
@@ -1126,6 +1131,11 @@ function poufHint(){const t=!done.marcel?`Bâââille… Tu sais quoi ? Marcel, 
  const pp=$('#poufPop'),ps=$('#poufSay');ps.textContent=t;pp.classList.add('on');ps.classList.add('on');note(880,0,.15,.06);note(1320,.12,.2,.05);clearTimeout(poufT);poufT=setTimeout(()=>{pp.classList.remove('on');ps.classList.remove('on')},6500)}
 $('#atFit').addEventListener('click',e=>{const b=e.target.closest('.hot');if(!b)return;const k=b.dataset.h;
  if(k==='pouf')poufHint();else if(k==='lampe'){const n=$('#atFit').classList.toggle('night');note(n?440:660,0,.12,.06);note(n?330:880,.1,.15,.05)}else if(k==='mix')openMixer()});
+
+/* ---------- fermer l'application ---------- */
+$('#quit').onclick=()=>{try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&A.exitApp){A.exitApp();return}}catch(e){}
+ try{saveGame()}catch(e){}try{window.close()}catch(e){}
+ setTimeout(()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}if(bookState==='open'&&$('#book').classList.contains('on'))closeTheBook()},300)};
 
 /* ---------- album ---------- */
 $('#albG').addEventListener('click',e=>{const b=e.target.closest('.albc');if(!b)return;$('#avImg').src=albums[b.dataset.k];$('#avT').textContent=CH[b.dataset.k].title;$('#av').classList.add('on');rustle(.4,.12)});
