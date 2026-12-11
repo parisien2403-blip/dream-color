@@ -277,6 +277,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .kided #kidPrev:empty{display:none}
 .kided .kidfig,.parp .kidfig{width:clamp(96px,22vmin,130px);touch-action:none;cursor:grab}
 .kidfig>img.f{transform-origin:50% 50%}
+.hrow{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0}.hrow input{width:min(190px,50vw)}
 #p-moi .say{font-size:.92em}#p-moi .btn{min-height:40px;padding:3px 16px}#phBox{flex:0 0 auto}
 @media (max-height:780px){#p-moi .txt{gap:6px}}
 .kided{display:flex;flex-direction:column;gap:8px;font:18px/1.3 "Patrick Hand",cursive;color:#3b2a1a}
@@ -528,7 +529,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
       <div id="phBox"></div>
       <div class="kidfig" id="kidPrev"></div>
     </div>
-    <div id="headL" style="display:none;text-align:center" class="note2">Fais glisser la tête sur le personnage pour la placer.<br>Taille de la tête <input type="range" id="headS" min=".7" max="1.5" step=".01" value="1" style="width:150px;vertical-align:middle"> <button class="btn alt" id="headR" style="min-height:36px;padding:2px 12px;font-size:16px">Recentrer</button></div>
+    <div id="headL" style="display:none;text-align:center" class="note2">Fais glisser la tête sur le personnage pour la placer.<br><span class="hrow">Taille <input type="range" id="headS" min=".6" max="1.6" step=".01" value="1"></span><span class="hrow">Pencher <input type="range" id="headRot" min="-35" max="35" step="1" value="0"></span> <button class="btn alt" id="headR" style="min-height:36px;padding:2px 12px;font-size:16px">Recentrer</button></div>
     <label class="note2" id="zoomL" style="display:none">Zoom <input type="range" id="phZoom" min="1" max="3" step=".01" value="1" style="width:160px;vertical-align:middle"></label>
     <p class="note2" id="phHelp" style="display:none;text-align:center">Faites glisser la photo pour placer le visage dans l'ovale.</p>
     <div class="row"><button class="btn" id="phPick">Choisir une photo</button><button class="btn" id="phOk" style="display:none">Valider</button><button class="btn alt" id="phDel" style="display:none">Retirer la photo</button></div>
@@ -581,7 +582,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
         <image href="img/village.jpg" width="1152" height="864"/>
         <image id="boulColor" href="img/boul-couleur.png" x="660" y="470" width="220" height="280"/><image id="ecoleNet" href="img/ecole-net.png" x="845" y="755" width="185" height="85"/><image id="moulColor" href="img/moulin-couleur.png" x="740" y="110" width="270" height="300"/><g id="moulAiles"><image href="img/ailes.png" x="746" y="114" width="260" height="260"/></g>
         <g id="blds"></g>
-        <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="kidS" style="display:none"><g id="kidB"><image id="kidBody" href="img/corps-garcon.png" x="-31" y="-80" width="62" height="81"/></g><image id="kidFace" x="-18" y="-120" width="36" height="45" style="filter:brightness(1.35) saturate(1.08) contrast(1.05)"/></g><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g></g>
+        <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="kidS" style="display:none"><g id="kidB"><image id="kidBody" href="img/corps-garcon.png" x="-31" y="-87" width="62" height="88"/></g><image id="kidFace" x="-18" y="-120" width="36" height="45" style="filter:brightness(1.35) saturate(1.08) contrast(1.05)"/></g><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g></g>
       </svg>
     </div></div>
     <div class="txt">
@@ -1326,10 +1327,10 @@ async function buildBook(){const btn=$('#bookBtn'),lbl=btn.textContent;btn.disab
  finally{btn.disabled=false;if(btn.textContent==='Fabrication du livre…')btn.textContent=lbl}}
 
 /* ---------- espace parents ---------- */
-const kid={g:'g',photo:null,hx:0,hy:0,hs:1};
-function kidFig(){return kid.photo?`<div class="kidfig"><img class="b" src="img/corps-${kid.g==='f'?'fille':'garcon'}.png" alt=""><img class="f" src="${kid.photo}" alt="" style="transform:translate(${kid.hx||0}%,${kid.hy||0}%) scale(${kid.hs||1})"></div>`:''}
-function kidSync(){const k=$('#kidS');if(k){k.style.display=kid.photo?'':'none';$('#kidBody').setAttribute('href',`img/corps-${kid.g==='f'?'fille':'garcon'}.png`);if(kid.photo){const f=$('#kidFace'),hs=kid.hs||1,cx=0,cy=-97.5;f.setAttribute('href',kid.photo);f.setAttribute('transform',`translate(${(kid.hx||0)*.36} ${(kid.hy||0)*.45}) translate(${cx} ${cy}) scale(${hs}) translate(${-cx} ${-cy})`)}}
- $('#headL').style.display=kid.photo&&!phEd?'':'none';$('#phBox').style.display=kid.photo&&!phEd?'none':'';$('#headS').value=kid.hs||1;
+const kid={g:'g',photo:null,hx:0,hy:0,hs:1,hr:0};
+function kidFig(){return kid.photo?`<div class="kidfig"><img class="b" src="img/corps-${kid.g==='f'?'fille':'garcon'}.png" alt=""><img class="f" src="${kid.photo}" alt="" style="transform:translate(${kid.hx||0}%,${kid.hy||0}%) rotate(${kid.hr||0}deg) scale(${kid.hs||1})"></div>`:''}
+function kidSync(){const k=$('#kidS');if(k){k.style.display=kid.photo?'':'none';$('#kidBody').setAttribute('href',`img/corps-${kid.g==='f'?'fille':'garcon'}.png`);if(kid.photo){const f=$('#kidFace'),hs=kid.hs||1,cx=0,cy=-97.5;f.setAttribute('href',kid.photo);f.setAttribute('transform',`translate(${(kid.hx||0)*.36} ${(kid.hy||0)*.45}) translate(${cx} ${cy}) rotate(${kid.hr||0}) scale(${hs}) translate(${-cx} ${-cy})`)}}
+ $('#headL').style.display=kid.photo&&!phEd?'':'none';$('#phBox').style.display=kid.photo&&!phEd?'none':'';$('#headS').value=kid.hs||1;$('#headRot').value=kid.hr||0;
  $('#kidPrev').innerHTML=kidFig();$$('#kidG button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===kid.g));$('#phDel').style.display=kid.photo&&!phEd?'':'none'}
 function parGate(){const a=3+(Math.random()*7|0),b=4+(Math.random()*6|0),r=a*b,opts=new Set([r]);while(opts.size<4)opts.add(r+(Math.random()*14|0)-7||r+9);
  $('#gQ').textContent=`${a} × ${b} = ?`;$('#gA').innerHTML=[...opts].sort(()=>Math.random()-.5).map(v=>`<button data-v="${v}">${v}</button>`).join('');$('#gA').dataset.r=r}
@@ -1349,14 +1350,14 @@ function phDraw(){if(!phEd)return;const {im,base,z}=phEd,s=base*z,mx=Math.max(0,
 $('#phZoom').oninput=e=>{if(phEd){phEd.z=+e.target.value;phDraw()}};
 (()=>{let d=null;const bx=$('#phBox');bx.addEventListener('pointerdown',e=>{if(!phEd)return;bx.setPointerCapture(e.pointerId);d={x:e.clientX,y:e.clientY,ox:phEd.x,oy:phEd.y}});
  bx.addEventListener('pointermove',e=>{if(!d||!phEd)return;phEd.x=d.ox+e.clientX-d.x;phEd.y=d.oy+e.clientY-d.y;phDraw()});bx.addEventListener('pointerup',()=>d=null)})();
-$('#phOk').onclick=()=>{if(!phEd)return;kid.hx=kid.hy=0;kid.hs=1;const {im,base,z,x,y}=phEd,s=base*z,c=document.createElement('canvas');c.width=160;c.height=200;const g=c.getContext('2d'),k=160/150;
+$('#phOk').onclick=()=>{if(!phEd)return;kid.hx=kid.hy=kid.hr=0;kid.hs=1;const {im,base,z,x,y}=phEd,s=base*z,c=document.createElement('canvas');c.width=160;c.height=200;const g=c.getContext('2d'),k=160/150;
  g.drawImage(im,(75+x)*k-im.naturalWidth*s*k/2,(95+y)*k-im.naturalHeight*s*k/2,im.naturalWidth*s*k,im.naturalHeight*s*k);
  g.globalCompositeOperation='destination-in';g.setTransform(80,0,0,100,80,100);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'#000');gr.addColorStop(.86,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();
  kid.photo=c.toDataURL('image/png');phEnd();kidSync();saveGame();chime()};
-$('#headS').oninput=e=>{kid.hs=+e.target.value;kidSync()};$('#headS').onchange=()=>saveGame();
-$('#headR').onclick=()=>{kid.hx=kid.hy=0;kid.hs=1;kidSync();saveGame()};
+$('#headS').oninput=e=>{kid.hs=+e.target.value;kidSync()};$('#headRot').oninput=e=>{kid.hr=+e.target.value;kidSync()};$('#headRot').onchange=()=>saveGame();$('#headS').onchange=()=>saveGame();
+$('#headR').onclick=()=>{kid.hx=kid.hy=kid.hr=0;kid.hs=1;kidSync();saveGame()};
 (()=>{let d=null;const pv=$('#kidPrev');pv.addEventListener('pointerdown',e=>{if(!kid.photo||phEd)return;const f=pv.querySelector('img.f');if(!f)return;e.preventDefault();pv.setPointerCapture(e.pointerId);d={x:e.clientX,y:e.clientY,hx:kid.hx||0,hy:kid.hy||0,w:f.offsetWidth,h:f.offsetHeight}});
- pv.addEventListener('pointermove',e=>{if(!d)return;kid.hx=Math.max(-60,Math.min(60,d.hx+(e.clientX-d.x)/d.w*100));kid.hy=Math.max(-40,Math.min(60,d.hy+(e.clientY-d.y)/d.h*100));const f=pv.querySelector('img.f');if(f)f.style.transform=`translate(${kid.hx}%,${kid.hy}%) scale(${kid.hs||1})`});
+ pv.addEventListener('pointermove',e=>{if(!d)return;kid.hx=Math.max(-90,Math.min(90,d.hx+(e.clientX-d.x)/d.w*100));kid.hy=Math.max(-50,Math.min(70,d.hy+(e.clientY-d.y)/d.h*100));const f=pv.querySelector('img.f');if(f)f.style.transform=`translate(${kid.hx}%,${kid.hy}%) rotate(${kid.hr||0}deg) scale(${kid.hs||1})`});
  const up=()=>{if(d){d=null;kidSync();saveGame()}};pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up)})();
 $('#phDel').onclick=()=>{kid.photo=null;phEnd();kidSync();saveGame()};
 function renderBilan(){const d=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'';
@@ -1468,7 +1469,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-11-w';
+const BUILD='2026-12-11-x';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
