@@ -555,7 +555,15 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 
   <section class="page" id="p-intro">
     <h2>Clair-de-Lune</h2><span class="orn"></span>
-    <div class="ill"><img src="img/village.jpg" alt="Le village de Clair-de-Lune, gris, envahi par la brume du vieux clocher"></div>
+    <div class="ill"><div class="fit soft" data-ar="1.3333"><svg id="introSvg" viewBox="0 0 1152 864" role="img" aria-label="Le village de Clair-de-Lune, la nuit">
+      <defs><filter id="imist" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+        <radialGradient id="gbul" cx=".38" cy=".35" r=".65"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".18" stop-color="#fff" stop-opacity=".15"/><stop offset=".7" stop-color="var(--c)" stop-opacity=".18"/><stop offset=".92" stop-color="var(--c)" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></radialGradient>
+        <radialGradient id="gwin2"><stop offset="0" stop-color="#fff3b8" stop-opacity="1"/><stop offset=".4" stop-color="#ffcf6a" stop-opacity=".6"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient></defs>
+      <image href="img/village2.jpg" width="1152" height="864"/>
+      <image id="ivGris" href="img/village2-gris.jpg" width="1152" height="864" opacity="0"/>
+      <g id="ivWin"></g><g id="ivMist" filter="url(#imist)"></g><g id="ivBub"></g>
+      <circle id="ivSasha" cx="946" cy="386" r="62" fill="url(#gwin2)" opacity="0"/>
+    </svg></div></div>
     <div class="txt">
       <p class="dc long short" id="introTxt" style="margin:0"></p>
       <div class="row"><button class="btn" data-go="p-pouf">Tourner la page</button></div>
@@ -579,11 +587,11 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 
   <style>
   #mapSvg{display:block;width:100%;height:100%;touch-action:manipulation;mix-blend-mode:multiply}
+  .mcol{transition:opacity 1.6s ease;opacity:0}#colAt{opacity:1}.winglow{animation:wing 3.2s ease-in-out infinite}@keyframes wing{50%{opacity:.55}}
+  .mm{opacity:.5;animation:mmv var(--d,16s) ease-in-out var(--l,0s) infinite alternate}@keyframes mmv{0%{transform:translate(-30px,0)}100%{transform:translate(40px,-10px)}}
   .hit{cursor:pointer}.hit rect.z{fill:transparent}.hit:focus{outline:none}.hit:focus-visible .sign .st{fill:#fff1b8}
   .sign text{font:40px "Patrick Hand",cursive;fill:#3b1f08;stroke:#fbf1da;stroke-width:10px;stroke-linejoin:round;paint-order:stroke}.sign .st{fill:#ffd76a;stroke:#a8701c;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:stp 2s ease-in-out infinite}  .sign.mission .st{fill:#ff6fa3;stroke:#8a1840;animation:stm 1.3s ease-in-out infinite}.sign.mission circle.st{fill:#ff8fbd;opacity:.45}@keyframes stm{50%{transform:scale(1.25) rotate(12deg)}}
 @keyframes stp{50%{transform:scale(1.35) rotate(20deg);fill:#fff1b8}}.hit:hover .sign text{fill:#a8701c}
-  #boulColor,#moulColor,#moulAiles,#ecoleNet{opacity:0;transition:opacity 2s}
-  #moulAiles{transform-box:view-box;transform-origin:875.7px 244px;animation:ailes 9s linear infinite}
   @keyframes ailes{to{transform:rotate(360deg)}}
   .ring{transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
   @keyframes ring{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.6)}}
@@ -592,8 +600,21 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
     <h2>Le village</h2><span class="orn"></span>
     <div class="ill"><div class="fit soft" data-ar="1.3333">
       <svg id="mapSvg" viewBox="0 0 1152 864" role="img" aria-label="Carte du village">
-        <image href="img/village.jpg" width="1152" height="864"/>
-        <image id="boulColor" href="img/boul-couleur.png" x="660" y="470" width="220" height="280"/><image id="ecoleNet" href="img/ecole-net.png" x="845" y="755" width="185" height="85"/><image id="moulColor" href="img/moulin-couleur.png" x="740" y="110" width="270" height="300"/><g id="moulAiles"><image href="img/ailes.png" x="746" y="114" width="260" height="260"/></g>
+        <defs>
+          <filter id="mfeath" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+          <filter id="mmist" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+        </defs>
+        <image href="img/village2-gris.jpg" width="1152" height="864"/>
+        <g id="mapMist" filter="url(#mmist)" pointer-events="none"></g>
+        <image class="mcol" id="colAt" href="img/carte/maison.png" x="887" y="327" width="178" height="145"/>
+        <image class="mcol" id="colBoul" href="img/carte/boul.png" x="600" y="344" width="169" height="161"/>
+        <image class="mcol" id="colMoul" href="img/carte/moulin.png" x="236" y="94" width="153" height="212"/>
+        <image class="mcol" id="colEcole" href="img/carte/ecole.png" x="218" y="462" width="180" height="191"/>
+        <image class="mcol" id="colPhar" href="img/carte/phar.png" x="671" y="510" width="238" height="190"/>
+        <image class="mcol" id="colHorl" href="img/carte/horl.png" x="396" y="347" width="147" height="161"/>
+        <image class="mcol" id="colCloch" href="img/carte/clocher.png" x="795" y="103" width="147" height="177"/>
+        <circle id="winAt" cx="946" cy="386" r="22" fill="url(#gwin)" class="winglow"/>
+        <radialGradient id="gwin"><stop offset="0" stop-color="#fff1b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc85a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient>
         <g id="blds"></g>
         <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="kidS" style="display:none"><g id="kidB"><image id="kidBody" href="img/corps-garcon.png" x="-31" y="-87" width="62" height="88"/></g><image id="kidFace" x="-18" y="-120" width="36" height="45" style="filter:brightness(1.35) saturate(1.08) contrast(1.05)"/></g><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g></g>
       </svg>
@@ -849,7 +870,7 @@ for(const [k,u] of Object.entries(VOIX))fetch(u).then(r=>r.arrayBuffer()).then(b
 async function voiceBuf(k){const v=VB[k];if(!v)return null;if(!v.buf){const a=audio();if(!a)return null;v.buf=await a.decodeAudioData(v.raw.slice(0))}return v.buf}
 function stopVoice(){vQ=null;if(vSrc){try{vSrc.onended=null;vSrc.stop()}catch(e){}vSrc=null;if(music&&master&&ac)master.gain.setTargetAtTime(MUSIC_VOL,ac.currentTime,.6)}}
 async function narrate(k,next){if(Array.isArray(k)){next=k.slice(1);k=k[0]}stopVoice();try{const b=await voiceBuf(k);const a=audio();if(!b||!a)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=1;s.buffer=b;s.connect(g).connect(a.destination);
- if(master&&music)master.gain.setTargetAtTime(MUSIC_VOL*.3,a.currentTime,.2);s.onended=()=>{if(vSrc===s){vSrc=null;if(next&&next.length){setTimeout(()=>{if(!vSrc&&vQ===s)narrate(next)},450);return}if(music&&master)master.gain.setTargetAtTime(MUSIC_VOL,a.currentTime,.6)}};vQ=s;vSrc=s;s.start()}catch(e){}}
+ if(master&&music)master.gain.setTargetAtTime(MUSIC_VOL*.3,a.currentTime,.2);s.onended=()=>{if(vSrc===s){vSrc=null;if(next&&next.length){setTimeout(()=>{if(!vSrc&&vQ===s)narrate(next)},450);return}if(music&&master)master.gain.setTargetAtTime(MUSIC_VOL,a.currentTime,.6)}};vQ=s;vSrc=s;s.start();window.dispatchEvent(new CustomEvent('voix',{detail:k}))}catch(e){}}
 function duck(u){if(!master||!music||!ac)return;master.gain.setTargetAtTime(MUSIC_VOL*.35,ac.currentTime,.25);u.onend=u.onerror=()=>{if(music&&master)master.gain.setTargetAtTime(MUSIC_VOL,ac.currentTime,.6)}}
 $('#tMusic').onclick=e=>{e.stopPropagation();setMusic(!music)};
 /* musique activée d'office : elle démarre dès que le navigateur l'autorise (premier toucher au plus tard) */
@@ -1017,7 +1038,7 @@ const enter={
  'p-garde'(){$('#book').classList.remove('ribs-on');if(saved&&saved.page&&saved.page!=='p-garde'){$('#name').value=saved.name==='apprenti'?'':saved.name;$('#startBtn').textContent=saved.page==='p-moi'?"Commencer l'histoire":"Continuer l'histoire"}say("Dream Color. Écris ton prénom dans le livre, et l'aventure peut commencer.")},
  'p-moi'(){phEnd();kidSync();const t=`Bonjour${name==='apprenti'?'':' '+name} ! Avant de partir, dis-moi : tu es un garçon ou une fille ? Et si tu veux, ajoute ta photo : comme ça, tu marcheras à côté de moi dans le village !`;$('#moiTxt').textContent=t;say(t)},
  'p-pouf'(){const t=`La toute première fois que Sasha est entré dans un rêve, il a entendu un tout petit bruit : pouf !\nLà, perdu au milieu du ciel, un nuage pas plus gros qu'un oreiller flottait tout seul. Il était si doux, si léger, qu'il riait chaque fois que le vent le chatouillait.\nQuand le rêve s'est terminé, le petit nuage n'a pas voulu disparaître. Il s'est accroché au bonnet de Sasha… et il l'a suivi jusque dans le monde réveillé.\nDepuis ce jour, Pouf ne le quitte plus. Il dort dans un panier de l'atelier, il connaît tous les chemins de la nuit, et il garde au fond de lui un peu de la lumière du tout premier rêve.\nEt ce soir${name==='apprenti'?'':', '+name}, il est tout content : il a enfin un nouvel ami.`;$('#poufTxt').textContent=t;narrate('pouf')},
- 'p-intro'(){const t=`Il était une fois, tout au bout du monde, un village si petit qu'il tenait dans le creux d'une colline : Clair-de-Lune. Chaque nuit, ses habitants s'endormaient, et leurs rêves s'envolaient comme des bulles de savon, pleines de couleurs qui dansaient au-dessus des toits.\nMais un soir, une brume grise s'est échappée du vieux clocher. Sans un bruit, elle a glissé dans les rues, s'est faufilée sous les portes… et elle a bu les couleurs des rêves, une à une.\nDepuis, au réveil, plus personne ne sourit à Clair-de-Lune.\nPlus personne… sauf un petit garçon en pyjama étoilé, qui garde un secret : Sasha sait entrer dans les rêves des autres. Et cette nuit${name==='apprenti'?'':', '+name}, il a besoin d'un apprenti.`;$('#introTxt').textContent=t;narrate('intro')},
+ 'p-intro'(){const t=`Il était une fois, tout au bout du monde, un village si petit qu'il tenait dans le creux d'une colline : Clair-de-Lune. Chaque nuit, ses habitants s'endormaient, et leurs rêves s'envolaient comme des bulles de savon, pleines de couleurs qui dansaient au-dessus des toits.\nMais un soir, une brume grise s'est échappée du vieux clocher. Sans un bruit, elle a glissé dans les rues, s'est faufilée sous les portes… et elle a bu les couleurs des rêves, une à une.\nDepuis, au réveil, plus personne ne sourit à Clair-de-Lune.\nPlus personne… sauf un petit garçon en pyjama étoilé, qui garde un secret : Sasha sait entrer dans les rêves des autres. Et cette nuit${name==='apprenti'?'':', '+name}, il a besoin d'un apprenti.`;$('#introTxt').textContent=t;narrate('intro');introAnim()},
  'p-map'(){renderMap();placeWalker(0);const t=done.camomille?`Regarde : la boulangerie, le moulin, l'école et la pharmacie ont retrouvé leurs couleurs ! Le village revit.`:done.compas?`Tu sens ? D'habitude, la rue de la pharmacie sent bon la lavande… Ce matin, plus rien du tout. Allons voir !`:done.rose?`Tu entends ? D'habitude, à cette heure-ci, on entend les enfants réciter leurs leçons à l'école… Ce matin, c'est le silence. Allons voir !`:done.marcel?`Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=t;$('#mapAct').innerHTML='';if(VTXT[t])narrate(VTXT[t])},
  'p-atelier'(){const t=jars.length?`Regarde, ${name} ! ${jars[jars.length-1].n} est tout petit dans son bocal. Touche un bocal pour le voir de plus près… il a des choses à te dire !`:pots.some(p=>p.special)?`Le pot ${pots.filter(p=>p.special).pop().n} est rangé avec les autres. Ta palette grandit à chaque rêve sauvé !`:`Bienvenue dans l'atelier, ${name} ! Ici, on range les pots de peinture de rêves… et les bocaux à cauchemars. Touche Pouf dans son panier, ou la lampe du bureau pour faire la nuit !`;$('#atelierTxt').textContent=t;say(t.replace(`Bienvenue dans l'atelier, ${name} !`,`Bienvenue dans l'atelier !`).replace(/^Le pot .+? est rangé avec/,'Le pot est rangé avec').replace(/^Regarde, .*? ! .+? est tout petit dans son bocal/,'Il est tout petit dans son bocal'));
   renderAtelier();$('#pots').innerHTML=pots.map(p=>`<div class="mini${p.special?' new':''}" title="${esc(p.n)}">${potImg(p)}</div>`).join('');
@@ -1036,13 +1057,16 @@ const enter={
 };
 
 /* ---------- carte du village ---------- */
-const N={A:[318,770],SL:[420,800],SF:[560,845],SR:[715,800],B:[772,742],P:[160,810],L1:[270,815],E:[985,800],R1:[870,815],U1:[690,700],U2:[612,610],U3:[612,540],U4:[616,470],H1:[818,393],M:[872,379]};
-const EDGES=[['A','SL'],['SL','SF'],['SF','SR'],['SR','B'],['SL','L1'],['L1','P'],['SR','R1'],['R1','E'],['SR','U1'],['U1','U2'],['U2','U3'],['U3','U4'],['U4','H1'],['H1','M']];
-const HIDDEN=new Set(['U4>H1','H1>U4']);
-const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[150,440,250,320],s:[275,600]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[690,520,170,210],s:[775,500]},pharmacie:{node:'P',name:'La pharmacie',get open(){return done.compas},z:[0,560,150,240],s:[150,545]},ecole:{node:'E',name:"L'école",get open(){return done.rose},z:[930,500,222,330],s:[1045,610]},clocher:{node:'U3',name:'Le vieux clocher',z:[160,20,200,370],s:[270,420]},moulin:{node:'M',name:'Le moulin',get open(){return done.marcel},z:[800,150,170,240],s:[880,410]},fontaine:{node:'SF',name:'La fontaine',z:[450,640,210,170],s:null}};
-function renderMap(){$('#boulColor').style.opacity=done.marcel?1:0;$('#moulColor').style.opacity=$('#moulAiles').style.opacity=done.rose?1:0;$('#ecoleNet').style.opacity=done.compas?1:0;const mis=!done.marcel?'boulangerie':!done.rose?'moulin':!done.compas?'ecole':!done.camomille?'pharmacie':'';$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign${k===mis?' mission':''}"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
+const N={A:[938,476],R1:[866,486],C0:[748,506],C1:[808,474],C2:[812,412],C3:[852,356],C4:[800,312],C:[823,284],B:[686,506],SQR:[640,526],SQT:[570,486],SQL:[498,528],SQB:[572,604],H:[468,508],W1:[438,508],W2:[386,484],BE:[326,448],BW:[236,421],M3:[262,388],M2:[338,366],M1:[376,332],M:[316,300],E1:[440,586],E:[356,640],P1:[646,628],P:[738,668]};
+const EDGES=[['A','R1'],['R1','C1'],['C1','C0'],['C0','SQR'],['SQR','B'],['C1','C2'],['C2','C3'],['C3','C4'],['C4','C'],['SQR','SQT'],['SQT','SQL'],['SQR','SQB'],['SQB','SQL'],['SQL','H'],['H','W1'],['W1','W2'],['W2','BE'],['BE','BW'],['BW','M3'],['M3','M2'],['M2','M1'],['M1','M'],['SQL','E1'],['E1','E'],['SQB','P1'],['P1','P']];
+const HIDDEN=new Set();
+const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[888,318,176,166],s:[975,322]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[600,342,176,166],s:[690,338]},pharmacie:{node:'P',name:'La pharmacie',get open(){return done.compas},z:[680,512,222,190],s:[790,506]},ecole:{node:'E',name:"L'école",get open(){return done.rose},z:[214,456,190,196],s:[312,450]},clocher:{node:'C',name:'Le vieux clocher',z:[792,96,156,190],s:[852,92]},moulin:{node:'M',name:'Le moulin',get open(){return done.marcel},z:[232,94,160,210],s:[312,92]},fontaine:{node:'SQB',name:'La fontaine',z:[496,476,150,100],s:null}};
+function renderMap(){$('#colBoul').style.opacity=done.marcel?1:0;$('#colMoul').style.opacity=done.rose?1:0;$('#colEcole').style.opacity=done.compas?1:0;$('#colPhar').style.opacity=done.camomille?1:0;$('#colHorl').style.opacity=done.horloger?1:0;$('#colCloch').style.opacity=done.clocher?1:0;mapMist();const mis=!done.marcel?'boulangerie':!done.rose?'moulin':!done.compas?'ecole':!done.camomille?'pharmacie':'';$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign${k===mis?' mission':''}"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
+function mapMist(){const g=$('#mapMist');if(!g)return;const n=['marcel','rose','compas','camomille'].filter(k=>done[k]).length;
+ const B=[[860,250,150,60],[760,330,130,50],[650,420,170,55],[520,470,150,50],[420,560,180,60],[600,640,190,60],[300,420,150,50],[850,470,150,55],[260,250,140,50],[980,560,160,55],[160,640,170,55],[720,760,200,60]];
+ const keep=Math.round(B.length*(1-n/5));g.innerHTML=B.slice(0,keep).map(([x,y,rx,ry],i)=>`<ellipse class="mm" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#dfe4ea" style="--d:${14+i%5*3}s;--l:-${i*2.3}s"/>`).join('')+`<path d="M868 150 C 900 210, 820 260, 760 330 S 640 430, 560 470" fill="none" stroke="#e8ecf0" stroke-width="46" stroke-linecap="round" opacity=".5"/>`}
 let at='A',walking=false,sx=N.A[0],sy=N.A[1],face=1;
-const scaleAt=y=>Math.max(.2,Math.min(1.35,.5+(y-520)/320*.85));
+const scaleAt=y=>Math.max(.42,Math.min(1,.62+(y-480)*.0014));
 function placeWalker(bob=0){const ks=document.getElementById('kidS');if(ks&&kid.photo){ks.setAttribute('transform',`translate(${-face*46} ${4-Math.abs(Math.cos(bob/7*1.57))*5})`);$('#kidB').setAttribute('transform',`scale(${face} 1)`)}$('#walker').setAttribute('transform',`translate(${sx} ${sy}) scale(${scaleAt(sy)})`);$('#wsprite').setAttribute('transform',`translate(0 ${-Math.abs(bob)}) scale(${face} 1)`)}
 function route(a,b){const adj={};EDGES.forEach(([x,y])=>{(adj[x]=adj[x]||[]).push(y);(adj[y]=adj[y]||[]).push(x)});const prev={[a]:null},q=[a];while(q.length){const n=q.shift();if(n===b)break;for(const m of adj[n]||[])if(!(m in prev)){prev[m]=n;q.push(m)}}const r=[];for(let n=b;n;n=prev[n])r.unshift(n);return r}
 function walkTo(key){if(walking)return;const p=PLACES[key],r=route(at,p.node);if(r.length<2){arrive(key);return}
@@ -1064,6 +1088,40 @@ function arrive(key){const p=PLACES[key];let t='',act='';const ring=$('#ringFx')
  $('#mapTxt').textContent=t;$('#mapAct').innerHTML=act;if(VTXT[t])narrate(VTXT[t]);else stopVoice()}
 $('#blds').addEventListener('click',e=>{const g=e.target.closest('.hit');if(g)walkTo(g.dataset.p)});
 $('#blds').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.hit');if(g){e.preventDefault();walkTo(g.dataset.p)}}});
+
+/* ---------- Clair-de-Lune : le village s'anime sur la voix du conteur ---------- */
+const IV={WIN:[[432,452],[506,456],[643,462],[732,400],[254,602],[300,604],[378,600],[805,632],[868,628],[1012,432],[1043,428],[851,140]],
+ ROOF:[[470,372],[688,358],[980,338],[310,478],[790,528],[312,175],[860,150]],
+ TRUNK:[[866,128],[842,212],[828,290],[806,400],[700,480],[572,520]],
+ BR:[[[572,520],[470,500],[380,480],[300,440],[262,390],[330,320]],[[572,520],[440,580],[350,630]],[[572,520],[650,620],[740,665]],[[572,520],[690,500]],[[700,480],[860,486],[940,470]],[[572,520],[500,560],[420,660],[380,820]]]};
+let ivRun=0;
+function introAnim(){const run=++ivRun,svg=$('#introSvg');if(!svg)return;const NS='http://www.w3.org/2000/svg',mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+ const gw=$('#ivWin'),gb=$('#ivBub'),gm=$('#ivMist'),gris=$('#ivGris'),sa=$('#ivSasha');gw.innerHTML=gb.innerHTML=gm.innerHTML='';gris.style.transition='none';gris.setAttribute('opacity',0);sa.setAttribute('opacity',0);
+ const wins=IV.WIN.map(([x,y])=>{const c=mk('circle',{cx:x,cy:y,r:20,fill:'url(#gwin2)',opacity:0});gw.appendChild(c);return c});
+ const bubs=[],mists=[];let t0=null,lastSpawn=0,lastMist=0,drained=0,prev=performance.now();
+ const start=()=>{if(t0===null)t0=performance.now()};
+ const onV=e=>{if(e.detail==='intro')start()};window.addEventListener('voix',onV);setTimeout(start,1400);
+ const along=(pts,u)=>{let L=0;const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}let x=u*L;for(let i=0;i<seg.length;i++){if(x<=seg[i]){const f=x/seg[i];return[pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f]}x-=seg[i]}return pts[pts.length-1]};
+ const COLS=['#ff8fb3','#8fd3ff','#ffd36b','#a98bff','#7ee0b0','#ffa96b'];
+ const tick=now=>{if(run!==ivRun||!$('#p-intro').classList.contains('on')){window.removeEventListener('voix',onV);return}
+  const dt=Math.min(.05,(now-prev)/1000);prev=now;const T=t0===null?0:(now-t0)/1000;
+  /* fenêtres qui s'allument quand les habitants s'endorment et rêvent */
+  wins.forEach((w,i)=>{let o=T<9.9?.25:Math.min(1,.25+(T-9.9)*.4);if(T>30.3){const off=30.3+i*.35;if(T>off)o=Math.max(0,o-(T-off)*.9)}w.setAttribute('opacity',o*(.85+.15*Math.sin(now/400+i)))});
+  /* bulles de rêves */
+  if(T>12.8&&T<21&&now-lastSpawn>150){lastSpawn=now;const r=IV.ROOF[Math.random()*IV.ROOF.length|0],c=COLS[Math.random()*COLS.length|0],el=mk('circle',{cx:r[0],cy:r[1],r:16+Math.random()*20,fill:c,'fill-opacity':.28,stroke:c,'stroke-opacity':.95,'stroke-width':3.5});gb.appendChild(el);bubs.push({el,x:r[0]+(Math.random()-.5)*30,y:r[1],vy:28+Math.random()*26,ph:Math.random()*6,a:0,grey:0,pop:0})}
+  for(let i=bubs.length-1;i>=0;i--){const b=bubs[i];b.y-=b.vy*dt*(b.grey?.4:1);b.a=Math.min(1,b.a+dt*2);const x=b.x+Math.sin(now/600+b.ph)*12;
+   if(T>30.3&&!b.grey&&Math.random()<dt*1.6){b.grey=1;b.el.setAttribute('fill','#9aa3ad');b.el.setAttribute('stroke','#9aa3ad')}
+   if(b.grey)b.pop+=dt*.8;const out=b.y<-40||b.pop>1;b.el.setAttribute('cx',x);b.el.setAttribute('cy',b.y);b.el.setAttribute('opacity',b.a*(1-Math.min(1,b.pop))*(T<20?1:Math.max(.35,1-(T-20)*.08)));
+   if(b.pop>0)b.el.setAttribute('r',+b.el.getAttribute('r')*(1+dt*.6));if(out){b.el.remove();bubs.splice(i,1)}}
+  /* la brume sort du clocher, descend vers la place puis entre partout */
+  if(T>21&&T<40&&now-lastMist>(T<24.5?140:90)){lastMist=now;const path=T<24.5?IV.TRUNK:[...IV.TRUNK.slice(0,-1),...IV.BR[Math.random()*IV.BR.length|0]];const el=mk('ellipse',{rx:40+Math.random()*40,ry:20+Math.random()*16,fill:'#dfe3e8',opacity:0});gm.appendChild(el);mists.push({el,path,u:0,sp:(T<24.5?.18:.11)+Math.random()*.06,o:.55+Math.random()*.25})}
+  mists.forEach(m=>{m.u=Math.min(1,m.u+m.sp*dt);const [x,y]=along(m.path,m.u);m.el.setAttribute('cx',x+Math.sin(now/900+m.o*9)*14);m.el.setAttribute('cy',y);m.el.setAttribute('opacity',Math.min(m.o,m.u*4)*.75)});
+  /* le village perd ses couleurs */
+  const g=T<24.8?0:T<30.3?(T-24.8)/5.5*.45:T<34.5?.45+(T-30.3)/4.2*.45:.9;gris.setAttribute('opacity',g);
+  /* une seule lumière reste : la fenêtre ronde de Sasha */
+  if(T>42.2)sa.setAttribute('opacity',Math.min(1,(T-42.2)*.7)*(.8+.2*Math.sin(now/350)));
+  requestAnimationFrame(tick)};
+ requestAnimationFrame(tick)}
 
 /* ---------- rêve : brume puis coloriage au toucher ---------- */
 const pg=$('#paint'),px=pg.getContext('2d',{willReadFrequently:true}),fog=$('#fog'),fx=fog.getContext('2d');let PW=864,PH=1152,replay=false;
@@ -1534,11 +1592,11 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-004023';
+const BUILD='2026-12-12-093454';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
-  const A=["./", "index.html", "manifest.webmanifest", "img/ailes.png", "img/atelier.jpg", "img/bocal.jpg", "img/bocal.png", "img/page-gauche.png", "img/pharmacie.jpg", "img/camomille-triste.jpg", "img/camomille-heureuse.jpg", "img/camomille-heureuse-tete.jpg", "img/reve-camomille.jpg", "img/boul-couleur.png", "img/boulangerie.jpg", "img/bureau.jpg", "img/chambre.jpg", "img/couverture.jpg", "img/fermoir.png", "img/marcel-heureux-tete.jpg", "img/marcel-heureux.jpg", "img/marcel-triste.jpg", "img/moulin-couleur.png", "img/moulin.jpg", "img/plume-tete.jpg", "img/pot-brun.png", "img/pot.jpg", "img/pot.png", "img/pouf-dort.jpg", "img/pouf-dort.png", "img/pouf.jpg", "img/pouf.png", "img/reve-marcel.jpg", "img/reve-rose.jpg", "img/rose-heureuse-tete.jpg", "img/rose-heureuse.jpg", "img/rose-triste.jpg", "img/sasha-mini.png", "img/sasha.jpg", "img/titre.jpg", "img/village.jpg"];Promise.all(A.map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())}).catch(()=>{})}catch(e){}})();
+  const A=["./", "index.html", "manifest.webmanifest", "img/ailes.png", "img/atelier.jpg", "img/bocal.jpg", "img/bocal.png", "img/village2.jpg", "img/village2-gris.jpg", "img/carte/maison.png", "img/carte/boul.png", "img/carte/moulin.png", "img/carte/ecole.png", "img/carte/phar.png", "img/carte/horl.png", "img/carte/clocher.png", "img/page-gauche.png", "img/pharmacie.jpg", "img/camomille-triste.jpg", "img/camomille-heureuse.jpg", "img/camomille-heureuse-tete.jpg", "img/reve-camomille.jpg", "img/boul-couleur.png", "img/boulangerie.jpg", "img/bureau.jpg", "img/chambre.jpg", "img/couverture.jpg", "img/fermoir.png", "img/marcel-heureux-tete.jpg", "img/marcel-heureux.jpg", "img/marcel-triste.jpg", "img/moulin-couleur.png", "img/moulin.jpg", "img/plume-tete.jpg", "img/pot-brun.png", "img/pot.jpg", "img/pot.png", "img/pouf-dort.jpg", "img/pouf-dort.png", "img/pouf.jpg", "img/pouf.png", "img/reve-marcel.jpg", "img/reve-rose.jpg", "img/rose-heureuse-tete.jpg", "img/rose-heureuse.jpg", "img/rose-triste.jpg", "img/sasha-mini.png", "img/sasha.jpg", "img/titre.jpg", "img/village.jpg"];Promise.all(A.map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())}).catch(()=>{})}catch(e){}})();
 </script>
 <script>/* hors ligne : garde une copie de l'appli sur l'appareil (pas dans l'appli Android, qui a déjà tout) */
 try{const nat=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();if(!nat&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
