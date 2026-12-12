@@ -1726,7 +1726,7 @@ async function buildBook(){const btn=$('#bookBtn'),lbl=btn.textContent;btn.disab
      g.fillStyle='#5a2f0c';g.font='42px "Patrick Hand",cursive';g.fillText(j.n,x,y+440);if(j.free){g.fillStyle='#2f7a4a';g.font='30px "Patrick Hand",cursive';g.fillText('devenu gentil !',x,y+380)}}
     pages.push(c)}}
   {const PH=await photosGet();for(let s=0;s<PH.length;s+=2){const[c,g]=bookPage();g.fillStyle='#7a4d12';g.font='700 56px "Cinzel Decorative",serif';g.fillText('Mes photos',620,190);
-    for(let i=0;i<2&&s+i<PH.length;i++){const im=await loadImg(PH[s+i]);if(!im)continue;const w=560,h=w*1220/1000,x=i?630:50,y=300+(i?80:0);g.save();g.translate(x+w/2,y+h/2);g.rotate((i?2:-2)*Math.PI/180);g.shadowColor='#0005';g.shadowBlur=20;g.shadowOffsetY=10;g.drawImage(im,-w/2,-h/2,w,h);g.restore()}
+    for(let i=0;i<2&&s+i<PH.length;i++){const im=await loadImg(PH[s+i]);if(!im)continue;const w=560,h=w*1220/1000,x=i?540:140,y=i?975:245;g.save();g.translate(x+w/2,y+h/2);g.rotate((i?2:-2)*Math.PI/180);g.shadowColor='#0005';g.shadowBlur=20;g.shadowOffsetY=10;g.drawImage(im,-w/2,-h/2,w,h);g.restore()}
     pages.push(c)}}
   {await drawDiploma();const[c,g]=bookPage(),d=$('#dipC');g.save();g.translate(620,877);g.rotate(-Math.PI/2);g.drawImage(d,-760,-540,1520,1080);g.restore();pages.push(c)}
   pages.forEach((c,i)=>{if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.86),'JPEG',0,0,210,297)});
@@ -2226,7 +2226,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-182729';
+const BUILD='2026-12-12-182832';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
