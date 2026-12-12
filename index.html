@@ -1398,7 +1398,7 @@ function introAnim(){const run=++ivRun,svg=$('#introSvg');if(!svg)return;const N
  requestAnimationFrame(tick)}
 
 /* ---------- rêve : brume puis coloriage au toucher ---------- */
-const pg=$('#paint'),px=pg.getContext('2d',{willReadFrequently:true}),fog=$('#fog'),fx=fog.getContext('2d');let PW=864,PH=1152,replay=false;
+const pg=$('#paint'),px=pg.getContext('2d',{willReadFrequently:true}),fog=$('#fog'),fx=fog.getContext('2d',{willReadFrequently:true});let PW=864,PH=1152,replay=false;
 function setDims(c){PW=c.w||864;PH=c.h||1152;if(pg.width!==PW||pg.height!==PH){pg.width=PW;pg.height=PH;fog.width=PW>>1;fog.height=PH>>1;spB.width=spA.width=PW;spB.height=spA.height=PH}zfit.dataset.ar=PW/PH}
 const src=new Image();src.src='img/reve-marcel.jpg';
 let rubbing=false,fogDone=false,fills=0,hist=[],LM=null;
@@ -2190,7 +2190,7 @@ const readBook=id=>{try{return JSON.parse(localStorage.getItem(keyOf(id))||'null
 let SAVE=books.act?keyOf(books.act):null;
 const POTS0=pots.length,KID0={g:'g',photo:null,hx:0,hy:0,hs:1,hr:0};
 function applySave(d){name=(d&&d.name)||'apprenti';Object.keys(done).forEach(k=>done[k]=false);ch='marcel';at='A';[sx,sy]=N.A;pots.length=POTS0;jars.length=0;friends.length=0;
- Object.keys(albums).forEach(k=>delete albums[k]);atSaid.length=0;mixSeen=0;$('#atFit').classList.remove('night');Object.keys(kid).forEach(k=>delete kid[k]);Object.assign(kid,KID0);saved=d&&d.page?d:null;
+ Object.keys(albums).forEach(k=>delete albums[k]);atSaid.length=0;stOn.clear();Object.keys(stPos).forEach(k=>delete stPos[k]);stSel=null;pzK=null;mixSeen=0;$('#atFit').classList.remove('night');Object.keys(kid).forEach(k=>delete kid[k]);Object.assign(kid,KID0);saved=d&&d.page?d:null;
  if(d){Object.assign(done,d.done||{});ch=d.ch||ch;
  if(d.at&&N[d.at]){at=d.at;[sx,sy]=N[at]}
  (d.pots||[]).forEach(n=>{const sp=[special,specialRose,specialCompas,specialCamo,specialHorl].find(p=>p.n===n);if(sp&&!pots.includes(sp))pots.push(sp)});
@@ -2226,7 +2226,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-183136';
+const BUILD='2026-12-12-192415';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
