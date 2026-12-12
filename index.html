@@ -307,6 +307,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .jxpic.puz{background:url(img/reve-rose.jpg) center/cover;border:3px solid #fffaf0;border-radius:6px;box-shadow:0 2px 6px #0004;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
 .jxpic.puz::after{content:"";position:absolute;inset:0;background:linear-gradient(#c8902a,#c8902a) 50% 0/2px 100% no-repeat,linear-gradient(#c8902a,#c8902a) 0 50%/100% 2px no-repeat}
 #memN button,#pzN button{white-space:nowrap;padding-inline:10px}
+@media (max-width:380px){#memN button,#pzN button{padding-inline:6px;font-size:15px}}
 .mlbl{margin:0;text-align:center;font:clamp(16px,2.6vmin,21px) "Patrick Hand",cursive;color:#7a4d12;min-height:1.3em}
 .memg{position:absolute;inset:0;display:grid;gap:clamp(5px,1.2vmin,10px);place-content:center;perspective:900px}
 .mc{position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
@@ -556,6 +557,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 #book{position:fixed;inset:0;display:grid;place-items:center;padding:max(6px,1.2vmin);padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 45%,#0000 35%,#120b06aa 100%),url(img/bureau.jpg) center/cover #3a2010;opacity:0;transition:opacity .6s}
 #book.on{opacity:1}
 #book{padding-left:0;padding-right:max(48px,5vmin);justify-items:end}
+@media (orientation:portrait) and (max-width:700px){#book{padding-left:14px;padding-right:42px;justify-items:center}#pages{width:100%}}
 #pages{position:relative;height:calc(100% - 20px);width:min(100%,calc((100dvh - 2*max(6px,1.2vmin) - 20px)*.74));perspective:2400px;isolation:isolate}
 #leather{position:absolute;inset:-12px -16px -14px calc(-100% - 16px);z-index:-2;border-radius:6px 16px 16px 6px;background:radial-gradient(ellipse at 30% 25%,#8a5530,#5a321b 55%,#3a1f0f);box-shadow:0 22px 50px #000d,inset 0 0 0 5px #4a2a17,inset 0 0 0 7px #c8902a,inset 0 0 0 9px #4a2a17,inset 0 0 0 10px #c8902a88,inset 0 0 40px #000a}
 #leather::before{content:"";position:absolute;left:calc(50% - 14px);top:-4px;bottom:-4px;width:28px;background:linear-gradient(90deg,#3a1f0f,#2a1608 50%,#3a1f0f)}
@@ -605,7 +607,7 @@ h2{font-size:clamp(18px,5.5vh,26px)}
 .ill{flex:1 1 0;min-height:90px;position:relative;display:grid;place-items:center;margin-bottom:clamp(6px,1.4vmin,14px);overflow:hidden}
 .ill>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:sepia(.18) saturate(.95);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
 .fit{position:relative}
-@media (orientation:portrait) and (max-width:700px){#pages .page:is(#p-intro,#p-pouf,#p-map,#p-matin,#p-moulin,#p-ecole,#p-pharmacie,#p-horlogerie,#p-clocher,#p-aveu,#p-retour,#p-win,#p-dream)>.txt{font-size:19.5px}}
+@media (orientation:portrait) and (max-width:700px) and (min-height:760px){#pages .page:is(#p-intro,#p-pouf,#p-map,#p-matin,#p-moulin,#p-ecole,#p-pharmacie,#p-horlogerie,#p-clocher,#p-aveu,#p-retour,#p-win,#p-dream)>.txt{font-size:19.5px}}
 .ill.tall{flex:0 1 auto;margin-block:auto;margin-inline:calc(6px - clamp(16px,4.5vmin,48px))}
 
 .fit.soft{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
@@ -1234,7 +1236,7 @@ $('#cine').addEventListener('click',e=>{if(e.target.id==='skip')return;if(bookSt
 let cur=null;
 const ro=new ResizeObserver(()=>fitAll());$$('.ill').forEach(el=>ro.observe(el));
 const TALL=matchMedia('(orientation:portrait) and (max-width:700px)');
-const TALLP=new Set(['p-garde','p-intro','p-pouf','p-map','p-matin','p-moulin','p-ecole','p-pharmacie','p-horlogerie','p-clocher','p-aveu','p-retour','p-win','p-dream']);
+const TALLP=new Set(['p-night','p-garde','p-intro','p-pouf','p-map','p-matin','p-moulin','p-ecole','p-pharmacie','p-horlogerie','p-clocher','p-aveu','p-retour','p-win','p-dream']);
 function tallIll(){const pg=typeof cur!=='undefined'?cur:null;$$('.ill.tall').forEach(i=>{if(!TALL.matches||!pg||i.parentElement!==pg){i.classList.remove('tall');i.style.height=''}});
  if(!TALL.matches||!pg||!TALLP.has(pg.id))return;const il=pg.querySelector(':scope>.ill');if(!il)return;const f=il.querySelector('.fit'),im=il.querySelector(':scope>img');
  const ar=f?+f.dataset.ar:im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:0;if(!ar){if(im)im.addEventListener('load',fitAll,{once:true});return}
@@ -1312,25 +1314,26 @@ function palette(el,onPick){el.innerHTML=pots.map(p=>`<button class="sw" title="
  el.onclick=e=>{const b=e.target.closest('.sw');if(!b)return;color=b.dataset.c;el.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b));chime();onPick&&onPick()}}
 
 /* ---------- textes de chaque page ---------- */
+const nb=t=>t.replace(/ ([!?:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
 const done={marcel:false,rose:false,compas:false,camomille:false,horloger:false,clocher:false};
 const enter={
  'p-garde'(){$('#book').classList.remove('ribs-on');renderSlots(false)},
- 'p-moi'(){phEnd();kidSync();const t=`Bonjour${name==='apprenti'?'':' '+name} ! Avant de partir, dis-moi : tu es un garçon ou une fille ? Et si tu veux, ajoute ta photo : comme ça, tu marcheras à côté de moi dans le village !`;$('#moiTxt').textContent=t;say(t.replace(' '+name+' !',' !'))},
- 'p-pouf'(){const t=`La toute première fois que Sasha est entré dans un rêve, il a entendu un tout petit bruit : pouf !\nLà, perdu au milieu du ciel, un nuage pas plus gros qu'un oreiller flottait tout seul. Il était si doux, si léger, qu'il riait chaque fois que le vent le chatouillait.\nQuand le rêve s'est terminé, le petit nuage n'a pas voulu disparaître. Il s'est accroché au bonnet de Sasha… et il l'a suivi jusque dans le monde réveillé.\nDepuis ce jour, Pouf ne le quitte plus. Il dort dans un panier de l'atelier, il connaît tous les chemins de la nuit, et il garde au fond de lui un peu de la lumière du tout premier rêve.\nEt ce soir${name==='apprenti'?'':', '+name}, il est tout content : il a enfin un nouvel ami.`;$('#poufTxt').textContent=t;narrate('pouf')},
- 'p-intro'(){const t=`Il était une fois, tout au bout du monde, un village si petit qu'il tenait dans le creux d'une colline : Clair-de-Lune. Chaque nuit, ses habitants s'endormaient, et leurs rêves s'envolaient comme des bulles de savon, pleines de couleurs qui dansaient au-dessus des toits.\nMais un soir, une brume grise s'est échappée du vieux clocher. Sans un bruit, elle a glissé dans les rues, s'est faufilée sous les portes… et elle a bu les couleurs des rêves, une à une.\nDepuis, au réveil, plus personne ne sourit à Clair-de-Lune.\nPlus personne… sauf un petit garçon en pyjama étoilé, qui garde un secret : Sasha sait entrer dans les rêves des autres. Et cette nuit${name==='apprenti'?'':', '+name}, il a besoin d'un apprenti.`;$('#introTxt').textContent=t;narrate('intro');introAnim()},
- 'p-map'(){renderMap();placeWalker(0);mapTok++;mapWho('img/sasha.jpg','Sasha',0);const t=done.clocher?CL.c15:done.horloger?`Regarde : la boulangerie, le moulin, l'école, la pharmacie et l'horlogerie ont retrouvé leurs couleurs ! Il ne reste plus que le vieux clocher…`:done.camomille?`Tu entends ? Plus une seule pendule ne fait tic-tac dans le village… Allons voir Monsieur Tic-Tac, l'horloger !`:done.compas?`Tu sens ? D'habitude, la rue de la pharmacie sent bon la lavande… Ce matin, plus rien du tout. Allons voir !`:done.rose?`Tu entends ? D'habitude, à cette heure-ci, on entend les enfants réciter leurs leçons à l'école… Ce matin, c'est le silence. Allons voir !`:done.marcel?`Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=t;$('#mapAct').innerHTML='';if(VTXT[t])narrate(VTXT[t])},
- 'p-atelier'(){const t=jars.length?`Regarde, ${name} ! ${jars[jars.length-1].n} est tout petit dans son bocal. Touche un bocal pour le voir de plus près… il a des choses à te dire !`:pots.some(p=>p.special)?`Le pot ${pots.filter(p=>p.special).pop().n} est rangé avec les autres. Ta palette grandit à chaque rêve sauvé !`:`Bienvenue dans l'atelier, ${name} ! Ici, on range les pots de peinture de rêves… et les bocaux à cauchemars. Touche Pouf dans son panier, ou la lampe du bureau pour faire la nuit !`;$('#atelierTxt').textContent=t;const sk=jars.length?'jar'+jars.length:pots.some(p=>p.special)?'pot:'+pots.filter(p=>p.special).pop().n:'bienvenue';const dit=atSaid.includes(sk);if(!dit){atSaid.push(sk);saveGame()}const k0=VTXT[t.replace(`Bienvenue dans l'atelier, ${name} !`,`Bienvenue dans l'atelier !`).replace(/^Le pot .+? est rangé avec/,'Le pot est rangé avec').replace(/^Regarde, .*? ! .+? est tout petit dans son bocal/,'Il est tout petit dans son bocal')];
+ 'p-moi'(){phEnd();kidSync();const t=`Bonjour${name==='apprenti'?'':' '+name} ! Avant de partir, dis-moi : tu es un garçon ou une fille ? Et si tu veux, ajoute ta photo : comme ça, tu marcheras à côté de moi dans le village !`;$('#moiTxt').textContent=nb(t);say(t.replace(' '+name+' !',' !'))},
+ 'p-pouf'(){const t=`La toute première fois que Sasha est entré dans un rêve, il a entendu un tout petit bruit : pouf !\nLà, perdu au milieu du ciel, un nuage pas plus gros qu'un oreiller flottait tout seul. Il était si doux, si léger, qu'il riait chaque fois que le vent le chatouillait.\nQuand le rêve s'est terminé, le petit nuage n'a pas voulu disparaître. Il s'est accroché au bonnet de Sasha… et il l'a suivi jusque dans le monde réveillé.\nDepuis ce jour, Pouf ne le quitte plus. Il dort dans un panier de l'atelier, il connaît tous les chemins de la nuit, et il garde au fond de lui un peu de la lumière du tout premier rêve.\nEt ce soir${name==='apprenti'?'':', '+name}, il est tout content : il a enfin un nouvel ami.`;$('#poufTxt').textContent=nb(t);narrate('pouf')},
+ 'p-intro'(){const t=`Il était une fois, tout au bout du monde, un village si petit qu'il tenait dans le creux d'une colline : Clair-de-Lune. Chaque nuit, ses habitants s'endormaient, et leurs rêves s'envolaient comme des bulles de savon, pleines de couleurs qui dansaient au-dessus des toits.\nMais un soir, une brume grise s'est échappée du vieux clocher. Sans un bruit, elle a glissé dans les rues, s'est faufilée sous les portes… et elle a bu les couleurs des rêves, une à une.\nDepuis, au réveil, plus personne ne sourit à Clair-de-Lune.\nPlus personne… sauf un petit garçon en pyjama étoilé, qui garde un secret : Sasha sait entrer dans les rêves des autres. Et cette nuit${name==='apprenti'?'':', '+name}, il a besoin d'un apprenti.`;$('#introTxt').textContent=nb(t);narrate('intro');introAnim()},
+ 'p-map'(){renderMap();placeWalker(0);mapTok++;mapWho('img/sasha.jpg','Sasha',0);const t=done.clocher?CL.c15:done.horloger?`Regarde : la boulangerie, le moulin, l'école, la pharmacie et l'horlogerie ont retrouvé leurs couleurs ! Il ne reste plus que le vieux clocher…`:done.camomille?`Tu entends ? Plus une seule pendule ne fait tic-tac dans le village… Allons voir Monsieur Tic-Tac, l'horloger !`:done.compas?`Tu sens ? D'habitude, la rue de la pharmacie sent bon la lavande… Ce matin, plus rien du tout. Allons voir !`:done.rose?`Tu entends ? D'habitude, à cette heure-ci, on entend les enfants réciter leurs leçons à l'école… Ce matin, c'est le silence. Allons voir !`:done.marcel?`Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=nb(t);$('#mapAct').innerHTML='';if(VTXT[t])narrate(VTXT[t])},
+ 'p-atelier'(){const t=jars.length?`Regarde, ${name} ! ${jars[jars.length-1].n} est tout petit dans son bocal. Touche un bocal pour le voir de plus près… il a des choses à te dire !`:pots.some(p=>p.special)?`Le pot ${pots.filter(p=>p.special).pop().n} est rangé avec les autres. Ta palette grandit à chaque rêve sauvé !`:`Bienvenue dans l'atelier, ${name} ! Ici, on range les pots de peinture de rêves… et les bocaux à cauchemars. Touche Pouf dans son panier, ou la lampe du bureau pour faire la nuit !`;$('#atelierTxt').textContent=nb(t);const sk=jars.length?'jar'+jars.length:pots.some(p=>p.special)?'pot:'+pots.filter(p=>p.special).pop().n:'bienvenue';const dit=atSaid.includes(sk);if(!dit){atSaid.push(sk);saveGame()}const k0=VTXT[t.replace(`Bienvenue dans l'atelier, ${name} !`,`Bienvenue dans l'atelier !`).replace(/^Le pot .+? est rangé avec/,'Le pot est rangé avec').replace(/^Regarde, .*? ! .+? est tout petit dans son bocal/,'Il est tout petit dans son bocal')];
   const mixH=pots.some(p=>p.special)&&!atSaid.includes('mixHint');if(mixH){atSaid.push('mixHint');saveGame();$('#atelierTxt').textContent=(dit?'':t+' ')+MIXH}
   const vk=[...(!dit&&k0?[k0]:[]),...(mixH?['mixHint']:[])];if(vk.length)narrate(vk);
   renderAtelier();$('#pots').innerHTML=pots.map(p=>`<div class="mini${p.special?' new':''}" title="${esc(p.n)}">${potImg(p)}</div>`).join('');
   $('#jars').innerHTML=jars.length?jars.slice(-5).map(j=>`<div class="jar" role="button" tabindex="0" data-j="${jars.indexOf(j)}" aria-label="Ouvrir le bocal de ${esc(j.n)}" title="${esc(j.n)}"><img src="img/bocal.png" alt=""><img class="dr" src="${j.img}" alt="" style="animation-delay:-${(jars.indexOf(j)*3.7)%11}s"><span class="nm" style="font-size:${Math.min(9.5,50/Math.max(4,j.n.length))}cqw">${esc(j.n)}</span>${jarSpk(7)}</div>`).join(''):'<p class="note">Aucun pour l\'instant.</p>'},
- 'p-horlogerie'(){ch='horloger';const t=`Ne vous inquiétez pas, Monsieur Tic-Tac.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans votre rêve et remettre toutes vos horloges en marche !`;$('#t2').textContent=t;narrate(['tictac1','sashaHorl'])},
- 'p-pharmacie'(){ch='camomille';const t=`Ne vous inquiétez pas, Madame Camomille.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans votre rêve et faire refleurir tout votre jardin !`;$('#f2').textContent=t;narrate(['camo1','sasha4'])},
- 'p-ecole'(){ch='compas';const t=`Ne vous inquiétez pas, Monsieur Compas.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans son rêve et rallumer toutes les étoiles du ciel !`;$('#e2').textContent=t;narrate(['compas1','sasha3'])},
- 'p-moulin'(){ch='rose';const t=`Pauvre Mamie Rose… Et sans farine, Marcel ne pourra plus faire ses croissants ! Cette nuit, ${name}, on va entrer dans son rêve et faire revenir le vent.`;$('#r2').textContent=t;narrate(['rose1','sasha2'])},
- 'p-matin'(){ch='marcel';const t=`Pauvre Marcel… Cette nuit, ${name}, on va entrer dans son rêve et lui rendre ses couleurs !`;$('#m2').textContent=t;narrate(['marcel1','sasha1'])},
+ 'p-horlogerie'(){ch='horloger';const t=`Ne vous inquiétez pas, Monsieur Tic-Tac.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans votre rêve et remettre toutes vos horloges en marche !`;$('#t2').textContent=nb(t);narrate(['tictac1','sashaHorl'])},
+ 'p-pharmacie'(){ch='camomille';const t=`Ne vous inquiétez pas, Madame Camomille.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans votre rêve et faire refleurir tout votre jardin !`;$('#f2').textContent=nb(t);narrate(['camo1','sasha4'])},
+ 'p-ecole'(){ch='compas';const t=`Ne vous inquiétez pas, Monsieur Compas.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans son rêve et rallumer toutes les étoiles du ciel !`;$('#e2').textContent=nb(t);narrate(['compas1','sasha3'])},
+ 'p-moulin'(){ch='rose';const t=`Pauvre Mamie Rose… Et sans farine, Marcel ne pourra plus faire ses croissants ! Cette nuit, ${name}, on va entrer dans son rêve et faire revenir le vent.`;$('#r2').textContent=nb(t);narrate(['rose1','sasha2'])},
+ 'p-matin'(){ch='marcel';const t=`Pauvre Marcel… Cette nuit, ${name}, on va entrer dans son rêve et lui rendre ses couleurs !`;$('#m2').textContent=nb(t);narrate(['marcel1','sasha1'])},
  'p-dream'(){const c=CH[ch];$('#dreamTitle').textContent=c.title;$('#paint').setAttribute('aria-label',c.title+' à colorier');$('#fogTxt').textContent=c.fog;setDims(c);if(!src.src.endsWith(c.img))src.src=c.img;startDream();$('#finish').textContent=$('#finish2').textContent=replay?"J'ai fini !":'Le rêve est réparé';if(replay)skipFog();else if(ch==='clocher')colNow()},
- 'p-win'(){const c=CH[ch],t=c.win(),wi=$('#winImg');if(!wi.src.endsWith(c.winImg)){wi.style.visibility='hidden';wi.onload=wi.onerror=()=>{wi.style.visibility=''};wi.src=c.winImg;if(wi.complete&&wi.naturalWidth)wi.style.visibility=''}$('#winImg').alt=c.winAlt;$('#winWho').textContent=c.winWho;$('#winTxt').textContent=t;$('#rewardPot').parentElement.style.display=c.pot?'':'none';if(c.pot){$('#rewardPot').innerHTML=potImg(c.pot);$('#rewardName').textContent=c.pot.n}const wn=$('#winNext');wn.dataset.go=ch==='clocher'?'p-retour':'p-breath';wn.textContent=ch==='clocher'?'Rentrer au village':'Avant de dormir…';const wv={marcel:'winMarcel',rose:'winRose',compas:'winCompas',camomille:'winCamo',horloger:'winHorl',clocher:'cl11'}[ch];if(wv)narrate(wv)},
+ 'p-win'(){const c=CH[ch],t=c.win(),wi=$('#winImg');if(!wi.src.endsWith(c.winImg)){wi.style.visibility='hidden';wi.onload=wi.onerror=()=>{wi.style.visibility=''};wi.src=c.winImg;if(wi.complete&&wi.naturalWidth)wi.style.visibility=''}$('#winImg').alt=c.winAlt;$('#winWho').textContent=c.winWho;$('#winTxt').textContent=nb(t);$('#rewardPot').parentElement.style.display=c.pot?'':'none';if(c.pot){$('#rewardPot').innerHTML=potImg(c.pot);$('#rewardName').textContent=c.pot.n}const wn=$('#winNext');wn.dataset.go=ch==='clocher'?'p-retour':'p-breath';wn.textContent=ch==='clocher'?'Rentrer au village':'Avant de dormir…';const wv={marcel:'winMarcel',rose:'winRose',compas:'winCompas',camomille:'winCamo',horloger:'winHorl',clocher:'cl11'}[ch];if(wv)narrate(wv)},
  'p-breath'(){breathe()},
  'p-couleurs'(){mixSeen=pots.filter(p=>p.special).length;ribNew();openMixer();say($('#mxTxt').textContent)},
  'p-album'(){const ks=Object.keys(CH).filter(k=>albums[k]);photosGet().then(L=>{if(!L.length||!$('#p-album').classList.contains('on'))return;const g=$('#albG');if(g.querySelector('.albe'))g.innerHTML='';g.insertAdjacentHTML('beforeend',L.map((u,i)=>`<button class="albc pol" data-ph="${i}" style="--r:${i%2?-2:2}deg"><img src="${u}" alt="Photo"><span>Photo</span></button>`).join(''))});$('#albG').innerHTML=ks.length?ks.map((k,i)=>`<button class="albc" data-k="${k}" style="--r:${i%2?1.5:-1.5}deg"><img src="${albums[k]}" alt="${esc(CH[k].title)}"><span>${esc(CH[k].title)}</span></button>`).join(''):'<p class="albe">Les rêves que tu répares viendront se ranger ici.</p>'},
@@ -1373,7 +1376,7 @@ function arrive(key){if(key===lastArr&&vSrc&&arrK&&arrK.includes(vSrc.k))return;
  else if(key==='horloger'){if(done.horloger)t=`Écoute : toutes les pendules sonnent ensemble ! Monsieur Tic-Tac danse au milieu de sa boutique.`;else if(done.camomille){t=`L'horlogerie de Monsieur Tic-Tac. D'habitude, on entend cent pendules faire tic-tac… mais ce matin, plus rien ne bouge.`;act=`<button class="btn" data-go="p-horlogerie">Entrer dans l'horlogerie</button>`}else t=`L'horlogerie de Monsieur Tic-Tac. On ira bientôt voir son rêve !`}
  else if(key==='fontaine')t=`La fontaine, au cœur du village. Même son eau est devenue grise…`;
  else t=`${p.name}… Bientôt, on pourra entrer dans ce rêve-là aussi ! Pour l'instant, c'est ${done.camomille?'Monsieur Tic-Tac':done.compas?'Madame Camomille':done.rose?'Monsieur Compas':done.marcel?'Mamie Rose':'Marcel'} qui a besoin de nous.`;
- $('#mapTxt').textContent=t;$('#mapAct').innerHTML=act;arrK=VTXT[t]?[VTXT[t]]:null;if(VTXT[t])narrate(VTXT[t]);else stopVoice()}
+ $('#mapTxt').textContent=nb(t);$('#mapAct').innerHTML=act;arrK=VTXT[t]?[VTXT[t]]:null;if(VTXT[t])narrate(VTXT[t]);else stopVoice()}
 let lastArr=null,arrK=null;
 $('#blds').addEventListener('click',e=>{const g=e.target.closest('.hit');if(g)walkTo(g.dataset.p)});
 $('#blds').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.hit');if(g){e.preventDefault();walkTo(g.dataset.p)}}});
@@ -1432,12 +1435,12 @@ function fogTex(){const W=fog.width,H=fog.height,im=fx.createImageData(W,H),d=im
 function rub(e){if(!rubbing||fogDone)return;const r=fog.getBoundingClientRect(),x=(e.clientX-r.left)*fog.width/r.width,y=(e.clientY-r.top)*fog.height/r.height;fx.globalCompositeOperation='destination-out';
  const g=fx.createRadialGradient(x,y,0,x,y,48);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');fx.fillStyle=g;fx.beginPath();fx.arc(x,y,48,0,7);fx.fill();if(Math.random()<.2)checkFog()}
 function colNow(){fogDone=true;fog.style.display='none';$('#d1').style.display='none';$('#d2').style.display='block';palette($('#pal'));
- const c=CH[ch],t=c.col();$('#colImg').src=c.colImg;$('#colImg').className=c.colFree?'free':'';$('#colWho').textContent=c.colWho;$('#colTxt').textContent=t;say(t)}
+ const c=CH[ch],t=c.col();$('#colImg').src=c.colImg;$('#colImg').className=c.colFree?'free':'';$('#colWho').textContent=c.colWho;$('#colTxt').textContent=nb(t);say(t)}
 function skipFog(){stopVoice();fogDone=true;fog.style.display='none';$('#d1').style.display='none';$('#d2').style.display='block';palette($('#pal'));
  const c=CH[ch];$('#colImg').src=c.colImg;$('#colImg').className=c.colFree?'free':'';$('#colWho').textContent=c.colWho;$('#colTxt').textContent='Recolorie ce rêve comme tu veux ! Tu peux choisir de toutes nouvelles couleurs.'}
 function checkFog(){const d=fx.getImageData(0,0,fog.width,fog.height).data;let c=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<40)c++}const p=c/t;$('#fogBar').style.width=Math.min(100,p/.6*100)+'%';
  if(p>.6&&!fogDone){fogDone=true;fog.style.opacity=0;fanfare();setTimeout(()=>{fog.style.display='none';$('#d1').style.display='none';$('#d2').style.display='block';palette($('#pal'));
-  const c=CH[ch],t=c.col();$('#colImg').src=c.colImg;$('#colImg').className=c.colFree?'free':'';$('#colWho').textContent=c.colWho;$('#colTxt').textContent=t;say(t)},900)}}
+  const c=CH[ch],t=c.col();$('#colImg').src=c.colImg;$('#colImg').className=c.colFree?'free':'';$('#colWho').textContent=c.colWho;$('#colTxt').textContent=nb(t);say(t)},900)}}
 fog.addEventListener('pointerdown',e=>{rubbing=true;fog.setPointerCapture(e.pointerId);rub(e)});
 fog.addEventListener('pointermove',rub);fog.addEventListener('pointerup',()=>{rubbing=false;checkFog()});
 const zfit=$('#zfit'),zoomer=$('#zoomer');const Z={s:1,x:0,y:0};
@@ -1483,7 +1486,7 @@ const STK={};stickers.forEach(n=>{const im=new Image();im.src=`img/stk/${n}.png`
 const stkWH=(n,s)=>{const im=STK[n],w=im.naturalWidth||1,h=im.naturalHeight||1,m=Math.max(w,h);return[s*w/m,s*h/m]};
 const showOnly=id=>['n1','n2','n3','n4'].forEach(i=>$('#'+i).style.display=i===id?(i==='n1'||i==='n4'?'flex':'block'):'none');
 function startNight(){mode='draw';if(typeof nzMode==='function')nzMode();skx.clearRect(0,0,800,560);strokes=[];$('#stkL').innerHTML='';sos=[];cx.fillStyle='#fff';cx.fillRect(0,0,800,560);$('#nfit').style.transform='';$('#nfit').style.opacity=1;showOnly('n1');$('#nName').value='';
- const t=`Tu fais parfois un mauvais rêve ? Dessine-le ici avec ton doigt. N'aie pas peur, je suis là.`;$('#nTxt').textContent=t;say(t)}
+ const t=`Tu fais parfois un mauvais rêve ? Dessine-le ici avec ton doigt. N'aie pas peur, je suis là.`;$('#nTxt').textContent=nb(t);say(t)}
 const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*560/r.height]};
 cv.addEventListener('pointerdown',e=>{const [x,y]=pos(e);
  if(mode==='draw'){pen=true;last=[x,y];stroke=[[x,y]];cv.setPointerCapture(e.pointerId);cx.fillStyle='#2a2540';cx.beginPath();cx.arc(x,y,4,0,7);cx.fill()}
@@ -1513,11 +1516,11 @@ function closeStroke(){if(stroke.length<3){strokes.push(stroke);return}
 cv.addEventListener('pointerup',()=>{if(pen&&mode==='draw')closeStroke();pen=false});
 cv.addEventListener('pointercancel',()=>{if(pen&&mode==='draw')closeStroke();pen=false});
 $('#clr').onclick=()=>{skx.clearRect(0,0,800,560);cx.fillStyle='#fff';cx.fillRect(0,0,800,560);strokes=[]};
-$('#n1ok').onclick=()=>{mode='name';showOnly('n2');const t="Il a un nom, ton cauchemar ? Un cauchemar qui a un nom, ça fait déjà beaucoup moins peur.";$('#nTxt').textContent=t;say(t)};
+$('#n1ok').onclick=()=>{mode='name';showOnly('n2');const t="Il a un nom, ton cauchemar ? Un cauchemar qui a un nom, ça fait déjà beaucoup moins peur.";$('#nTxt').textContent=nb(t);say(t)};
 $('#n2').addEventListener('submit',e=>{e.preventDefault();nName=$('#nName').value.trim()||'Bouh-Bouh';mode='color';sticker=null;showOnly('n3');nzMode();
  palette($('#pal2'),()=>{sticker=null;$$('#stk button').forEach(b=>b.setAttribute('aria-pressed',false))});
  $('#stk').innerHTML=stickers.map(s=>`<button aria-pressed="false" aria-label="Autocollant" data-s="${s}"><img src="img/stk/${s}.png" alt=""></button>`).join('');
- const v=`Mets-lui des couleurs rigolotes, puis déguise-le : chapeau, lunettes, moustache, nez de clown… Fais défiler les autocollants, fais-les glisser, et agrandis-les en écartant deux doigts !`,t=`${nName} ! `+v;$('#nTxt').textContent=t;say(v)});
+ const v=`Mets-lui des couleurs rigolotes, puis déguise-le : chapeau, lunettes, moustache, nez de clown… Fais défiler les autocollants, fais-les glisser, et agrandis-les en écartant deux doigts !`,t=`${nName} ! `+v;$('#nTxt').textContent=nb(t);say(v)});
 $('#stk').onclick=e=>{const b=e.target.closest('button');if(!b)return;sticker=b.dataset.s;$$('#stk button').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('#pal2 .sw').forEach(x=>x.setAttribute('aria-pressed',false))};
 /* zoom sur le cauchemar à colorier : deux doigts, molette ou boutons + / − ; un doigt fait glisser quand on a zoomé */
 const nfit=$('#nfit'),nzoom=$('#nzoom'),NZ={s:1,x:0,y:0},NP=new Map();let ntap=null,npinch=null,nmulti=false;
@@ -1538,7 +1541,7 @@ nfit.addEventListener('pointerup',nUp);nfit.addEventListener('pointercancel',nUp
 nfit.addEventListener('wheel',e=>{if(mode!=='color')return;e.preventDefault();const q=nrel(e);nzAt(q.x,q.y,NZ.s*(e.deltaY<0?1.15:1/1.15))},{passive:false});
 $('#nzb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rustle(.12,.06);nzAt(nfit.clientWidth/2,nfit.clientHeight/2,NZ.s*(b.dataset.z==='1'?1.5:1/1.5))});
 addEventListener('resize',()=>{if(mode==='color')nzApply()});
-$('#n3ok').onclick=()=>{bakeSos();mode='done';nzMode();showOnly('n4');const t=`Tu vois ? Il n'est plus effrayant du tout. Maintenant, on le rend tout petit et on l'enferme dans un bocal !`;$('#nTxt').textContent=t;say(t)};
+$('#n3ok').onclick=()=>{bakeSos();mode='done';nzMode();showOnly('n4');const t=`Tu vois ? Il n'est plus effrayant du tout. Maintenant, on le rend tout petit et on l'enferme dans un bocal !`;$('#nTxt').textContent=nb(t);say(t)};
 $('#jarIt').onclick=()=>{const img=jarPng();$('#nfit').style.transform='scale(.05) translateY(-500%)';$('#nfit').style.opacity=0;note(1400,0,.2);note(700,.15,.3);note(350,.3,.4);jars.push({n:nName,img,d:Date.now()});saveGame();setTimeout(()=>show('p-atelier'),1600)};
 
 
@@ -1969,7 +1972,7 @@ function clochArrive(){const tok=++mapTok;mapWho('img/pouf.png','Pouf',1);$('#ma
 
 /* la brume déborde du livre et recouvre tout l'écran */
 let bf={on:false};
-function bfSay(src,who,t){$('#bfImg').src=src;$('#bfWho').textContent=who;$('#bfTxt').textContent=t;$('#bfBox').classList.add('on')}
+function bfSay(src,who,t){$('#bfImg').src=src;$('#bfWho').textContent=who;$('#bfTxt').textContent=nb(t);$('#bfBox').classList.add('on')}
 function fogTexWH(g,W,H){const im=g.createImageData(W,H),d=im.data,G=64,rnd=new Float32Array(G*G).map(()=>Math.random()),S=Math.max(W,H)/7;
  const sm=t=>t*t*(3-2*t),vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=sm(x-xi),yf=sm(y-yi),q=(a,b)=>rnd[((b%G+G)%G)*G+((a%G+G)%G)];
   const a=q(xi,yi),b=q(xi+1,yi),c=q(xi,yi+1),e=q(xi+1,yi+1);return a+(b-a)*xf+(c-a)*yf+(a-b-c+e)*xf*yf};
@@ -2155,6 +2158,7 @@ async function photosGet(id){try{const db=await idb();return await new Promise(o
 async function photosSet(L,id){try{const db=await idb();await new Promise(ok=>{const t=db.transaction('photos','readwrite');t.objectStore('photos').put(L,id||books.act||'x');t.oncomplete=ok;t.onerror=ok})}catch(e){}}
 
 /* ---------- les jeux : mémory et puzzle des rêves ---------- */
+const memSet=t=>$('#memInfo').textContent=nb(t),pzSet=t=>$('#pzInfo').textContent=nb(t);
 let memN=6,memA=null,memLock=false,memTurns=0,memFound=0;
 function memImgs(){const L=[['img/sasha.jpg','Sasha',1],['img/pouf.png','Pouf',0]];
  if(done.marcel)L.push(['img/marcel-heureux-tete.jpg','Marcel',1]);if(done.rose)L.push(['img/rose-heureuse-tete.jpg','Mamie Rose',1],['img/plume-tete.jpg','Plume',1]);
@@ -2167,14 +2171,14 @@ function memImgs(){const L=[['img/sasha.jpg','Sasha',1],['img/pouf.png','Pouf',0
 function memNew(){const all=memImgs().sort(()=>Math.random()-.5).slice(0,memN),cards=[...all,...all].sort(()=>Math.random()-.5);memA=null;memLock=false;memTurns=0;memFound=0;
  const g=$('#memG'),cols=memN<=6?(innerWidth<innerHeight?3:4):memN<=8?4:5;g.style.gridTemplateColumns=`repeat(${cols},1fr)`;
  g.innerHTML=cards.map(([src,n,rd,f],i)=>`<button class="mc" data-n="${esc(n)}" aria-label="Carte"><span class="bk"></span><span class="fr"><img class="${rd?'rd':''}" src="${src}" alt="${esc(n)}"${f?` style="filter:${f}"`:''}></span></button>`).join('');
- memSize();$('#memInfo').textContent='Retourne deux cartes pour trouver les paires !'}
+ memSize();memSet('Retourne deux cartes pour trouver les paires !')}
 function memSize(){const g=$('#memG');if(!g.children.length)return;const r=g.getBoundingClientRect(),cols=g.style.gridTemplateColumns.match(/\d+/)[0]|0,rows=Math.ceil(g.children.length/cols),gap=8,
  w=Math.min((r.width-gap*(cols-1))/cols,((r.height-gap*(rows-1))/rows)*3/4);[...g.children].forEach(c=>c.style.width=w+'px')}
 addEventListener('resize',()=>{if(cur&&cur.id==='p-memory')memSize()});
 $('#memG').addEventListener('click',e=>{const c=e.target.closest('.mc');if(!c||memLock||c.classList.contains('up'))return;c.classList.add('up');rustle(.15,.06);
  if(!memA){memA=c;return}const a=memA;memA=null;memTurns++;
  if(a.dataset.n===c.dataset.n){memFound++;setTimeout(()=>{a.classList.add('ok');c.classList.add('ok');chime();const r=c.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,16)},350);
-  $('#memInfo').textContent=memFound===memN?`Bravo ! Toutes les paires en ${memTurns} coups !`:`${c.dataset.n} ! Encore ${memN-memFound} paire${memN-memFound>1?'s':''}…`;if(memFound===memN)setTimeout(fanfare,600)}
+  memSet(memFound===memN?`Bravo ! Toutes les paires en ${memTurns} coups !`:`${c.dataset.n} ! Encore ${memN-memFound} paire${memN-memFound>1?'s':''}…`);if(memFound===memN)setTimeout(fanfare,600)}
  else{memLock=true;setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');memLock=false},950)}});
 $('#memN').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;memN=+b.dataset.n;$$('#memN button').forEach(x=>x.setAttribute('aria-pressed',x===b));memNew()});
 $('#memNew').onclick=memNew;
@@ -2188,7 +2192,7 @@ function pzEdge(g,x0,y0,x1,y1,s,dir){/* trace un bord avec un ergot (dir = 0 pla
  const p=[P(.36,0),P(.32,.16),P(.42,.26),P(.5,.26),P(.58,.26),P(.68,.16),P(.64,0)];
  g.lineTo(...p[0]);g.bezierCurveTo(...P(.40,.06),...p[1],...P(.36,.24));g.bezierCurveTo(...P(.40,.30),...p[3],...p[3]);g.bezierCurveTo(...p[3],...P(.60,.30),...P(.64,.24));g.bezierCurveTo(...p[5],...P(.60,.06),...p[6]);g.lineTo(x1,y1)}
 async function pzNew(){const t=$('#pzT'),bd=$('#pzBoard');t.querySelectorAll('.pzp').forEach(e=>e.remove());const ks=Object.keys(CH).filter(k=>albums[k]);
- if(!ks.length){$('#pzInfo').textContent="Colorie d'abord un rêve : il deviendra un puzzle !";bd.style.setProperty('--g','none');return}
+ if(!ks.length){pzSet("Colorie d'abord un rêve : il deviendra un puzzle !");bd.style.setProperty('--g','none');return}
  if(!pzK||!albums[pzK])pzK=ks[0];const im=await loadImg(albums[pzK]);if(!im)return;bd.style.setProperty('--g',`url(${albums[pzK]})`);
  const T=t.getBoundingClientRect(),B=bd.getBoundingClientRect(),bx=B.left-T.left,by=B.top-T.top,S=B.width/pzN,tb=S*.28,n=pzN;pzDone=0;
  const H=[],V=[];for(let r=0;r<n;r++){H[r]=[];V[r]=[];for(let c=0;c<n;c++){H[r][c]=Math.random()<.5?1:-1;V[r][c]=Math.random()<.5?1:-1}}
@@ -2200,14 +2204,14 @@ async function pzNew(){const t=$('#pzT'),bd=$('#pzBoard');t.querySelectorAll('.p
   cv.dataset.tx=bx+c*S-tb;cv.dataset.ty=by+r*S-tb;
   let x,y;do{x=Math.random()*(T.width-W);y=Math.random()*(T.height-W)}while(x>bx-W*.4&&x<bx+B.width-W*.6&&y>by-W*.4&&y<by+B.height-W*.6&&Math.random()<.85);
   cv.style.left=x+'px';cv.style.top=y+'px';t.appendChild(cv)}
- $('#pzInfo').textContent=`Place les ${n*n} pièces sur le cadre !`}
+ pzSet(`Place les ${n*n} pièces sur le cadre !`)}
 {const t=$('#pzT');let p=null,ox=0,oy=0;
  t.addEventListener('pointerdown',e=>{const c=e.target.closest('.pzp');if(!c||c.classList.contains('set'))return;e.preventDefault();p=c;try{t.setPointerCapture(e.pointerId)}catch(x){}const r=t.getBoundingClientRect();ox=e.clientX-r.left-parseFloat(c.style.left);oy=e.clientY-r.top-parseFloat(c.style.top);c.classList.add('drag');t.appendChild(c)});
  t.addEventListener('pointermove',e=>{if(!p)return;const r=t.getBoundingClientRect();p.style.left=(e.clientX-r.left-ox)+'px';p.style.top=(e.clientY-r.top-oy)+'px'});
  const up=()=>{if(!p)return;const c=p;p=null;c.classList.remove('drag');const dx=parseFloat(c.style.left)-c.dataset.tx,dy=parseFloat(c.style.top)-c.dataset.ty,S=$('#pzBoard').offsetWidth/pzN;
   if(Math.hypot(dx,dy)<S*.3){c.style.left=c.dataset.tx+'px';c.style.top=c.dataset.ty+'px';c.classList.add('set');t.insertBefore(c,t.querySelector('.pzp'));note(660+Math.random()*300,0,.15,.06);pzDone++;
-   if(pzDone===pzN*pzN){$('#pzInfo').textContent='Bravo ! Le rêve est reconstitué !';fanfare();const r=$('#pzBoard').getBoundingClientRect();for(let i=0;i<4;i++)setTimeout(()=>burst(r.left+r.width*Math.random(),r.top+r.height*Math.random(),24),i*180)}
-   else $('#pzInfo').textContent=`Encore ${pzN*pzN-pzDone} pièce${pzN*pzN-pzDone>1?'s':''}…`}};
+   if(pzDone===pzN*pzN){pzSet('Bravo ! Le rêve est reconstitué !');fanfare();const r=$('#pzBoard').getBoundingClientRect();for(let i=0;i<4;i++)setTimeout(()=>burst(r.left+r.width*Math.random(),r.top+r.height*Math.random(),24),i*180)}
+   else pzSet(`Encore ${pzN*pzN-pzDone} pièce${pzN*pzN-pzDone>1?'s':''}…`)}};
  t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)}
 function pzPick(){const ks=Object.keys(CH).filter(k=>albums[k]);$('#pzPick').innerHTML=ks.map(k=>`<button data-k="${k}" aria-pressed="${k===pzK}" aria-label="${esc(CH[k].title)}"><img src="${albums[k]}" alt=""></button>`).join('')}
 $('#pzPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pzK=b.dataset.k;pzPick();chime();pzNew()});
@@ -2260,7 +2264,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-222222';
+const BUILD='2026-12-12-224204';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
