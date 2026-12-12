@@ -604,7 +604,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
           <filter id="mfeath" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
           <filter id="mmist" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
         </defs>
-        <image href="img/village2-gris.jpg" width="1152" height="864"/>
+        <image href="img/village2-gris-c.jpg" width="1152" height="864"/>
         <g id="mapMist" filter="url(#mmist)" pointer-events="none"></g>
         <image class="mcol" id="colAt" href="img/carte/maison.png" x="887" y="327" width="178" height="145"/>
         <image class="mcol" id="colBoul" href="img/carte/boul.png" x="600" y="344" width="169" height="161"/>
@@ -613,6 +613,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
         <image class="mcol" id="colPhar" href="img/carte/phar.png" x="671" y="510" width="238" height="190"/>
         <image class="mcol" id="colHorl" href="img/carte/horl.png" x="396" y="347" width="147" height="161"/>
         <image class="mcol" id="colCloch" href="img/carte/clocher.png" x="795" y="103" width="147" height="177"/>
+        <g id="portail"><image href="img/carte/portail.png" x="438" y="578" width="42" height="46"/></g>
         <circle id="winAt" cx="946" cy="386" r="22" fill="url(#gwin)" class="winglow"/>
         <radialGradient id="gwin"><stop offset="0" stop-color="#fff1b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc85a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient>
         <g id="blds"></g>
@@ -1073,14 +1074,17 @@ const enter={
 };
 
 /* ---------- carte du village ---------- */
-const N={A:[938,476],R1:[866,486],C0:[748,506],C1:[808,474],C2:[812,412],C3:[852,356],C4:[800,312],C:[823,284],B:[686,506],SQR:[640,526],SQT:[570,486],SQL:[498,528],SQB:[572,604],H:[468,508],W1:[438,508],W2:[386,484],BE:[326,448],BW:[236,421],M3:[262,388],M2:[338,366],M1:[376,332],M:[316,300],E1:[440,586],E:[356,640],P1:[646,628],P:[738,668]};
-const EDGES=[['A','R1'],['R1','C1'],['C1','C0'],['C0','SQR'],['SQR','B'],['C1','C2'],['C2','C3'],['C3','C4'],['C4','C'],['SQR','SQT'],['SQT','SQL'],['SQR','SQB'],['SQB','SQL'],['SQL','H'],['H','W1'],['W1','W2'],['W2','BE'],['BE','BW'],['BW','M3'],['M3','M2'],['M2','M1'],['M1','M'],['SQL','E1'],['E1','E'],['SQB','P1'],['P1','P']];
+const N={A:[938,476],R1:[866,486],C0:[748,506],C1:[808,474],C2:[812,412],C3:[852,356],C4:[800,312],C:[823,284],B:[686,506],SQR:[640,526],SQT:[570,486],SQL:[498,528],SQB:[572,604],H:[468,508],W1:[438,508],W2:[386,484],BE:[326,448],BW:[236,421],M3:[262,388],M2:[338,366],M1:[376,332],M:[316,300],GO:[494,572],GC:[459,601],GI:[428,624],E:[358,642],P1:[646,628],P:[738,668]};
+const EDGES=[['A','R1'],['R1','C1'],['C1','C0'],['C0','SQR'],['SQR','B'],['C1','C2'],['C2','C3'],['C3','C4'],['C4','C'],['SQR','SQT'],['SQT','SQL'],['SQR','SQB'],['SQB','SQL'],['SQL','H'],['H','W1'],['W1','W2'],['W2','BE'],['BE','BW'],['BW','M3'],['M3','M2'],['M2','M1'],['M1','M'],['SQL','GO'],['GO','GC'],['GC','GI'],['GI','E'],['SQB','P1'],['P1','P']];
 const HIDDEN=new Set();
 const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[888,318,176,166],s:[975,322]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[600,342,176,166],s:[690,338]},pharmacie:{node:'P',name:'La pharmacie',get open(){return done.compas},z:[680,512,222,190],s:[790,506]},ecole:{node:'E',name:"L'école",get open(){return done.rose},z:[214,456,190,196],s:[312,450]},clocher:{node:'C',name:'Le vieux clocher',z:[792,96,156,190],s:[852,92]},moulin:{node:'M',name:'Le moulin',get open(){return done.marcel},z:[232,94,160,210],s:[312,92]},horloger:{node:'H',name:"L'horlogerie",get open(){return done.camomille},z:[394,346,152,164],s:[470,342]},fontaine:{node:'SQB',name:'La fontaine',z:[496,476,150,100],s:null}};
 function renderMap(){$('#colBoul').style.opacity=done.marcel?1:0;$('#colMoul').style.opacity=done.rose?1:0;$('#colEcole').style.opacity=done.compas?1:0;$('#colPhar').style.opacity=done.camomille?1:0;$('#colHorl').style.opacity=done.horloger?1:0;$('#colCloch').style.opacity=done.clocher?1:0;mapMist();const mis=!done.marcel?'boulangerie':!done.rose?'moulin':!done.compas?'ecole':!done.camomille?'pharmacie':!done.horloger?'horloger':'';$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign${k===mis?' mission':''}"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
 function mapMist(){const g=$('#mapMist');if(!g)return;const n=['marcel','rose','compas','camomille','horloger'].filter(k=>done[k]).length;
  const B=[[860,250,150,60],[760,330,130,50],[650,420,170,55],[520,470,150,50],[420,560,180,60],[600,640,190,60],[300,420,150,50],[850,470,150,55],[260,250,140,50],[980,560,160,55],[160,640,170,55],[720,760,200,60]];
  const keep=Math.round(B.length*(1-n/6));g.innerHTML=B.slice(0,keep).map(([x,y,rx,ry],i)=>`<ellipse class="mm" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#dfe4ea" style="--d:${14+i%5*3}s;--l:-${i*2.3}s"/>`).join('')+`<path d="M868 150 C 900 210, 820 260, 760 330 S 640 430, 560 470" fill="none" stroke="#e8ecf0" stroke-width="46" stroke-linecap="round" opacity=".5"/>`}
+let gateS=1;const gateClose=()=>{const f=()=>{if(walking)return;gateStep(.016);if(gateS<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+function gateStep(dt){const d=Math.hypot(sx-N.GC[0],sy-N.GC[1]),want=walking&&d<75?.16:1;const ps=gateS;gateS+=(want-gateS)*Math.min(1,dt*7);if(Math.abs(gateS-want)<.01)gateS=want;
+ if(ps!==gateS){$('#portail').setAttribute('transform',`translate(444 0) scale(${gateS} 1) skewY(${(1-gateS)*-18}) translate(-444 0)`);if((ps===1&&gateS<1)||(ps>.2&&gateS<=.2&&want<1))note(150,0,.12,.05)}}
 let at='A',walking=false,sx=N.A[0],sy=N.A[1],face=1;
 const scaleAt=y=>Math.max(.42,Math.min(1,.62+(y-480)*.0014));
 function placeWalker(bob=0){const ks=document.getElementById('kidS');if(ks&&kid.photo){ks.setAttribute('transform',`translate(${-face*46} ${4-Math.abs(Math.cos(bob/7*1.57))*5})`);$('#kidB').setAttribute('transform',`scale(${face} 1)`)}$('#walker').setAttribute('transform',`translate(${sx} ${sy}) scale(${scaleAt(sy)})`);$('#wsprite').setAttribute('transform',`translate(0 ${-Math.abs(bob)}) scale(${face} 1)`)}
@@ -1089,8 +1093,8 @@ function walkTo(key){if(walking)return;const p=PLACES[key],r=route(at,p.node);if
  walking=true;$('#mapAct').innerHTML='';const pts=r.map(n=>N[n]);let i=1,last=performance.now(),step=0;const wk=$('#walker');wk.style.transition='opacity .35s';
  const tick=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const hid=i<pts.length&&HIDDEN.has(r[i-1]+'>'+r[i]);wk.style.opacity=hid?0:1;let move=(hid?260:210*scaleAt(sy))*dt;
   while(move>0&&i<pts.length){const [tx,ty]=pts[i],dx=tx-sx,dy=ty-sy,d=Math.hypot(dx,dy);if(Math.abs(dx)>1)face=dx<0?-1:1;if(d<=move){sx=tx;sy=ty;move-=d;i++}else{sx+=dx/d*move;sy+=dy/d*move;move=0}}
-  const ps=step;step+=dt*9;placeWalker(Math.sin(step)*7);if(Math.floor(step/Math.PI)!==Math.floor(ps/Math.PI))note(180+Math.random()*30,0,.08,.05);
-  if(i<pts.length)requestAnimationFrame(tick);else{walking=false;at=p.node;placeWalker(0);arrive(key)}};
+  gateStep(dt);const ps=step;step+=dt*9;placeWalker(Math.sin(step)*7);if(Math.floor(step/Math.PI)!==Math.floor(ps/Math.PI))note(180+Math.random()*30,0,.08,.05);
+  if(i<pts.length)requestAnimationFrame(tick);else{walking=false;at=p.node;placeWalker(0);gateClose();arrive(key)}};
  requestAnimationFrame(tick)}
 function arrive(key){const p=PLACES[key];let t='',act='';const ring=$('#ringFx');ring.style.opacity=1;setTimeout(()=>ring.style.opacity=0,1600);
  if(key==='atelier'){t=`Ma maison ! Mon atelier est tout en haut, sous le toit. C'est là qu'on enferme les cauchemars dans des bocaux !`;act=`<button class="btn" data-go="p-atelier">Monter à l'atelier</button>`}
@@ -1610,11 +1614,11 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-093641';
+const BUILD='2026-12-12-095237';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
-  const A=["./", "index.html", "manifest.webmanifest", "img/ailes.png", "img/atelier.jpg", "img/bocal.jpg", "img/bocal.png", "img/horlogerie.jpg", "img/horloger-triste.jpg", "img/horloger-heureux.jpg", "img/horloger-heureux-tete.jpg", "img/reve-horloger.jpg", "img/village2.jpg", "img/village2-gris.jpg", "img/carte/maison.png", "img/carte/boul.png", "img/carte/moulin.png", "img/carte/ecole.png", "img/carte/phar.png", "img/carte/horl.png", "img/carte/clocher.png", "img/page-gauche.png", "img/pharmacie.jpg", "img/camomille-triste.jpg", "img/camomille-heureuse.jpg", "img/camomille-heureuse-tete.jpg", "img/reve-camomille.jpg", "img/boul-couleur.png", "img/boulangerie.jpg", "img/bureau.jpg", "img/chambre.jpg", "img/couverture.jpg", "img/fermoir.png", "img/marcel-heureux-tete.jpg", "img/marcel-heureux.jpg", "img/marcel-triste.jpg", "img/moulin-couleur.png", "img/moulin.jpg", "img/plume-tete.jpg", "img/pot-brun.png", "img/pot.jpg", "img/pot.png", "img/pouf-dort.jpg", "img/pouf-dort.png", "img/pouf.jpg", "img/pouf.png", "img/reve-marcel.jpg", "img/reve-rose.jpg", "img/rose-heureuse-tete.jpg", "img/rose-heureuse.jpg", "img/rose-triste.jpg", "img/sasha-mini.png", "img/sasha.jpg", "img/titre.jpg", "img/village.jpg"];Promise.all(A.map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())}).catch(()=>{})}catch(e){}})();
+  const A=["./", "index.html", "manifest.webmanifest", "img/ailes.png", "img/atelier.jpg", "img/bocal.jpg", "img/bocal.png", "img/village2-gris-c.jpg", "img/carte/portail.png", "img/horlogerie.jpg", "img/horloger-triste.jpg", "img/horloger-heureux.jpg", "img/horloger-heureux-tete.jpg", "img/reve-horloger.jpg", "img/village2.jpg", "img/village2-gris.jpg", "img/carte/maison.png", "img/carte/boul.png", "img/carte/moulin.png", "img/carte/ecole.png", "img/carte/phar.png", "img/carte/horl.png", "img/carte/clocher.png", "img/page-gauche.png", "img/pharmacie.jpg", "img/camomille-triste.jpg", "img/camomille-heureuse.jpg", "img/camomille-heureuse-tete.jpg", "img/reve-camomille.jpg", "img/boul-couleur.png", "img/boulangerie.jpg", "img/bureau.jpg", "img/chambre.jpg", "img/couverture.jpg", "img/fermoir.png", "img/marcel-heureux-tete.jpg", "img/marcel-heureux.jpg", "img/marcel-triste.jpg", "img/moulin-couleur.png", "img/moulin.jpg", "img/plume-tete.jpg", "img/pot-brun.png", "img/pot.jpg", "img/pot.png", "img/pouf-dort.jpg", "img/pouf-dort.png", "img/pouf.jpg", "img/pouf.png", "img/reve-marcel.jpg", "img/reve-rose.jpg", "img/rose-heureuse-tete.jpg", "img/rose-heureuse.jpg", "img/rose-triste.jpg", "img/sasha-mini.png", "img/sasha.jpg", "img/titre.jpg", "img/village.jpg"];Promise.all(A.map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload())}).catch(()=>{})}catch(e){}})();
 </script>
 <script>/* hors ligne : garde une copie de l'appli sur l'appareil (pas dans l'appli Android, qui a déjà tout) */
 try{const nat=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();if(!nat&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
