@@ -148,6 +148,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .page.on.fresh .ill>img,.page.on.fresh .ill>.breath>img{animation:drawIn 1.8s ease-out both}
 @keyframes drawIn{0%{opacity:0;filter:sepia(.18) saturate(.95) brightness(1.35) blur(5px)}60%{opacity:1;filter:sepia(.18) saturate(1.1) brightness(1.12) blur(0)}100%{opacity:1;filter:sepia(.18) saturate(.95)}}
 .page.on.fresh .ill>.fit>:is(img,canvas,svg,#zoomer,#stkL){animation:fadeIn 1.4s ease-out both}
+.page.on.fresh .ill>.fit>#poufPop{animation:none}.page.on.fresh .ill>.atl.night>img:first-of-type{animation-name:fadeInO}@keyframes fadeInO{from{opacity:0}to{opacity:1}}
 @keyframes fadeIn{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
 .page.on.fresh .txt>*,.page.on.fresh h2,.page.on.fresh .sub{-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent 60%);mask-image:linear-gradient(90deg,#000 40%,transparent 60%);-webkit-mask-size:300% 100%;mask-size:300% 100%;animation:ink 1.6s ease-out both}
 .page.on.fresh .txt>*:nth-child(2){animation-delay:.35s}.page.on.fresh .txt>*:nth-child(3){animation-delay:.7s}.page.on.fresh .txt>*:nth-child(n+4){animation-delay:1s}
@@ -1446,11 +1447,14 @@ function renderAtelier(){const f=$('#atFit');f.querySelectorAll('.plank,.trs,.fr
  h+=`<button class="hot" style="${atPct(755,355)};width:${130/1152*100}%;height:${90/864*100}%" data-h="lampe" aria-label="Allumer ou éteindre la lampe"></button>`;
  h+=`<img id="poufPop" src="img/pouf.png" alt=""><div id="poufSay"></div>`;
  f.insertAdjacentHTML('beforeend',h)}
-let poufT=null;
+let poufT=null,poufI=null,poufTok=0;
 function poufHint(){const t=!done.marcel?`Bâââille… Tu sais quoi ? Marcel, le boulanger, avait l'air tout triste ce matin. Il faudrait aller le voir !`:!done.rose?`Mmmh… J'ai rêvé que le moulin de Mamie Rose ne tournait plus. Va voir sur la colline !`:!done.compas?`Rrr… Monsieur Compas, le maître d'école, a perdu toutes ses leçons. Tu devrais aller à l'école !`:!done.camomille?`Mmmh… Ça ne sent plus la lavande dans le village. Madame Camomille, la pharmacienne, a sûrement besoin de toi !`:!done.horloger?`Tic… tac… Tu entends ? Non, tu n'entends rien : toutes les pendules du village se sont arrêtées ! Monsieur Tic-Tac, l'horloger, doit être bien triste.`:!done.horloger?`Psst… La Brume Grise sort du vieux clocher. Mais avant d'y aller, il faudra sauver encore d'autres rêves…`:!done.clocher?CL.c1:CL.c14;
- const pp=$('#poufPop'),ps=$('#poufSay');ps.textContent=t;if(VTXT[t])narrate(VTXT[t]);pp.classList.add('on');ps.classList.add('on');note(880,0,.15,.06);note(1320,.12,.2,.05);clearTimeout(poufT);poufT=setTimeout(()=>{pp.classList.remove('on');ps.classList.remove('on')},6500)}
+ const pp=$('#poufPop'),ps=$('#poufSay'),k=VTXT[t],tok=++poufTok;ps.textContent=t;pp.classList.add('on');ps.classList.add('on');note(880,0,.15,.06);note(1320,.12,.2,.05);clearTimeout(poufT);
+ const down=()=>{if(tok!==poufTok)return;removeEventListener('voix',onV);clearInterval(poufI);pp.classList.remove('on');ps.classList.remove('on')};let heard=false;const onV=e=>{if(e.detail===k)heard=true};
+ clearInterval(poufI);if(k){addEventListener('voix',onV);narrate(k);let w=0;poufI=setInterval(()=>{if(tok!==poufTok||!$('#p-atelier').classList.contains('on')){down();return}w+=200;if(heard&&!vSrc){clearInterval(poufI);poufT=setTimeout(down,700)}else if(!heard&&w>1600){clearInterval(poufI);poufT=setTimeout(down,Math.max(4000,t.length*65))}},200)}
+ else poufT=setTimeout(down,Math.max(4000,t.length*65))}
 $('#atFit').addEventListener('click',e=>{const b=e.target.closest('.hot');if(!b)return;const k=b.dataset.h;
- if(k==='pouf')poufHint();else if(k==='lampe'){const n=$('#atFit').classList.toggle('night');note(n?440:660,0,.12,.06);note(n?330:880,.1,.15,.05)}});
+ if(k==='pouf')poufHint();else if(k==='lampe'){const n=$('#atFit').classList.toggle('night');saveGame();note(n?440:660,0,.12,.06);note(n?330:880,.1,.15,.05)}});
 
 /* ---------- fermer l'application ---------- */
 $('#quit').onclick=()=>{try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&A.exitApp){A.exitApp();return}}catch(e){}
@@ -1793,18 +1797,18 @@ $('#post').addEventListener('click',e=>{if(e.target.id==='poX'||parseFloat($('#p
 const SAVE='dreamcolor-save-v1';let saved=null;
 function resumeOf(id){const m=({'p-garde':saved&&saved.page,'p-diplome':'p-album','p-dream':ch==='clocher'?'p-aveu':ch==='horloger'?'p-horlogerie':ch==='camomille'?'p-pharmacie':ch==='compas'?'p-ecole':ch==='rose'?'p-moulin':'p-matin','p-win':ch==='clocher'?'p-retour':'p-breath','p-night':'p-atelier'});return id in m?m[id]:id}
 function saveGame(){if(!cur)return;const page=resumeOf(cur.id);if(!page)return;
- const data={name,done,ch,at,page,albums,friends,kid,mix:pots.filter(p=>p.mix).map(p=>p.n),pots:pots.filter(p=>p.special).map(p=>p.n),jars:jars.slice(-20)};saved=data;
+ const data={name,done,ch,at,page,night:$('#atFit').classList.contains('night'),albums,friends,kid,mix:pots.filter(p=>p.mix).map(p=>p.n),pots:pots.filter(p=>p.special).map(p=>p.n),jars:jars.slice(-20)};saved=data;
  try{localStorage.setItem(SAVE,JSON.stringify(data))}catch(e){try{data.jars=jars.slice(-6);localStorage.setItem(SAVE,JSON.stringify(data))}catch(e2){}}}
 try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.page){saved=d;name=d.name||name;Object.assign(done,d.done||{});ch=d.ch||ch;
  if(d.at&&N[d.at]){at=d.at;[sx,sy]=N[at]}
  (d.pots||[]).forEach(n=>{const sp=[special,specialRose,specialCompas,specialCamo,specialHorl].find(p=>p.n===n);if(sp&&!pots.includes(sp))pots.push(sp)});
- (d.jars||[]).forEach(j=>jars.push(j));(d.friends||[]).forEach(f=>friends.push(f));const mx=d.mix||[];potBaseP.then(()=>{mx.forEach(n=>{const r=RECIPES.find(x=>x[2]===n);r&&addMixPot(r[2],r[3])});cur&&cur.id==='p-atelier'&&enter['p-atelier']()});Object.assign(albums,d.albums||{});Object.assign(kid,d.kid||{})}}catch(e){}
+ (d.jars||[]).forEach(j=>jars.push(j));(d.friends||[]).forEach(f=>friends.push(f));const mx=d.mix||[];potBaseP.then(()=>{mx.forEach(n=>{const r=RECIPES.find(x=>x[2]===n);r&&addMixPot(r[2],r[3])});cur&&cur.id==='p-atelier'&&enter['p-atelier']()});Object.assign(albums,d.albums||{});if(d.night)$('#atFit').classList.add('night');Object.assign(kid,d.kid||{})}}catch(e){}
 try{kidSync()}catch(e){}
 }
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-125623';
+const BUILD='2026-12-12-135951';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
