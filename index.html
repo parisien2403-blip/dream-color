@@ -915,7 +915,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
     <div class="txt">
       <p class="big" id="breathTxt">Inspire…</p>
       <p class="sub">Quand Pouf gonfle, tu inspires. Quand il dégonfle, tu souffles.</p>
-      <div class="row"><button class="btn" data-go="p-map">Le matin, au village…</button></div>
+      <div class="row"><button class="btn alt" id="sleepBtn">Fermer le livre et dormir</button><button class="btn" data-go="p-map">Le matin, au village…</button></div>
     </div>
     <p class="pnum">— 6 —</p>
   </section>
@@ -1026,6 +1026,8 @@ async function startTracks(){const a=audio();if(!a)return;if(!master){master=a.c
   if(!t.buf&&t.ab&&!t.decoding){t.decoding=true;try{t.buf=await a.decodeAudioData(t.ab.slice(0))}catch(e){}}
   if(t.buf&&!t.src){t.src=a.createBufferSource();t.src.buffer=t.buf;t.src.loop=true;t.src.connect(t.gain);t.src.start()}}}
 function playTrack(name){if(!TRACKS[name]||name===curTrack)return;curTrack=name;const a=audio();if(!a)return;
+ /* la berceuse repart toujours du début */
+ if(name==='berceuse'){const t=TRACKS.berceuse;if(t.buf&&t.gain){try{t.src&&t.src.stop()}catch(e){}t.src=a.createBufferSource();t.src.buffer=t.buf;t.src.loop=true;t.src.connect(t.gain);t.gain.gain.cancelScheduledValues(a.currentTime);t.gain.gain.setValueAtTime(0,a.currentTime);t.src.start()}}
  for(const [k,t] of Object.entries(TRACKS))if(t.gain){t.gain.gain.cancelScheduledValues(a.currentTime);t.gain.gain.setTargetAtTime(k===name?1:0,a.currentTime,.7)}}
 async function setMusic(on){music=on;$('#tMusic').setAttribute('aria-pressed',on);const a=audio();if(!a)return;await startTracks();
  master.gain.cancelScheduledValues(a.currentTime);master.gain.setTargetAtTime(on?MUSIC_VOL:0,a.currentTime,on?.9:.35)}
@@ -1119,6 +1121,7 @@ $('#resetBtn').onclick=()=>{if(!$('#resetBtn').classList.contains('sure')){reset
 $('#opt').addEventListener('click',e=>{if(e.target.id==='opt')$('#opt').classList.remove('on')});
 let bookState='open';
 const kOpen=()=>Math.max(innerWidth/(522*base),innerHeight/(667*base))*1.04;
+$('#sleepBtn').onclick=()=>{stopVoice();clearInterval(bt);closeTheBook()};
 $('#closeBook').onclick=()=>{$('#opt').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}closeTheBook()};
 function closeTheBook(){bookState='closing';$('#caption').classList.remove('on');const c=$('#cine');c.style.display='block';$('#skip').style.display='none';fitScene();
  $('#layA').style.opacity=0;$('#layB').style.transition='none';$('#layB').style.opacity=1;$('#layB').style.filter='none';$('#cover').classList.add('open');$('#clasp').classList.add('off');look(569,438,kOpen(),0);
@@ -2077,7 +2080,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-172906';
+const BUILD='2026-12-12-173755';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
