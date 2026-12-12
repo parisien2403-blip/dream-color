@@ -180,7 +180,6 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
   <h2>Options</h2>
     <button class="tg" id="tMusic" aria-pressed="true">Musique <b></b></button>
   <button class="tg" id="tFull" aria-pressed="false">Plein écran <b></b></button>
-  <button class="btn alt" id="genOpt" style="align-self:center">Voir le générique</button>
   <button class="btn alt" id="parOpt" style="align-self:center">Espace parents</button>
   <button class="danger" id="resetBtn">Recommencer l'histoire</button>
   <p class="conf" id="resetConf">Le prénom, les rêves réparés, les pots gagnés et tous les cauchemars seront effacés. Touche encore pour confirmer.</p>
@@ -324,6 +323,10 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .kidfig>img.b{position:absolute;left:0;bottom:0;width:100%}
 .kidfig>img.f{position:absolute;left:22%;top:0;width:56%;aspect-ratio:160/200}
 .blst{display:flex;flex-direction:column;gap:8px}
+.lvr{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid #d8c59c;border-radius:10px;background:#fffaf0;font:18px "Patrick Hand",cursive;color:#3b2a1a}
+.lvr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lvr small{color:#8a5a12}
+.lvr button{flex:0 0 auto;border:1px solid #b23a2a;border-radius:99px;background:none;color:#b23a2a;font:16px "Patrick Hand",cursive;padding:4px 12px;cursor:pointer}
+.lvr button.sure{background:#b23a2a;color:#fff}
 .bit{display:flex;gap:10px;align-items:center;padding:6px;border-radius:10px;background:#fffaf099}
 .bit img{width:70px;height:50px;object-fit:contain;background:#fff;border-radius:6px;flex:0 0 auto}
 .bit b{font-weight:400;color:#5a2f0c}.bit span{display:block;font-size:15px;color:#7a6040}
@@ -437,6 +440,8 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
     <div id="kidSlotPar"></div>
     <h3>Ses cauchemars</h3>
     <div class="blst" id="bilan"></div>
+    <h3>Les livres des enfants</h3>
+    <div class="blst" id="livresPar"></div>
     <h3>Confidentialité</h3>
     <p class="note2">Dream Color ne collecte aucune donnée : pas de compte, pas de publicité, pas de suivi. Les dessins, le prénom et la photo restent sur cet appareil.</p>
     <div class="row"><button class="btn alt" id="privBtn">Lire la politique de confidentialité</button></div>
@@ -875,7 +880,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
     <h2>Mon diplôme</h2><span class="orn"></span>
     <div class="ill"><div class="fit" data-ar="1.40625"><canvas id="dipC" width="900" height="640" aria-label="Diplôme de Gardien des Rêves"></canvas></div></div>
     <div class="txt">
-      <div class="row"><button class="btn" id="dipSave">Garder l'image</button><button class="btn alt" id="genGo">Voir le générique</button><button class="btn alt" data-go="p-album">Retour</button></div>
+      <div class="row"><button class="btn" id="dipSave">Garder l'image</button><button class="btn alt" data-go="p-album">Retour</button></div>
     </div>
   </section>
 
@@ -1557,7 +1562,7 @@ function parGate(){const a=3+(Math.random()*7|0),b=4+(Math.random()*6|0),r=a*b,o
 function kidEdTo(slot){const e=$('#kidEd')||document.getElementById('kidEdBox');slot.appendChild(e)}
 let gateCb=null;
 function openPar(cb){gateCb=typeof cb==='function'?cb:null;$('#opt').classList.remove('on');$('#parGate').style.display='';$('#parIn').style.display='none';$('#gTitle').textContent=gateCb?'Question pour les parents':'Espace parents';parGate();$('#par').classList.add('on')}
-$('#gA').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v===$('#gA').dataset.r){if(gateCb){const f=gateCb;gateCb=null;$('#par').classList.remove('on');f();return}$('#parGate').style.display='none';$('#parIn').style.display='flex';kidEdTo($('#kidSlotPar'));phEnd();kidSync();renderBilan()}else{parGate()}};
+$('#gA').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v===$('#gA').dataset.r){if(gateCb){const f=gateCb;gateCb=null;$('#par').classList.remove('on');f();return}$('#parGate').style.display='none';$('#parIn').style.display='flex';kidEdTo($('#kidSlotPar'));phEnd();kidSync();renderBilan();renderLivresPar()}else{parGate()}};
 $('#privBtn').onclick=()=>{$('#privF').src='confidentialite.html';$('#priv').classList.add('on')};$('#privClose').onclick=()=>$('#priv').classList.remove('on');
 $('#parClose').onclick=()=>{$('#par').classList.remove('on');phEnd();const pm=$('#p-moi .txt'),r=pm.querySelector('.note2.small');pm.insertBefore($('#kidEd'),r)};
 $('#kidG').onclick=e=>{const b=e.target.closest('button');if(!b)return;kid.g=b.dataset.g;kidSync();saveGame()};
@@ -1693,7 +1698,7 @@ function genEndCard(){genFly(false);const e=$('#genEnd'),fin=done.clocher;$('#ge
  const wait=()=>{if(!$('#gen').classList.contains('on'))return;if(vSrc){genEndT=setTimeout(wait,300);return}if(fin)postCredits();else closeGen()};
  genEndT=setTimeout(wait,fin?6500:5000)}
 function closeGen(toRoom){genFly(false);genAnim&&genAnim.cancel();genAnim=null;if(poOn){poOn=false;poT.forEach(clearTimeout);poT=[];stopVoice();$('#post').classList.remove('on');$('#post').style.opacity=0}$('#gen').classList.remove('on');clearTimeout(genEndT);$('#genEnd').classList.remove('on');if(toRoom||finPending){finPending=false;backToRoom();return}cur&&playTrack(trackFor(cur.id))}
-$('#genX').onclick=closeGen;$('#parOpt').onclick=openPar;$('#genGo').onclick=openGen;$('#genOpt').onclick=()=>{$('#opt').classList.remove('on');openGen()};
+$('#genX').onclick=closeGen;$('#parOpt').onclick=openPar;
 
 /* ---------- chapitre final : le vieux clocher ---------- */
 const CL={c1:`Le clocher ? Oh… il est tard, tu sais. On pourrait plutôt aller dormir, non ? Ou… ou retourner voir Marcel ?`,
@@ -1867,6 +1872,15 @@ function openBookOf(id){const d=id===books.act&&saved?saved:readBook(id);if(id!=
  $('#book').classList.add('ribs-on');show(d&&d.page&&d.page!=='p-garde'?d.page:'p-moi')}
 function newBook(n){const id='k'+Date.now().toString(36);applySave(null);name=n;books.ids.push(id);books.act=id;SAVE=keyOf(id);saveBooks();$('#book').classList.add('ribs-on');show('p-moi')}
 $('#slotList').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;if(b.id==='slotNew'){renderSlots(true);return}openBookOf(b.dataset.b)});
+function renderLivresPar(){const el=$('#livresPar');if(!el)return;
+ el.innerHTML=books.ids.length?books.ids.map(id=>{const d=readBook(id)||{},n=d.name&&d.name!=='apprenti'?d.name:'Apprenti',nb=Object.values(d.done||{}).filter(Boolean).length;
+  return `<div class="lvr"><span>${esc(n)} <small>· ${nb>=6?'livre terminé':nb+(nb>1?' rêves':' rêve')+' sur 6'}</small></span><button data-del="${id}">Supprimer ce livre</button></div>`}).join(''):'<p class="note2">Aucun livre pour l\'instant.</p>'}
+let livT=null;
+$('#livresPar').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(!b)return;
+ if(!b.classList.contains('sure')){$$('#livresPar button.sure').forEach(x=>{x.classList.remove('sure');x.textContent='Supprimer ce livre'});b.classList.add('sure');b.textContent='Oui, supprimer';clearTimeout(livT);livT=setTimeout(()=>{b.classList.remove('sure');b.textContent='Supprimer ce livre'},5000);return}
+ const id=b.dataset.del;try{localStorage.removeItem(keyOf(id))}catch(x){}books.ids=books.ids.filter(x=>x!==id);
+ if(books.act===id){books.act=null;SAVE=null;applySave(null);saveBooks();$('#par').classList.remove('on');show('p-garde');return}
+ saveBooks();renderLivresPar()});
 $('#slotBack').onclick=()=>{window.kbHide&&kbHide();renderSlots(false)};
 function resumeOf(id){const m=({'p-garde':saved&&saved.page,'p-diplome':'p-album','p-dream':ch==='clocher'?'p-aveu':ch==='horloger'?'p-horlogerie':ch==='camomille'?'p-pharmacie':ch==='compas'?'p-ecole':ch==='rose'?'p-moulin':'p-matin','p-win':ch==='clocher'?'p-retour':'p-breath','p-night':'p-atelier'});return id in m?m[id]:id}
 function saveGame(){if(!cur||!SAVE)return;const page=resumeOf(cur.id);if(!page)return;
@@ -1878,7 +1892,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-152612';
+const BUILD='2026-12-12-153305';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
