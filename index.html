@@ -148,7 +148,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .page.on.fresh .ill>img,.page.on.fresh .ill>.breath>img{animation:drawIn 1.8s ease-out both}
 @keyframes drawIn{0%{opacity:0;filter:sepia(.18) saturate(.95) brightness(1.35) blur(5px)}60%{opacity:1;filter:sepia(.18) saturate(1.1) brightness(1.12) blur(0)}100%{opacity:1;filter:sepia(.18) saturate(.95)}}
 .page.on.fresh .ill>.fit>:is(img,canvas,svg,#zoomer,#stkL){animation:fadeIn 1.4s ease-out both}
-.page.on.fresh .ill>.fit>#poufPop{animation:none}.page.on.fresh .ill>.atl.night>img:first-of-type{animation-name:fadeInO}@keyframes fadeInO{from{opacity:0}to{opacity:1}}
+.page.on.fresh .ill>.fit>#poufPop{animation:none}.page.on.fresh .ill>#atFit.night>img:first-of-type{animation-name:fadeInO}@keyframes fadeInO{from{opacity:0}to{opacity:1}}
 @keyframes fadeIn{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
 .page.on.fresh .txt>*,.page.on.fresh h2,.page.on.fresh .sub{-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent 60%);mask-image:linear-gradient(90deg,#000 40%,transparent 60%);-webkit-mask-size:300% 100%;mask-size:300% 100%;animation:ink 1.6s ease-out both}
 .page.on.fresh .txt>*:nth-child(2){animation-delay:.35s}.page.on.fresh .txt>*:nth-child(3){animation-delay:.7s}.page.on.fresh .txt>*:nth-child(n+4){animation-delay:1s}
@@ -1893,7 +1893,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-161237';
+const BUILD='2026-12-12-161507';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
