@@ -77,7 +77,7 @@ button{font:inherit}
 #cine{position:fixed;inset:0;z-index:40;background:#000;overflow:hidden;display:none}
 #cine.on{display:block}
 .scene{position:absolute;left:0;top:0;width:1152px;height:864px;transform-origin:0 0}
-.cam{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.cam{position:absolute;inset:0;transform-origin:0 0}.layer>img{width:1152px;height:864px}
 .layer{position:absolute;inset:0;transition:opacity 1.2s ease}
 .layer>img{position:absolute;inset:0;width:100%;height:100%}
 #layB{opacity:0;perspective:1600px;perspective-origin:569px 438px}
@@ -534,6 +534,16 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 
   <style>
   .exl{text-align:center}
+  .slots{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.6vmin,14px);margin-top:8px}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:3px;width:clamp(92px,15vmin,130px);padding:8px 6px 7px;border:2px solid #c8902a;border-radius:14px;background:#fffaf0;box-shadow:0 3px 8px #5a3a1a33;cursor:pointer;font:clamp(16px,2.6vmin,21px)/1.1 "Patrick Hand",cursive;color:#3b2a1a}
+  .slot:active{transform:scale(.97)}
+  .slot .av{width:clamp(48px,8vmin,66px);height:clamp(48px,8vmin,66px);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--c,#f0c75e);color:#fffaf0;font:700 clamp(24px,4vmin,34px) "Cinzel Decorative",serif;box-shadow:inset 0 0 0 2px #fffaf0,0 0 0 2px #c8902a}
+  .slot .av img{width:100%;height:100%;object-fit:cover}
+  .slot b{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .slot small{font-size:.78em;color:#8a5a12}
+  .slot.new{border-style:dashed;background:transparent;box-shadow:none;justify-content:center}
+  .slot.new b{white-space:normal;text-align:center;line-height:1.05}
+  .slot.new .av{background:transparent;color:#c8902a;box-shadow:inset 0 0 0 2px #c8902a}
   .exl label{display:block;font:700 .9em "Cinzel Decorative",serif;color:#8a5a12}
   .exl input:focus{outline:none;border-bottom:3px solid #c8902a;box-shadow:0 6px 10px -8px #c8902a}
   .exl input{width:80%;text-align:center;font:clamp(24px,3.6vmin,32px) "Patrick Hand",cursive;color:#1a1410;background:transparent;border:0;border-bottom:2px dotted #8a6a3a;padding:4px;min-height:48px}
@@ -547,9 +557,13 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
     <p class="sub tsub">Les aventures de Sasha, Gardien des Rêves</p>
     <span class="orn"></span>
     <div class="ill"><img src="img/titre.jpg" alt="Sasha sur son nuage Pouf colorie le village avec un arc-en-ciel"></div>
+    <div class="txt" id="gSlots" style="display:none">
+      <p class="lbl">Qui lit le livre ce soir ?</p>
+      <div class="slots" id="slotList"></div>
+    </div>
     <form class="txt" id="fName">
       <div class="exl"><label for="name">Ce livre appartient à</label><input id="name" maxlength="16" autocomplete="off" placeholder="ton prénom" readonly inputmode="none"></div>
-      <div class="row"><button class="btn" type="submit" id="startBtn">Commencer l'histoire</button></div>
+      <div class="row"><button class="btn alt" type="button" id="slotBack" style="display:none">Retour</button><button class="btn" type="submit" id="startBtn">Commencer l'histoire</button></div>
     </form>
   </section>
 
@@ -1016,8 +1030,8 @@ function homography(w,h,q){const src=[[0,0],[w,0],[w,h],[0,h]],A=[],B=[];for(let
 $('#optRib').onclick=e=>{e.stopPropagation();$('#opt').classList.add('on')};
 $('#optClose').onclick=()=>{$('#opt').classList.remove('on');resetArm(false)};
 let resetT=null;
-function resetArm(on){const b=$('#resetBtn');b.classList.toggle('sure',on);b.textContent=on?'Oui, tout effacer':"Recommencer l'histoire";$('#resetConf').classList.toggle('on',on);clearTimeout(resetT);if(on)resetT=setTimeout(()=>resetArm(false),6000)}
-$('#resetBtn').onclick=()=>{if(!$('#resetBtn').classList.contains('sure')){resetArm(true);return}resetArm(false);openPar(()=>{try{localStorage.removeItem('dreamcolor-save-v1')}catch(e){}location.reload()})};
+function resetArm(on){const b=$('#resetBtn');b.classList.toggle('sure',on);b.textContent=on?'Oui, tout effacer':"Recommencer l'histoire";$('#resetConf').textContent=`Les rêves réparés, les pots gagnés, les dessins et les cauchemars ${name&&name!=='apprenti'?'de '+name:'de ce livre'} seront effacés. Les livres des autres enfants ne bougent pas. Touche encore pour confirmer.`;$('#resetConf').classList.toggle('on',on);clearTimeout(resetT);if(on)resetT=setTimeout(()=>resetArm(false),6000)}
+$('#resetBtn').onclick=()=>{if(!$('#resetBtn').classList.contains('sure')){resetArm(true);return}resetArm(false);openPar(()=>{try{if(SAVE)localStorage.setItem(SAVE,JSON.stringify({name,kid,page:'p-moi'}))}catch(e){}location.reload()})};
 $('#opt').addEventListener('click',e=>{if(e.target.id==='opt')$('#opt').classList.remove('on')});
 let bookState='open';
 const kOpen=()=>Math.max(innerWidth/(522*base),innerHeight/(667*base))*1.04;
@@ -1049,7 +1063,7 @@ function setLeft(){const lp=$('#leftp');lp.classList.remove('endp');if(lp.queryS
  const c=document.createElement('section');c.className='page on cave';c.innerHTML='<img src="img/page-gauche.png" alt="">';lp.replaceChildren(c)}
 function openBook(){$('#book').classList.add('on');show('p-garde',false)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
-$('#fName').addEventListener('submit',e=>{e.preventDefault();const v=$('#name').value.trim();name=v||'apprenti';$('#book').classList.add('ribs-on');window.kbHide&&kbHide();show(saved&&saved.page&&saved.page!=='p-garde'?saved.page:'p-moi')});
+$('#fName').addEventListener('submit',e=>{e.preventDefault();const v=$('#name').value.trim();window.kbHide&&kbHide();newBook(v||'apprenti')});
 
 /* ---------- clavier en bois ---------- */
 (()=>{const kb=$('#wkb'),bk=$('#book');let open=false,inp=$('#name');
@@ -1113,7 +1127,7 @@ function palette(el,onPick){el.innerHTML=pots.map(p=>`<button class="sw" title="
 /* ---------- textes de chaque page ---------- */
 const done={marcel:false,rose:false,compas:false,camomille:false,horloger:false,clocher:false};
 const enter={
- 'p-garde'(){$('#book').classList.remove('ribs-on');if(saved&&saved.page&&saved.page!=='p-garde'){$('#name').value=saved.name==='apprenti'?'':saved.name;$('#startBtn').textContent=saved.page==='p-moi'?"Commencer l'histoire":"Continuer l'histoire"}say("Dream Color. Écris ton prénom dans le livre, et l'aventure peut commencer.")},
+ 'p-garde'(){$('#book').classList.remove('ribs-on');renderSlots(false)},
  'p-moi'(){phEnd();kidSync();const t=`Bonjour${name==='apprenti'?'':' '+name} ! Avant de partir, dis-moi : tu es un garçon ou une fille ? Et si tu veux, ajoute ta photo : comme ça, tu marcheras à côté de moi dans le village !`;$('#moiTxt').textContent=t;say(t.replace(' '+name+' !',' !'))},
  'p-pouf'(){const t=`La toute première fois que Sasha est entré dans un rêve, il a entendu un tout petit bruit : pouf !\nLà, perdu au milieu du ciel, un nuage pas plus gros qu'un oreiller flottait tout seul. Il était si doux, si léger, qu'il riait chaque fois que le vent le chatouillait.\nQuand le rêve s'est terminé, le petit nuage n'a pas voulu disparaître. Il s'est accroché au bonnet de Sasha… et il l'a suivi jusque dans le monde réveillé.\nDepuis ce jour, Pouf ne le quitte plus. Il dort dans un panier de l'atelier, il connaît tous les chemins de la nuit, et il garde au fond de lui un peu de la lumière du tout premier rêve.\nEt ce soir${name==='apprenti'?'':', '+name}, il est tout content : il a enfin un nouvel ami.`;$('#poufTxt').textContent=t;narrate('pouf')},
  'p-intro'(){const t=`Il était une fois, tout au bout du monde, un village si petit qu'il tenait dans le creux d'une colline : Clair-de-Lune. Chaque nuit, ses habitants s'endormaient, et leurs rêves s'envolaient comme des bulles de savon, pleines de couleurs qui dansaient au-dessus des toits.\nMais un soir, une brume grise s'est échappée du vieux clocher. Sans un bruit, elle a glissé dans les rues, s'est faufilée sous les portes… et elle a bu les couleurs des rêves, une à une.\nDepuis, au réveil, plus personne ne sourit à Clair-de-Lune.\nPlus personne… sauf un petit garçon en pyjama étoilé, qui garde un secret : Sasha sait entrer dans les rêves des autres. Et cette nuit${name==='apprenti'?'':', '+name}, il a besoin d'un apprenti.`;$('#introTxt').textContent=t;narrate('intro');introAnim()},
@@ -1829,21 +1843,42 @@ function endPost(){if(!poOn)return;poOn=false;poT.forEach(clearTimeout);poT=[];s
 $('#post').addEventListener('click',e=>{if(e.target.id==='poX'||parseFloat($('#poTxt').style.opacity)>0)endPost()});
 
 /* ---------- sauvegarde automatique ---------- */
-const SAVE='dreamcolor-save-v1';let saved=null;
-function resumeOf(id){const m=({'p-garde':saved&&saved.page,'p-diplome':'p-album','p-dream':ch==='clocher'?'p-aveu':ch==='horloger'?'p-horlogerie':ch==='camomille'?'p-pharmacie':ch==='compas'?'p-ecole':ch==='rose'?'p-moulin':'p-matin','p-win':ch==='clocher'?'p-retour':'p-breath','p-night':'p-atelier'});return id in m?m[id]:id}
-function saveGame(){if(!cur)return;const page=resumeOf(cur.id);if(!page)return;
- const data={name,done,ch,at,page,atSaid,night:$('#atFit').classList.contains('night'),albums,friends,kid,mix:pots.filter(p=>p.mix).map(p=>p.n),pots:pots.filter(p=>p.special).map(p=>p.n),jars:jars.slice(-20)};saved=data;
- try{localStorage.setItem(SAVE,JSON.stringify(data))}catch(e){try{data.jars=jars.slice(-6);localStorage.setItem(SAVE,JSON.stringify(data))}catch(e2){}}}
-try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&d.page){saved=d;name=d.name||name;Object.assign(done,d.done||{});ch=d.ch||ch;
+/* un livre par enfant : chaque livre a sa propre sauvegarde */
+const LIVRES='dreamcolor-livres-v1',MAXL=6,keyOf=id=>'dreamcolor-save-'+id;let saved=null,books={act:null,ids:[]};
+try{const b=JSON.parse(localStorage.getItem(LIVRES)||'null');if(b&&Array.isArray(b.ids))books=b;else if(localStorage.getItem(keyOf('v1')))books={act:'v1',ids:['v1']}}catch(e){}
+const saveBooks=()=>{try{localStorage.setItem(LIVRES,JSON.stringify(books))}catch(e){}};
+const readBook=id=>{try{return JSON.parse(localStorage.getItem(keyOf(id))||'null')}catch(e){return null}};
+let SAVE=books.act?keyOf(books.act):null;
+const POTS0=pots.length,KID0={g:'g',photo:null,hx:0,hy:0,hs:1,hr:0};
+function applySave(d){name=(d&&d.name)||'apprenti';Object.keys(done).forEach(k=>done[k]=false);ch='marcel';at='A';[sx,sy]=N.A;pots.length=POTS0;jars.length=0;friends.length=0;
+ Object.keys(albums).forEach(k=>delete albums[k]);atSaid.length=0;$('#atFit').classList.remove('night');Object.keys(kid).forEach(k=>delete kid[k]);Object.assign(kid,KID0);saved=d&&d.page?d:null;
+ if(d){Object.assign(done,d.done||{});ch=d.ch||ch;
  if(d.at&&N[d.at]){at=d.at;[sx,sy]=N[at]}
  (d.pots||[]).forEach(n=>{const sp=[special,specialRose,specialCompas,specialCamo,specialHorl].find(p=>p.n===n);if(sp&&!pots.includes(sp))pots.push(sp)});
- (d.jars||[]).forEach(j=>jars.push(j));(d.friends||[]).forEach(f=>friends.push(f));const mx=d.mix||[];potBaseP.then(()=>{mx.forEach(n=>{const r=RECIPES.find(x=>x[2]===n);r&&addMixPot(r[2],r[3])});cur&&cur.id==='p-atelier'&&enter['p-atelier']()});Object.assign(albums,d.albums||{});(d.atSaid||[]).forEach(k=>atSaid.push(k));if(d.night)$('#atFit').classList.add('night');Object.assign(kid,d.kid||{})}}catch(e){}
+ (d.jars||[]).forEach(j=>jars.push(j));(d.friends||[]).forEach(f=>friends.push(f));const mx=d.mix||[];potBaseP.then(()=>{mx.forEach(n=>{const r=RECIPES.find(x=>x[2]===n);r&&addMixPot(r[2],r[3])});cur&&cur.id==='p-atelier'&&enter['p-atelier']()});Object.assign(albums,d.albums||{});(d.atSaid||[]).forEach(k=>atSaid.push(k));if(d.night)$('#atFit').classList.add('night');Object.assign(kid,d.kid||{})}
+ try{kidSync()}catch(e){}}
+function renderSlots(form){const has=books.ids.length>0,f=form||!has;$('#gSlots').style.display=f?'none':'';$('#fName').style.display=f?'':'none';$('#slotBack').style.display=has?'':'none';
+ if(f){$('#name').value='';say("Dream Color. Écris ton prénom dans le livre, et l'aventure peut commencer.");return}
+ const COL=['#e8a33a','#e0708f','#5aa0d8','#7cbf6a','#a67fd6','#e88a4a'];
+ $('#slotList').innerHTML=books.ids.map((id,i)=>{const d=readBook(id)||{},n=d.name&&d.name!=='apprenti'?d.name:'Apprenti',nb=Object.values(d.done||{}).filter(Boolean).length,ph=d.kid&&d.kid.photo;
+  return `<button class="slot" data-b="${id}" style="--c:${COL[i%COL.length]}"><span class="av">${ph?`<img src="${ph}" alt="">`:esc(n.charAt(0).toUpperCase())}</span><b>${esc(n)}</b><small>${nb>=6?'Livre terminé':nb+(nb>1?' rêves':' rêve')+' sur 6'}</small></button>`}).join('')+
+  (books.ids.length<MAXL?`<button class="slot new" id="slotNew"><span class="av">+</span><b>Nouvel enfant</b></button>`:'')}
+function openBookOf(id){const d=id===books.act&&saved?saved:readBook(id);if(id!==books.act||!saved){books.act=id;SAVE=keyOf(id);saveBooks();applySave(d)}
+ $('#book').classList.add('ribs-on');show(d&&d.page&&d.page!=='p-garde'?d.page:'p-moi')}
+function newBook(n){const id='k'+Date.now().toString(36);applySave(null);name=n;books.ids.push(id);books.act=id;SAVE=keyOf(id);saveBooks();$('#book').classList.add('ribs-on');show('p-moi')}
+$('#slotList').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;if(b.id==='slotNew'){renderSlots(true);return}openBookOf(b.dataset.b)});
+$('#slotBack').onclick=()=>{window.kbHide&&kbHide();renderSlots(false)};
+function resumeOf(id){const m=({'p-garde':saved&&saved.page,'p-diplome':'p-album','p-dream':ch==='clocher'?'p-aveu':ch==='horloger'?'p-horlogerie':ch==='camomille'?'p-pharmacie':ch==='compas'?'p-ecole':ch==='rose'?'p-moulin':'p-matin','p-win':ch==='clocher'?'p-retour':'p-breath','p-night':'p-atelier'});return id in m?m[id]:id}
+function saveGame(){if(!cur||!SAVE)return;const page=resumeOf(cur.id);if(!page)return;
+ const data={name,done,ch,at,page,atSaid,night:$('#atFit').classList.contains('night'),albums,friends,kid,mix:pots.filter(p=>p.mix).map(p=>p.n),pots:pots.filter(p=>p.special).map(p=>p.n),jars:jars.slice(-20)};saved=data;
+ try{localStorage.setItem(SAVE,JSON.stringify(data))}catch(e){try{data.jars=jars.slice(-6);localStorage.setItem(SAVE,JSON.stringify(data))}catch(e2){}}}
+try{const d=SAVE?readBook(books.act):null;if(d&&d.page){applySave(d)}}catch(e){}
 try{kidSync()}catch(e){}
 }
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-145338';
+const BUILD='2026-12-12-152612';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
