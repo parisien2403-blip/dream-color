@@ -1642,7 +1642,7 @@ $('#dipSave').onclick=()=>{const c=$('#dipC');c.toBlob(async blob=>{if(!blob)ret
 
 /* ---------- générique de fin ---------- */
 let genAnim=null;
-function openGen(){const cast=[['img/sasha.jpg','Sasha','Gardien des Rêves',0],done.clocher?['img/pouf-arc-tete.jpg','Pouf','son meilleur ami',0]:['img/pouf.png','Pouf','son petit nuage',1]];
+function openGen(){const cast=[['img/sasha.jpg','Sasha','Gardien des Rêves',0],done.clocher?['img/pouf-arc.png','Pouf','son meilleur ami',1]:['img/pouf.png','Pouf','son petit nuage',1]];
  if(done.marcel)cast.push(['img/marcel-heureux-tete.jpg','Marcel','le boulanger',0]);
  if(done.rose)cast.push(['img/rose-heureuse-tete.jpg','Mamie Rose','la meunière',0],['img/plume-tete.jpg','Plume','sa chouette',0]);
  if(done.compas)cast.push(['img/compas-heureux-tete.jpg','Monsieur Compas','le maître d\'école',0]);
@@ -1808,7 +1808,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-143035';
+const BUILD='2026-12-12-143425';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
