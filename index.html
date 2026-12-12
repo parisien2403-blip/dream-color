@@ -1485,25 +1485,32 @@ const stickers=['lunettes-rondes','lunettes-coeur','lunettes-etoiles','moustache
 const STK={};stickers.forEach(n=>{const im=new Image();im.src=`img/stk/${n}.png`;STK[n]=im});
 const stkWH=(n,s)=>{const im=STK[n],w=im.naturalWidth||1,h=im.naturalHeight||1,m=Math.max(w,h);return[s*w/m,s*h/m]};
 const showOnly=id=>['n1','n2','n3','n4'].forEach(i=>$('#'+i).style.display=i===id?(i==='n1'||i==='n4'?'flex':'block'):'none');
-function startNight(){mode='draw';if(typeof nzMode==='function')nzMode();skx.clearRect(0,0,800,560);strokes=[];$('#stkL').innerHTML='';sos=[];cx.fillStyle='#fff';cx.fillRect(0,0,800,560);$('#nfit').style.transform='';$('#nfit').style.opacity=1;showOnly('n1');$('#nName').value='';
+function startNight(){mode='draw';ikx.clearRect(0,0,800,560);if(typeof nzMode==='function')nzMode();skx.clearRect(0,0,800,560);strokes=[];$('#stkL').innerHTML='';sos=[];cx.fillStyle='#fff';cx.fillRect(0,0,800,560);$('#nfit').style.transform='';$('#nfit').style.opacity=1;showOnly('n1');$('#nName').value='';
  const t=`Tu fais parfois un mauvais rêve ? Dessine-le ici avec ton doigt. N'aie pas peur, je suis là.`;$('#nTxt').textContent=nb(t);say(t)}
 const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*560/r.height]};
 cv.addEventListener('pointerdown',e=>{const [x,y]=pos(e);
- if(mode==='draw'){pen=true;last=[x,y];stroke=[[x,y]];cv.setPointerCapture(e.pointerId);cx.fillStyle='#2a2540';cx.beginPath();cx.arc(x,y,4,0,7);cx.fill()}
+ if(mode==='draw'){pen=true;last=[x,y];stroke=[[x,y]];cv.setPointerCapture(e.pointerId);for(const g of [cx,ikx]){g.fillStyle='#2a2540';g.beginPath();g.arc(x,y,4,0,7);g.fill()}}
  else if(mode==='color'){selSo(null)}});
 let stroke=[],strokes=[];
 const skc=document.createElement('canvas');skc.width=800;skc.height=560;const skx=skc.getContext('2d');
+const ikc=document.createElement('canvas');ikc.width=800;ikc.height=560;const ikx=ikc.getContext('2d');/* les traits du dessin seuls : ils servent à détourer le monstre même si le fond a été colorié */
 function jarPng(){const W=400,H=280,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(cv,0,0,W,H);
  const m=document.createElement('canvas');m.width=W;m.height=H;const mg=m.getContext('2d');mg.drawImage(skc,0,0,W,H);const sk=mg.getImageData(0,0,W,H).data;
- const d=g.getImageData(0,0,W,H),p=d.data,seen=new Uint8Array(W*H),q=[];const wh=i=>sk[i*4+3]<40&&(p[i*4]+p[i*4+1]+p[i*4+2])/3>95;
- for(let x=0;x<W;x++){q.push(x,(H-1)*W+x)}for(let y=0;y<H;y++){q.push(y*W,y*W+W-1)}
- while(q.length){const i=q.pop();if(seen[i]||!wh(i))continue;seen[i]=1;const x=i%W;if(x>0)q.push(i-1);if(x<W-1)q.push(i+1);if(i>=W)q.push(i-W);if(i<W*(H-1))q.push(i+W)}
+ mg.clearRect(0,0,W,H);mg.drawImage(ikc,0,0,W,H);const ik=mg.getImageData(0,0,W,H).data;
+ const d=g.getImageData(0,0,W,H),p=d.data;let seen;
+ const flood=ok=>{const sn=new Uint8Array(W*H),q=[];for(let x=0;x<W;x++){q.push(x,(H-1)*W+x)}for(let y=0;y<H;y++){q.push(y*W,y*W+W-1)}
+  while(q.length){const i=q.pop();if(sn[i]||!ok(i))continue;sn[i]=1;const x=i%W;if(x>0)q.push(i-1);if(x<W-1)q.push(i+1);if(i>=W)q.push(i-W);if(i<W*(H-1))q.push(i+W)}return sn};
+ /* 1) le fond = tout ce qui touche le bord sans traverser un trait ni un autocollant, quelle que soit sa couleur */
+ seen=flood(i=>ik[i*4+3]<60&&sk[i*4+3]<40);
+ let keep=0;for(let i=0;i<W*H;i++)if(!seen[i]&&ik[i*4+3]<60)keep++;
+ /* 2) si le contour n'est pas fermé (il ne reste presque rien), on revient à l'ancienne méthode : on n'enlève que le blanc */
+ if(keep<W*H*.02){const wh=i=>sk[i*4+3]<40&&(p[i*4]+p[i*4+1]+p[i*4+2])/3>95;seen=flood(wh)}
  for(let i=0;i<W*H;i++)if(seen[i])p[i*4+3]=0;
  for(let i=0;i<W*H;i++)if(!seen[i]&&p[i*4+3]){const x=i%W;let n=0;if(x>0&&seen[i-1])n++;if(x<W-1&&seen[i+1])n++;if(i>=W&&seen[i-W])n++;if(i<W*(H-1)&&seen[i+W])n++;if(n&&sk[i*4+3]<40&&(p[i*4]+p[i*4+1]+p[i*4+2])/3>70)p[i*4+3]=n>1?60:150}
  g.putImageData(d,0,0);let x0=W,y0=H,x1=-1,y1=-1;for(let i=0;i<W*H;i++)if(p[i*4+3]>20){const x=i%W,y=(i/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  if(x1<0)return c.toDataURL('image/png');const pad=6;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
-function ink(a,b){cx.strokeStyle='#2a2540';cx.lineWidth=9;cx.lineCap='round';cx.beginPath();cx.moveTo(...a);cx.lineTo(...b);cx.stroke()}
+function ink(a,b){for(const g of [cx,ikx]){g.strokeStyle='#2a2540';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}}
 cv.addEventListener('pointermove',e=>{if(!pen)return;const p=pos(e);ink(last,p);last=p;stroke.push(p)});
 function closeStroke(){if(stroke.length<3){strokes.push(stroke);return}
  const len=stroke.reduce((t,p,i)=>i?t+Math.hypot(p[0]-stroke[i-1][0],p[1]-stroke[i-1][1]):0,0),A=stroke[0],B=stroke[stroke.length-1];
@@ -1515,7 +1522,7 @@ function closeStroke(){if(stroke.length<3){strokes.push(stroke);return}
  strokes.push(stroke)}
 cv.addEventListener('pointerup',()=>{if(pen&&mode==='draw')closeStroke();pen=false});
 cv.addEventListener('pointercancel',()=>{if(pen&&mode==='draw')closeStroke();pen=false});
-$('#clr').onclick=()=>{skx.clearRect(0,0,800,560);cx.fillStyle='#fff';cx.fillRect(0,0,800,560);strokes=[]};
+$('#clr').onclick=()=>{skx.clearRect(0,0,800,560);ikx.clearRect(0,0,800,560);cx.fillStyle='#fff';cx.fillRect(0,0,800,560);strokes=[]};
 $('#n1ok').onclick=()=>{mode='name';showOnly('n2');const t="Il a un nom, ton cauchemar ? Un cauchemar qui a un nom, ça fait déjà beaucoup moins peur.";$('#nTxt').textContent=nb(t);say(t)};
 $('#n2').addEventListener('submit',e=>{e.preventDefault();nName=$('#nName').value.trim()||'Bouh-Bouh';mode='color';sticker=null;showOnly('n3');nzMode();
  palette($('#pal2'),()=>{sticker=null;$$('#stk button').forEach(b=>b.setAttribute('aria-pressed',false))});
@@ -2264,7 +2271,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-224204';
+const BUILD='2026-12-12-231716';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
