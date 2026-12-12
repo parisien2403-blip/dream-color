@@ -605,6 +605,9 @@ h2{font-size:clamp(18px,5.5vh,26px)}
 .ill{flex:1 1 0;min-height:90px;position:relative;display:grid;place-items:center;margin-bottom:clamp(6px,1.4vmin,14px);overflow:hidden}
 .ill>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:sepia(.18) saturate(.95);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
 .fit{position:relative}
+@media (orientation:portrait) and (max-width:700px){#pages .page:is(#p-intro,#p-pouf,#p-map,#p-matin,#p-moulin,#p-ecole,#p-pharmacie,#p-horlogerie,#p-clocher,#p-aveu,#p-retour,#p-win,#p-dream)>.txt{font-size:19.5px}}
+.ill.tall{flex:0 1 auto;margin-block:auto;margin-inline:calc(6px - clamp(16px,4.5vmin,48px))}
+
 .fit.soft{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
 .txt{flex:0 0 auto;display:flex;flex-direction:column;gap:clamp(6px,1.3vmin,12px);font:clamp(17px,2.5vmin,23px)/1.35 "Patrick Hand",Nunito,cursive;color:#3b2a1a}
 h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;letter-spacing:.06em;font-kerning:none;color:#7a4d12;text-align:center}
@@ -1121,7 +1124,7 @@ for(const [k,u] of Object.entries(VOIX))fetch(u).then(r=>r.arrayBuffer()).then(b
 async function voiceBuf(k){const v=VB[k];if(!v)return null;if(!v.buf){const a=audio();if(!a)return null;v.buf=await a.decodeAudioData(v.raw.slice(0))}return v.buf}
 function stopVoice(){vQ=null;if(vSrc){try{vSrc.onended=null;vSrc.stop()}catch(e){}vSrc=null;if(music&&master&&ac)master.gain.setTargetAtTime(MUSIC_VOL,ac.currentTime,.6)}}
 async function narrate(k,next){if(Array.isArray(k)){next=k.slice(1);k=k[0]}stopVoice();try{const b=await voiceBuf(k);const a=audio();if(!b||!a)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=1;s.buffer=b;s.connect(g).connect(a.destination);
- if(master&&music)master.gain.setTargetAtTime(MUSIC_VOL*.3,a.currentTime,.2);s.onended=()=>{if(vSrc===s){vSrc=null;if(next&&next.length){setTimeout(()=>{if(!vSrc&&vQ===s)narrate(next)},450);return}if(music&&master)master.gain.setTargetAtTime(MUSIC_VOL,a.currentTime,.6)}};vQ=s;vSrc=s;s.start();window.dispatchEvent(new CustomEvent('voix',{detail:k}))}catch(e){}}
+ if(master&&music)master.gain.setTargetAtTime(MUSIC_VOL*.3,a.currentTime,.2);s.onended=()=>{if(vSrc===s){vSrc=null;if(next&&next.length){setTimeout(()=>{if(!vSrc&&vQ===s)narrate(next)},450);return}if(music&&master)master.gain.setTargetAtTime(MUSIC_VOL,a.currentTime,.6)}};s.k=k;vQ=s;vSrc=s;s.start();window.dispatchEvent(new CustomEvent('voix',{detail:k}))}catch(e){}}
 function duck(u){if(!master||!music||!ac)return;master.gain.setTargetAtTime(MUSIC_VOL*.35,ac.currentTime,.25);u.onend=u.onerror=()=>{if(music&&master)master.gain.setTargetAtTime(MUSIC_VOL,ac.currentTime,.6)}}
 $('#tMusic').onclick=e=>{e.stopPropagation();setMusic(!music)};
 /* musique activée d'office : elle démarre dès que le navigateur l'autorise (premier toucher au plus tard) */
@@ -1225,7 +1228,13 @@ $('#cine').addEventListener('click',e=>{if(e.target.id==='skip')return;if(bookSt
 /* ---------- le livre : pages qui tournent ---------- */
 let cur=null;
 const ro=new ResizeObserver(()=>fitAll());$$('.ill').forEach(el=>ro.observe(el));
-function fitAll(){$$('.page.on .fit').forEach(f=>{const p=f.parentElement,cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),ar=+f.dataset.ar;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}f.style.width=w+'px';f.style.height=h+'px'})}
+const TALL=matchMedia('(orientation:portrait) and (max-width:700px)');
+const TALLP=new Set(['p-garde','p-intro','p-pouf','p-map','p-matin','p-moulin','p-ecole','p-pharmacie','p-horlogerie','p-clocher','p-aveu','p-retour','p-win','p-dream']);
+function tallIll(){const pg=typeof cur!=='undefined'?cur:null;$$('.ill.tall').forEach(i=>{if(!TALL.matches||!pg||i.parentElement!==pg){i.classList.remove('tall');i.style.height=''}});
+ if(!TALL.matches||!pg||!TALLP.has(pg.id))return;const il=pg.querySelector(':scope>.ill');if(!il)return;const f=il.querySelector('.fit'),im=il.querySelector(':scope>img');
+ const ar=f?+f.dataset.ar:im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:0;if(!ar){if(im)im.addEventListener('load',fitAll,{once:true});return}
+ il.classList.add('tall');const h=Math.round(il.clientWidth/ar)+'px';if(il.style.height!==h)il.style.height=h}
+function fitAll(){tallIll();$$('.page.on .fit').forEach(f=>{const p=f.parentElement,cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),ar=+f.dataset.ar;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}f.style.width=w+'px';f.style.height=h+'px'})}
 function show(id,turn=true){if(id!=='p-dream')replay=false;const nx=$('#'+id),old=cur;if(nx===old)return;nx.classList.remove('fresh');void nx.offsetWidth;nx.classList.add('on','fresh');setTimeout(()=>nx.classList.remove('fresh'),3000);if(old&&turn)turnTrail();cur=nx;requestAnimationFrame(fitAll);
  if(old&&turn){rustle();old.classList.add('turn');setTimeout(()=>setLeft(old),470);setTimeout(()=>old.classList.remove('on','turn'),950)}else if(old)old.classList.remove('on');
  $$('.rib').forEach(r=>r.setAttribute('aria-current',r.dataset.go===id));playTrack(trackFor(id));try{speechSynthesis.cancel()}catch(e){}stopVoice();if(id!=='p-breath')$('#leftp').classList.remove('nuit');enter[id]&&enter[id]();ribNew();saveGame()}
@@ -1347,11 +1356,11 @@ function walkTo(key){if(walking)return;const p=PLACES[key],r=route(at,p.node);if
   gateStep(dt);const ps=step;step+=dt*9;placeWalker(Math.sin(step)*7);if(Math.floor(step/Math.PI)!==Math.floor(ps/Math.PI))note(180+Math.random()*30,0,.08,.05);
   if(i<pts.length)requestAnimationFrame(tick);else{walking=false;at=p.node;placeWalker(0);gateClose();arrive(key)}};
  requestAnimationFrame(tick)}
-function arrive(key){const p=PLACES[key];let t='',act='';mapTok++;mapWho('img/sasha.jpg','Sasha',0);const ring=$('#ringFx');ring.style.opacity=1;setTimeout(()=>ring.style.opacity=0,1600);
+function arrive(key){if(key===lastArr&&vSrc&&arrK&&arrK.includes(vSrc.k))return;lastArr=key;const p=PLACES[key];let t='',act='';mapTok++;mapWho('img/sasha.jpg','Sasha',0);const ring=$('#ringFx');ring.style.opacity=1;setTimeout(()=>ring.style.opacity=0,1600);
  if(key==='atelier'){t=`Ma maison ! Mon atelier est tout en haut, sous le toit. C'est là qu'on enferme les cauchemars dans des bocaux !`;act=`<button class="btn" data-go="p-atelier">Monter à l'atelier</button>`}
  else if(key==='boulangerie'){if(done.marcel)t=`Écoute : Marcel chante en pétrissant sa pâte ! Sa boulangerie a retrouvé toutes ses couleurs.`;else{t=`La boulangerie de Marcel. D'habitude, ça sent bon le pain chaud… mais ce matin, quelque chose ne va pas.`;act=`<button class="btn" data-go="p-matin">Entrer dans la boulangerie</button>`}}
  else if(key==='clocher'&&done.clocher)t=CL.c15;
- else if(key==='clocher'&&done.horloger){clochArrive();return}
+ else if(key==='clocher'&&done.horloger){arrK=['cl1','cl2'];clochArrive();return}
  else if(key==='clocher')t=`Brrr… Tu vois la brume qui sort du vieux clocher ? C'est la Brume Grise. On n'y va pas encore : il faut d'abord sauver d'autres rêves.`;
  else if(key==='moulin'){if(done.rose)t=`Écoute : les ailes du moulin tournent de nouveau ! Mamie Rose a retrouvé sa belle farine blanche.`;else if(done.marcel){t=`Le moulin de Mamie Rose. D'habitude, ses grandes ailes tournent toute la journée… mais ce matin, elles ne bougent plus.`;act=`<button class="btn" data-go="p-moulin">Entrer dans le moulin</button>`}else t=`Le moulin de Mamie Rose est tout là-haut, sur la colline. On ira bientôt voir son rêve !`}
  else if(key==='ecole'){if(done.compas)t=`Écoute : les enfants récitent leurs leçons en chantant ! Monsieur Compas a retrouvé toute sa mémoire.`;else if(done.rose){t=`L'école de Monsieur Compas. D'habitude, on entend les enfants réciter leurs leçons… mais ce matin, c'est le silence.`;act=`<button class="btn" data-go="p-ecole">Entrer dans l'école</button>`}else t=`L'école du village. Bientôt, on ira voir le rêve de Monsieur Compas !`}
@@ -1359,7 +1368,8 @@ function arrive(key){const p=PLACES[key];let t='',act='';mapTok++;mapWho('img/sa
  else if(key==='horloger'){if(done.horloger)t=`Écoute : toutes les pendules sonnent ensemble ! Monsieur Tic-Tac danse au milieu de sa boutique.`;else if(done.camomille){t=`L'horlogerie de Monsieur Tic-Tac. D'habitude, on entend cent pendules faire tic-tac… mais ce matin, plus rien ne bouge.`;act=`<button class="btn" data-go="p-horlogerie">Entrer dans l'horlogerie</button>`}else t=`L'horlogerie de Monsieur Tic-Tac. On ira bientôt voir son rêve !`}
  else if(key==='fontaine')t=`La fontaine, au cœur du village. Même son eau est devenue grise…`;
  else t=`${p.name}… Bientôt, on pourra entrer dans ce rêve-là aussi ! Pour l'instant, c'est ${done.camomille?'Monsieur Tic-Tac':done.compas?'Madame Camomille':done.rose?'Monsieur Compas':done.marcel?'Mamie Rose':'Marcel'} qui a besoin de nous.`;
- $('#mapTxt').textContent=t;$('#mapAct').innerHTML=act;if(VTXT[t])narrate(VTXT[t]);else stopVoice()}
+ $('#mapTxt').textContent=t;$('#mapAct').innerHTML=act;arrK=VTXT[t]?[VTXT[t]]:null;if(VTXT[t])narrate(VTXT[t]);else stopVoice()}
+let lastArr=null,arrK=null;
 $('#blds').addEventListener('click',e=>{const g=e.target.closest('.hit');if(g)walkTo(g.dataset.p)});
 $('#blds').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.hit');if(g){e.preventDefault();walkTo(g.dataset.p)}}});
 
@@ -2226,7 +2236,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-192415';
+const BUILD='2026-12-12-193514';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
