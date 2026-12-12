@@ -626,7 +626,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
         <div id="phBox"></div>
         <div class="kidfig" id="kidPrev"></div>
       </div>
-      <div id="headL" style="display:none" class="note2">Fais glisser la tête pour la placer.<span class="hrow">Taille <input type="range" id="headS" min=".6" max="1.6" step=".01" value="1"></span><span class="hrow">Pencher <input type="range" id="headRot" min="-35" max="35" step="1" value="0"></span><button class="btn alt" id="headR" style="min-height:34px;padding:2px 12px;font-size:16px">Recentrer</button></div>
+      <div id="headL" style="display:none" class="note2">Fais glisser la tête pour la placer.<span class="hrow">Taille <input type="range" id="headS" min=".6" max="1.6" step=".01" value="1"></span><span class="hrow">Pencher <input type="range" id="headRot" min="-35" max="35" step="1" value="0"></span><span class="hrow">Adoucir les bords <input type="range" id="headSoft" min="0" max="1" step=".01" value=".4"></span><button class="btn alt" id="headR" style="min-height:34px;padding:2px 12px;font-size:16px">Recentrer</button></div>
     </div>
     <label class="note2" id="zoomL" style="display:none">Zoom <input type="range" id="phZoom" min="1" max="3" step=".01" value="1" style="width:160px;vertical-align:middle"></label>
     <p class="note2" id="phHelp" style="display:none;text-align:center">Faites glisser la photo pour placer le visage dans l'ovale.</p>
@@ -1629,7 +1629,7 @@ async function buildBook(){const btn=$('#bookBtn'),lbl=btn.textContent;btn.disab
 const kid={g:'g',photo:null,hx:0,hy:0,hs:1,hr:0};
 function kidFig(){return kid.photo?`<div class="kidfig"><img class="b" src="img/corps-${kid.g==='f'?'fille':'garcon'}.png" alt=""><img class="f" src="${kid.photo}" alt="" style="transform:translate(${kid.hx||0}%,${kid.hy||0}%) rotate(${kid.hr||0}deg) scale(${kid.hs||1})"></div>`:''}
 function kidSync(){const k=$('#kidS');if(k){k.style.display=kid.photo?'':'none';$('#kidBody').setAttribute('href',`img/corps-${kid.g==='f'?'fille':'garcon'}.png`);if(kid.photo){const f=$('#kidFace'),hs=kid.hs||1,cx=0,cy=-97.5;f.setAttribute('href',kid.photo);f.setAttribute('transform',`translate(${(kid.hx||0)*.36} ${(kid.hy||0)*.45}) translate(${cx} ${cy}) rotate(${kid.hr||0}) scale(${hs}) translate(${-cx} ${-cy})`)}}
- $('#headL').style.display=kid.photo&&!phEd?'':'none';$('#phBox').style.display=kid.photo&&!phEd?'none':'';$('#headS').value=kid.hs||1;$('#headRot').value=kid.hr||0;
+ $('#headL').style.display=kid.photo&&!phEd?'':'none';$('#phBox').style.display=kid.photo&&!phEd?'none':'';$('#headS').value=kid.hs||1;$('#headRot').value=kid.hr||0;$('#headSoft').value=kid.soft==null?.4:kid.soft;
  $('#kidPrev').innerHTML=kidFig();$$('#kidG button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===kid.g));$('#phDel').style.display=kid.photo&&!phEd?'':'none'}
 function parGate(){const a=3+(Math.random()*7|0),b=4+(Math.random()*6|0),r=a*b,opts=new Set([r]);while(opts.size<4)opts.add(r+(Math.random()*14|0)-7||r+9);
  $('#gQ').textContent=`${a} × ${b} = ?`;$('#gA').innerHTML=[...opts].sort(()=>Math.random()-.5).map(v=>`<button data-v="${v}">${v}</button>`).join('');$('#gA').dataset.r=r}
@@ -1651,14 +1651,18 @@ $('#phZoom').oninput=e=>{if(phEd){phEd.z=+e.target.value;phDraw()}};
  bx.addEventListener('pointermove',e=>{if(!d||!phEd)return;phEd.x=d.ox+e.clientX-d.x;phEd.y=d.oy+e.clientY-d.y;phDraw()});bx.addEventListener('pointerup',()=>d=null)})();
 $('#phOk').onclick=()=>{if(!phEd)return;kid.hx=kid.hy=kid.hr=0;kid.hs=1;const {im,base,z,x,y}=phEd,s=base*z,c=document.createElement('canvas');c.width=160;c.height=200;const g=c.getContext('2d'),k=160/150;
  g.drawImage(im,(75+x)*k-im.naturalWidth*s*k/2,(95+y)*k-im.naturalHeight*s*k/2,im.naturalWidth*s*k,im.naturalHeight*s*k);
- g.globalCompositeOperation='destination-in';g.setTransform(80,0,0,100,80,100);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'#000');gr.addColorStop(.86,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();
- kid.photo=c.toDataURL('image/png');phEnd();kidSync();saveGame();chime()};
+ kid.raw=c.toDataURL('image/jpeg',.92);if(kid.soft==null)kid.soft=.4;phEnd();bakeFace().then(()=>{kidSync();saveGame();chime()})};
+/* le visage est découpé en ovale, avec des bords plus ou moins doux */
+function bakeFace(){return new Promise(ok=>{const src=kid.raw||kid.photo;if(!src){ok();return}const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=160;c.height=200;const g=c.getContext('2d');g.drawImage(im,0,0,160,200);
+  const v=kid.soft==null?.4:kid.soft,inner=Math.max(.3,.9-v*.55);g.globalCompositeOperation='destination-in';g.setTransform(80,0,0,100,80,100);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'#000');gr.addColorStop(inner,'#000');gr.addColorStop(inner+(1-inner)*.55,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();
+  kid.photo=c.toDataURL('image/png');ok()};im.onerror=()=>ok();im.src=src})}
+let softT=0;$('#headSoft').oninput=e=>{kid.soft=+e.target.value;if(!kid.raw)kid.raw=kid.photo;const t=++softT;bakeFace().then(()=>{if(t===softT)kidSync()})};$('#headSoft').onchange=()=>saveGame();
 $('#headS').oninput=e=>{kid.hs=+e.target.value;kidSync()};$('#headRot').oninput=e=>{kid.hr=+e.target.value;kidSync()};$('#headRot').onchange=()=>saveGame();$('#headS').onchange=()=>saveGame();
 $('#headR').onclick=()=>{kid.hx=kid.hy=kid.hr=0;kid.hs=1;kidSync();saveGame()};
 (()=>{let d=null;const pv=$('#kidPrev');pv.addEventListener('pointerdown',e=>{if(!kid.photo||phEd)return;const f=pv.querySelector('img.f');if(!f)return;e.preventDefault();pv.setPointerCapture(e.pointerId);d={x:e.clientX,y:e.clientY,hx:kid.hx||0,hy:kid.hy||0,w:f.offsetWidth,h:f.offsetHeight}});
  pv.addEventListener('pointermove',e=>{if(!d)return;kid.hx=Math.max(-90,Math.min(90,d.hx+(e.clientX-d.x)/d.w*100));kid.hy=Math.max(-50,Math.min(70,d.hy+(e.clientY-d.y)/d.h*100));const f=pv.querySelector('img.f');if(f)f.style.transform=`translate(${kid.hx}%,${kid.hy}%) rotate(${kid.hr||0}deg) scale(${kid.hs||1})`});
  const up=()=>{if(d){d=null;kidSync();saveGame()}};pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up)})();
-$('#phDel').onclick=()=>{kid.photo=null;phEnd();kidSync();saveGame()};
+$('#phDel').onclick=()=>{kid.photo=null;kid.raw=null;kid.soft=null;phEnd();kidSync();saveGame()};
 function renderBilan(){const d=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'';
  const it=[...jars.map(j=>`<div class="bit"><img src="${j.img}" alt=""><div><b>${esc(j.n)}</b><span>${j.d?'Dessiné le '+d(j.d)+' · ':''}Peur : ${Math.round(j.p??100)} %</span></div></div>`),
   ...friends.map(f=>`<div class="bit"><img src="${f.img}" alt=""><div><b>${esc(f.n)}</b><span>${f.d?'Dessiné le '+d(f.d)+' · ':''}Libéré, devenu gentil</span></div></div>`)];
@@ -2029,7 +2033,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-165754';
+const BUILD='2026-12-12-170041';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
