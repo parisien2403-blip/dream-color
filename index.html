@@ -199,6 +199,12 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 #genRoll h1{margin:0;font:700 clamp(40px,9vmin,84px)/1 "Cinzel Decorative",serif;background:linear-gradient(180deg,#a8701c,#e8b94a 45%,#7a4d12);-webkit-background-clip:text;background-clip:text;color:transparent}
 #genRoll h3{margin:0;font:700 clamp(20px,3.6vmin,32px) "Cinzel Decorative",serif;color:#7a4d12}
 #genRoll .sub{font-style:italic;color:#7a5a30}
+#genRoll .gname{margin:0;font:700 clamp(22px,4vmin,36px) "Cinzel Decorative",serif;color:#3b2a1a}
+#genEnd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,26px);padding:0 7%;text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#genEnd.on{opacity:1}
+#genEnd h1{margin:0;font:700 clamp(44px,10vmin,96px)/1 "Cinzel Decorative",serif;background:linear-gradient(180deg,#a8701c,#e8b94a 45%,#7a4d12);-webkit-background-clip:text;background-clip:text;color:transparent}
+#genEnd .sub{margin:0;font:italic clamp(18px,3vmin,26px) "Patrick Hand",cursive;color:#7a4d12}
+#genEnd .say{max-width:min(620px,92%);text-align:left;font:clamp(17px,2.8vmin,23px)/1.3 "Patrick Hand",cursive;color:#3b2a1a}
 .gc{display:flex;flex-direction:column;align-items:center;gap:4px}
 .gc img{width:clamp(80px,15vmin,130px);aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #c8902a,0 6px 14px #5a3a1a55}
 .gc .kidfig img{width:auto;aspect-ratio:auto;border-radius:0;box-shadow:none;object-fit:fill}.gc .kidfig{width:clamp(90px,16vmin,130px)}.gc .kidfig>img.b{width:100%}.gc .kidfig>img.f{width:56%;aspect-ratio:160/200}
@@ -227,7 +233,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 <canvas id="bigFog" aria-label="Brume à frotter sur tout l'écran"></canvas>
 <div id="bfBox"><p class="say"><img id="bfImg" src="img/pouf-gris-tete.jpg" alt=""><b id="bfWho">Pouf</b><span id="bfTxt"></span></p></div>
 <div id="post" role="dialog" aria-label="Après le générique"><svg viewBox="0 0 1152 864" preserveAspectRatio="xMidYMid slice"><image href="img/village-ile.jpg" width="1152" height="864"/><g id="poSp"></g><image id="poOr" href="img/orage.png" width="330" height="300" x="-165" y="-150" transform="translate(-400 560)"/><rect id="poFl" width="1152" height="864" fill="#fff8e0" opacity="0"/></svg><p id="poTxt">À suivre…</p><button id="poX" aria-label="Fermer">×</button></div>
-<div id="gen" role="dialog" aria-modal="true" aria-label="Générique"><div class="gp"><div id="genRoll"></div></div><button id="genX" aria-label="Fermer le générique">×</button></div>
+<div id="gen" role="dialog" aria-modal="true" aria-label="Générique"><div class="gp"><div id="genRoll"></div><div id="genEnd"><h1>Dream Color</h1><p class="sub">Les aventures de Sasha, Gardien des Rêves</p><p class="say" id="genThx"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span>Merci, apprenti Gardien des Rêves ! Grâce à toi, tous les rêves de Clair-de-Lune ont retrouvé leurs couleurs. Va vite chercher ton diplôme et tous tes dessins dans l'album des rêves. À bientôt !</span></p></div></div><button id="genX" aria-label="Fermer le générique">×</button></div>
 
 <!-- COLORIAGE EN GRAND -->
 <style>
@@ -1025,7 +1031,7 @@ function reopenBook(){if(bookState!=='closed')return;bookState='opening';$('#cap
  setTimeout(()=>{rustle(.9,.22);$('#cover').classList.add('open');look(569,438,kOpen(),2.6)},500);
  setTimeout(()=>{const f=$('#flash');f.style.transition='opacity .9s';f.style.opacity=1},2500);
  setTimeout(()=>{$('#cine').style.display='none';$('#book').classList.add('on');bookState='open';if(cur&&enter[cur.id])enter[cur.id]()},3400)}
-$('#cine').addEventListener('click',e=>{if(e.target.id==='skip')return;reopenBook()});
+$('#cine').addEventListener('click',e=>{if(e.target.id==='skip')return;if(bookState==='room')reopenFromRoom();else reopenBook()});
 
 /* ---------- le livre : pages qui tournent ---------- */
 let cur=null;
@@ -1653,10 +1659,15 @@ function openGen(){const cast=[['img/sasha.jpg','Sasha','Gardien des Rêves',0],
   cast.map(([i,n,r,f])=>`<div class="gc"><img src="${i}" alt=""${f?' class="free"':''}><b>${n}</b><span>${r}</span></div>`).join('')+
   (js.length?`<h3>Les cauchemars capturés</h3><div class="gjars">${js.map(j=>`<div class="gjar"><img src="img/bocal.png" alt=""><img class="dr" src="${j.img}" alt=""><span>${esc(j.n)}</span></div>`).join('')}</div>`:'')+
   (friends.length?`<h3>Les cauchemars devenus gentils</h3><div class="gjars">${friends.map(f=>`<div class="gfr"><img src="${f.img}" alt=""><b>${esc(f.n)}</b><span>devenu gentil</span></div>`).join('')}</div>`:'')+
-  `<h3>Et toi</h3><div class="gc">${kidFig()}<b>${esc(name==='apprenti'?'Apprenti':name)}</b><span>apprenti Gardien des Rêves</span></div>${done.clocher?'<p style="margin-bottom:40vh"></p>':'<p class="sub" style="margin-bottom:40vh">À suivre…</p>'}`;
- $('#gen').classList.add('on');playTrack('theme');const roll=$('#genRoll'),box=$('#gen .gp');
- requestAnimationFrame(()=>{const dist=roll.offsetHeight+box.clientHeight;genAnim&&genAnim.cancel();genAnim=roll.animate([{transform:'translateY(0)'},{transform:`translateY(${-dist}px)`}],{duration:Math.max(18000,dist*16),easing:'linear'});genAnim.onfinish=()=>{if(done.clocher)postCredits();else closeGen()}})}
-function closeGen(){genAnim&&genAnim.cancel();genAnim=null;if(poOn){poOn=false;poT.forEach(clearTimeout);poT=[];stopVoice();$('#post').classList.remove('on');$('#post').style.opacity=0}$('#gen').classList.remove('on');if(finPending){finPending=false;bookState='open';$('#book').classList.add('on');show('p-atelier',false);return}cur&&playTrack(trackFor(cur.id))}
+  `<h3>Et toi</h3><div class="gc">${kidFig()}<b>${esc(name==='apprenti'?'Apprenti':name)}</b><span>apprenti Gardien des Rêves</span></div>${done.clocher?'':'<p class="sub">À suivre…</p>'}<h3>Créé par</h3><p class="gname">BOUQUET Germain-Pierre</p>`;
+ $('#genEnd').classList.remove('on');clearTimeout(genEndT);$('#gen').classList.add('on');playTrack('theme');const roll=$('#genRoll'),box=$('#gen .gp');
+ requestAnimationFrame(()=>{const dist=roll.offsetHeight+box.clientHeight;genAnim&&genAnim.cancel();genAnim=roll.animate([{transform:'translateY(0)'},{transform:`translateY(${-dist}px)`}],{duration:Math.max(18000,dist*16),easing:'linear'});genAnim.onfinish=genEndCard})}
+let genEndT=null;
+function genEndCard(){const e=$('#genEnd'),fin=done.clocher;$('#genThx').style.display=fin?'':'none';e.classList.add('on');clearTimeout(genEndT);
+ if(fin){setTimeout(()=>{if($('#gen').classList.contains('on'))narrate('merciFin')},900)}
+ const wait=()=>{if(!$('#gen').classList.contains('on'))return;if(vSrc){genEndT=setTimeout(wait,300);return}if(fin)postCredits();else closeGen()};
+ genEndT=setTimeout(wait,fin?6500:5000)}
+function closeGen(toRoom){genAnim&&genAnim.cancel();genAnim=null;if(poOn){poOn=false;poT.forEach(clearTimeout);poT=[];stopVoice();$('#post').classList.remove('on');$('#post').style.opacity=0}$('#gen').classList.remove('on');clearTimeout(genEndT);$('#genEnd').classList.remove('on');if(toRoom||finPending){finPending=false;backToRoom();return}cur&&playTrack(trackFor(cur.id))}
 $('#genX').onclick=closeGen;$('#parOpt').onclick=openPar;$('#genGo').onclick=openGen;$('#genOpt').onclick=()=>{$('#opt').classList.remove('on');openGen()};
 
 /* ---------- chapitre final : le vieux clocher ---------- */
@@ -1772,6 +1783,19 @@ function winPouf(){const wp=$('#wcPouf'),tr=$('#wcTrail'),NS='http://www.w3.org/
  requestAnimationFrame(tick)}
 $('#finBtn').onclick=finEnding;
 
+/* retour dans la chambre : on touche le livre pour le rouvrir */
+function backToRoom(){stopVoice();bookState='room';const c=$('#cine');c.style.transition='none';c.style.opacity=1;c.style.display='block';$('#skip').style.display='none';fitScene();
+ $('#book').classList.remove('on');$('#layA').style.transition='none';$('#layA').style.opacity=1;$('#layA').style.filter='none';$('#layB').style.transition='none';$('#layB').style.opacity=0;
+ $('#cover').classList.remove('open');$('#clasp').classList.remove('off');$('#wcPouf').setAttribute('opacity',0);look(576,432,1,0);
+ if(cur&&cur.id!=='p-album')show('p-album',false);playTrack('theme');
+ const f=$('#flash');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>{f.style.transition='opacity 1.2s';f.style.opacity=0});
+ setTimeout(()=>{if(bookState==='room')caption('Touche le livre pour le rouvrir')},1300)}
+function reopenFromRoom(){if(bookState!=='room')return;bookState='opening';$('#caption').classList.remove('on');look(645,522,2.7,1.6);
+ setTimeout(()=>{$('#gflash').style.opacity=1;burst(innerWidth/2,innerHeight/2,30)},1300);
+ setTimeout(()=>{$('#layA').style.opacity=0;$('#layB').style.opacity=1;look(576,432,1.35,0);$('#gflash').style.opacity=0},1900);
+ setTimeout(()=>{$('#layB').style.transition='';look(576,432,1,1);},2000);
+ setTimeout(()=>{bookState='closed';reopenBook()},3100)}
+
 /* après le générique : un nouveau nuage… */
 let poT=[],poOn=false;
 function postCredits(){poOn=true;poT.forEach(clearTimeout);poT=[];const P=(f,ms)=>poT.push(setTimeout(f,ms)),po=$('#post'),or=$('#poOr'),fl=$('#poFl');
@@ -1790,7 +1814,7 @@ function postCredits(){poOn=true;poT.forEach(clearTimeout);poT=[];const P=(f,ms)
  P(()=>{fl.setAttribute('opacity',.6);rumble(1.6,.35);setTimeout(()=>fl.setAttribute('opacity',0),110);setTimeout(()=>fl.setAttribute('opacity',.35),240);setTimeout(()=>fl.setAttribute('opacity',0),330)},13200);
  P(()=>{$('#poTxt').style.opacity=1},14000);
  P(endPost,20000)}
-function endPost(){if(!poOn)return;poOn=false;poT.forEach(clearTimeout);poT=[];stopVoice();const po=$('#post');po.style.opacity=0;setTimeout(()=>{po.classList.remove('on');closeGen()},1200)}
+function endPost(){if(!poOn)return;poOn=false;poT.forEach(clearTimeout);poT=[];stopVoice();const po=$('#post');po.style.opacity=0;setTimeout(()=>{po.classList.remove('on');closeGen(true)},1200)}
 $('#post').addEventListener('click',e=>{if(e.target.id==='poX'||parseFloat($('#poTxt').style.opacity)>0)endPost()});
 
 /* ---------- sauvegarde automatique ---------- */
@@ -1808,7 +1832,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-143425';
+const BUILD='2026-12-12-144026';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
