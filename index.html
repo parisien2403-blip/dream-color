@@ -147,7 +147,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 @keyframes shimmer{from{background-position:100% 0}to{background-position:-50% 0}}
 .page.on.fresh .ill>img,.page.on.fresh .ill>.breath>img{animation:drawIn 1.8s ease-out both}
 @keyframes drawIn{0%{opacity:0;filter:sepia(.18) saturate(.95) brightness(1.35) blur(5px)}60%{opacity:1;filter:sepia(.18) saturate(1.1) brightness(1.12) blur(0)}100%{opacity:1;filter:sepia(.18) saturate(.95)}}
-.page.on.fresh .ill>.fit>:is(img,canvas,svg,#zoomer,#stkL){animation:fadeIn 1.4s ease-out both}
+.page.on.fresh .ill>.fit>:is(img,canvas,svg,#zoomer,#stkL,#nzoom){animation:fadeIn 1.4s ease-out both}
 .page.on.fresh .ill>.fit>#poufPop{animation:none}.page.on.fresh .ill>#atFit.night>img:first-of-type{animation-name:fadeInO}@keyframes fadeInO{from{opacity:0}to{opacity:1}}
 @keyframes fadeIn{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
 .page.on.fresh .txt>*,.page.on.fresh h2,.page.on.fresh .sub{-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent 60%);mask-image:linear-gradient(90deg,#000 40%,transparent 60%);-webkit-mask-size:300% 100%;mask-size:300% 100%;animation:ink 1.6s ease-out both}
@@ -1017,7 +1017,12 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
   .stk button{flex:0 0 auto;padding:5px;width:52px;height:52px;border-radius:50%;border:2px dashed #b8955a;background:none;cursor:pointer}
   .stk button img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}.so span img{display:block;pointer-events:none;-webkit-user-drag:none}
   .stk button[aria-pressed=true]{border-style:solid;border-color:#c8902a;background:#f7e2a8}
-  #nfit{transition:transform 1.5s cubic-bezier(.5,-0.3,.6,1),opacity 1.5s}
+  #nfit{transition:transform 1.5s cubic-bezier(.5,-0.3,.6,1),opacity 1.5s;overflow:hidden;border-radius:8px}
+  #nzoom{position:absolute;inset:0}#nzoom>#draw,#nzoom>#stkL{transform-origin:0 0}
+  .nzb{position:absolute;right:8px;top:8px;z-index:4;display:none;flex-direction:column;gap:8px}
+  #p-night.zm .nzb{display:flex}
+  .nzb button{width:44px;height:44px;border-radius:50%;border:2px solid #c8902a;background:#fffaf0e6;color:#5a2f0c;font:700 28px/1 'Patrick Hand',cursive;cursor:pointer;box-shadow:0 2px 6px #3a20104d;padding:0;display:grid;place-items:center}
+  .nzb button:active{transform:scale(.92)}
   </style>
   <style>
   .albg{position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(42%,170px),1fr));gap:14px;align-content:start;padding:6px}
@@ -1063,7 +1068,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 
   <section class="page" id="p-night">
     <h2>Les cauchemars</h2><span class="orn"></span>
-    <div class="ill"><div class="fit" id="nfit" data-ar="1.4286"><canvas id="draw" width="800" height="560" aria-label="Zone de dessin du cauchemar"></canvas><div id="stkL"></div></div></div>
+    <div class="ill"><div class="fit" id="nfit" data-ar="1.4286"><div id="nzoom"><canvas id="draw" width="800" height="560" aria-label="Zone de dessin du cauchemar"></canvas><div id="stkL"></div></div><div class="nzb" id="nzb"><button type="button" data-z="1" aria-label="Zoomer">+</button><button type="button" data-z="-1" aria-label="Dézoomer">−</button></div></div></div>
     <div class="txt">
       <p class="say"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span id="nTxt"></span></p>
       <div id="n1" class="row"><button class="btn alt" id="clr">Effacer</button><button class="btn" id="n1ok">J'ai fini</button></div>
@@ -1477,12 +1482,12 @@ const stickers=['lunettes-rondes','lunettes-coeur','lunettes-etoiles','moustache
 const STK={};stickers.forEach(n=>{const im=new Image();im.src=`img/stk/${n}.png`;STK[n]=im});
 const stkWH=(n,s)=>{const im=STK[n],w=im.naturalWidth||1,h=im.naturalHeight||1,m=Math.max(w,h);return[s*w/m,s*h/m]};
 const showOnly=id=>['n1','n2','n3','n4'].forEach(i=>$('#'+i).style.display=i===id?(i==='n1'||i==='n4'?'flex':'block'):'none');
-function startNight(){mode='draw';skx.clearRect(0,0,800,560);strokes=[];$('#stkL').innerHTML='';sos=[];cx.fillStyle='#fff';cx.fillRect(0,0,800,560);$('#nfit').style.transform='';$('#nfit').style.opacity=1;showOnly('n1');$('#nName').value='';
+function startNight(){mode='draw';if(typeof nzMode==='function')nzMode();skx.clearRect(0,0,800,560);strokes=[];$('#stkL').innerHTML='';sos=[];cx.fillStyle='#fff';cx.fillRect(0,0,800,560);$('#nfit').style.transform='';$('#nfit').style.opacity=1;showOnly('n1');$('#nName').value='';
  const t=`Tu fais parfois un mauvais rêve ? Dessine-le ici avec ton doigt. N'aie pas peur, je suis là.`;$('#nTxt').textContent=t;say(t)}
 const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*560/r.height]};
 cv.addEventListener('pointerdown',e=>{const [x,y]=pos(e);
  if(mode==='draw'){pen=true;last=[x,y];stroke=[[x,y]];cv.setPointerCapture(e.pointerId);cx.fillStyle='#2a2540';cx.beginPath();cx.arc(x,y,4,0,7);cx.fill()}
- else if(mode==='color'){selSo(null);if(sticker){addSo(sticker,x,y);chime()}else if(fill(cx,800,560,x|0,y|0,color))chime()}});
+ else if(mode==='color'){selSo(null)}});
 let stroke=[],strokes=[];
 const skc=document.createElement('canvas');skc.width=800;skc.height=560;const skx=skc.getContext('2d');
 function jarPng(){const W=400,H=280,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(cv,0,0,W,H);
@@ -1509,12 +1514,31 @@ cv.addEventListener('pointerup',()=>{if(pen&&mode==='draw')closeStroke();pen=fal
 cv.addEventListener('pointercancel',()=>{if(pen&&mode==='draw')closeStroke();pen=false});
 $('#clr').onclick=()=>{skx.clearRect(0,0,800,560);cx.fillStyle='#fff';cx.fillRect(0,0,800,560);strokes=[]};
 $('#n1ok').onclick=()=>{mode='name';showOnly('n2');const t="Il a un nom, ton cauchemar ? Un cauchemar qui a un nom, ça fait déjà beaucoup moins peur.";$('#nTxt').textContent=t;say(t)};
-$('#n2').addEventListener('submit',e=>{e.preventDefault();nName=$('#nName').value.trim()||'Bouh-Bouh';mode='color';sticker=null;showOnly('n3');
+$('#n2').addEventListener('submit',e=>{e.preventDefault();nName=$('#nName').value.trim()||'Bouh-Bouh';mode='color';sticker=null;showOnly('n3');nzMode();
  palette($('#pal2'),()=>{sticker=null;$$('#stk button').forEach(b=>b.setAttribute('aria-pressed',false))});
  $('#stk').innerHTML=stickers.map(s=>`<button aria-pressed="false" aria-label="Autocollant" data-s="${s}"><img src="img/stk/${s}.png" alt=""></button>`).join('');
  const v=`Mets-lui des couleurs rigolotes, puis déguise-le : chapeau, lunettes, moustache, nez de clown… Fais défiler les autocollants, fais-les glisser, et agrandis-les en écartant deux doigts !`,t=`${nName} ! `+v;$('#nTxt').textContent=t;say(v)});
 $('#stk').onclick=e=>{const b=e.target.closest('button');if(!b)return;sticker=b.dataset.s;$$('#stk button').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('#pal2 .sw').forEach(x=>x.setAttribute('aria-pressed',false))};
-$('#n3ok').onclick=()=>{bakeSos();mode='done';showOnly('n4');const t=`Tu vois ? Il n'est plus effrayant du tout. Maintenant, on le rend tout petit et on l'enferme dans un bocal !`;$('#nTxt').textContent=t;say(t)};
+/* zoom sur le cauchemar à colorier : deux doigts, molette ou boutons + / − ; un doigt fait glisser quand on a zoomé */
+const nfit=$('#nfit'),nzoom=$('#nzoom'),NZ={s:1,x:0,y:0},NP=new Map();let ntap=null,npinch=null,nmulti=false;
+function nzApply(){const W=nfit.clientWidth,H=nfit.clientHeight;NZ.s=Math.min(4,Math.max(1,NZ.s));NZ.x=Math.min(0,Math.max(W-W*NZ.s,NZ.x));NZ.y=Math.min(0,Math.max(H-H*NZ.s,NZ.y));const t=NZ.s===1?'':`translate(${NZ.x}px,${NZ.y}px) scale(${NZ.s})`;cv.style.transform=t;$('#stkL').style.transform=t}
+function nzAt(cx0,cy0,ns){ns=Math.min(4,Math.max(1,ns));NZ.x=cx0-(cx0-NZ.x)*(ns/NZ.s);NZ.y=cy0-(cy0-NZ.y)*(ns/NZ.s);NZ.s=ns;nzApply()}
+function nzReset(){NZ.s=1;NZ.x=0;NZ.y=0;nzApply()}
+function nzMode(){$('#p-night').classList.toggle('zm',mode==='color');if(mode!=='color')nzReset()}
+const nrel=e=>{const r=nfit.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+nfit.addEventListener('pointerdown',e=>{if(mode!=='color'||e.target.closest('.so,.nzb'))return;try{nfit.setPointerCapture(e.pointerId)}catch(x){}NP.set(e.pointerId,nrel(e));
+ if(NP.size===1){ntap={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,last:nrel(e)};nmulti=false}
+ if(NP.size===2){nmulti=true;const [a,b]=[...NP.values()];npinch={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},s:NZ.s,x:NZ.x,y:NZ.y}}});
+nfit.addEventListener('pointermove',e=>{if(!NP.has(e.pointerId))return;const q=nrel(e);NP.set(e.pointerId,q);
+ if(NP.size>=2&&npinch){const [a,b]=[...NP.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},ns=Math.min(4,Math.max(1,npinch.s*d/Math.max(10,npinch.d)));NZ.s=ns;NZ.x=m.x-(npinch.m.x-npinch.x)*(ns/npinch.s);NZ.y=m.y-(npinch.m.y-npinch.y)*(ns/npinch.s);nzApply();return}
+ if(ntap){if(Math.hypot(e.clientX-ntap.x,e.clientY-ntap.y)>9)ntap.moved=true;if(ntap.moved&&NZ.s>1){NZ.x+=q.x-ntap.last.x;NZ.y+=q.y-ntap.last.y;nzApply()}ntap.last=q}});
+function nUp(e){if(!NP.has(e.pointerId))return;NP.delete(e.pointerId);if(NP.size<2)npinch=null;
+ if(NP.size===0){if(ntap&&!ntap.moved&&!nmulti&&performance.now()-ntap.t<700&&mode==='color'){const [x,y]=pos(e);if(sticker){addSo(sticker,x,y);chime()}else if(fill(cx,800,560,x|0,y|0,color))chime()}ntap=null}}
+nfit.addEventListener('pointerup',nUp);nfit.addEventListener('pointercancel',nUp);
+nfit.addEventListener('wheel',e=>{if(mode!=='color')return;e.preventDefault();const q=nrel(e);nzAt(q.x,q.y,NZ.s*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+$('#nzb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rustle(.12,.06);nzAt(nfit.clientWidth/2,nfit.clientHeight/2,NZ.s*(b.dataset.z==='1'?1.5:1/1.5))});
+addEventListener('resize',()=>{if(mode==='color')nzApply()});
+$('#n3ok').onclick=()=>{bakeSos();mode='done';nzMode();showOnly('n4');const t=`Tu vois ? Il n'est plus effrayant du tout. Maintenant, on le rend tout petit et on l'enferme dans un bocal !`;$('#nTxt').textContent=t;say(t)};
 $('#jarIt').onclick=()=>{const img=jarPng();$('#nfit').style.transform='scale(.05) translateY(-500%)';$('#nfit').style.opacity=0;note(1400,0,.2);note(700,.15,.3);note(350,.3,.4);jars.push({n:nName,img,d:Date.now()});saveGame();setTimeout(()=>show('p-atelier'),1600)};
 
 
@@ -2236,7 +2260,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-193514';
+const BUILD='2026-12-12-222222';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
