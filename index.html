@@ -386,6 +386,13 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .mixer .slot{width:clamp(46px,13vw,64px)}
 .mixer #bowl{width:clamp(76px,22vw,110px)}
 @media (orientation:landscape) and (max-height:520px){.cshelves{gap:6px;padding-top:0}.cshelf .sw{width:clamp(26px,8vh,40px)}.mixer .slot{width:38px}.mixer #bowl{width:66px}#mxRes{min-height:0;font-size:15px}.cols .say{font-size:.85em}.cols .btn{min-height:36px}}
+#mxBook{display:flex;flex-direction:column;align-items:center;gap:4px}
+.rcp{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:420px}
+.rcp button{width:clamp(22px,3.6vmin,30px);height:clamp(22px,3.6vmin,30px);border-radius:50%;border:2px solid #c8902a;background:var(--c);color:#a8895a;font:700 15px/1 "Patrick Hand",cursive;padding:0;cursor:pointer}
+.rcp button.ok{border-color:#fffaf0;box-shadow:0 0 0 2px #c8902a}
+.rdot{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fffaf0,0 0 0 3px #c8902a;margin:0 3px;vertical-align:middle}
+.cshelf .sw[data-h]{animation:potH 1s ease-in-out infinite;filter:drop-shadow(0 0 7px #ffd76a) drop-shadow(0 0 3px #fff3b8)}
+@keyframes potH{50%{transform:translateY(-6px) scale(1.08)}}
 #mxRes{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;min-height:28px;font:19px "Patrick Hand",cursive;color:#3b2a1a;text-align:center}
 #mxRes .slot{border-style:solid;border-color:#c8902a;width:44px}
 .mxp .say{font:clamp(17px,2.6vmin,21px)/1.3 "Patrick Hand",cursive;color:#3b2a1a}
@@ -895,6 +902,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
         <div class="slot" id="mxA"></div><span class="op">+</span><div class="slot" id="mxB"></div><span class="op">=</span><div id="bowl"><i></i></div>
       </div>
       <div id="mxRes"></div>
+      <div id="mxBook"></div>
       <div class="row"><button class="btn alt" id="mxEmpty">Vider le bol</button><button class="btn" id="mxGo" disabled>Mélanger</button></div>
     </div>
   </section>
@@ -1441,7 +1449,7 @@ function fill(ctx,W,H,x,y,col,M){if(x<0||y<0||x>=W||y>=H)return false;const im=c
  ctx.putImageData(im,0,0);return true}
 /* ---------- mélangeur de couleurs ---------- */
 const RECIPES=[['Rouge-Cerise','Jaune-Soleil','Orange-Citrouille','#ee7a1f'],['Jaune-Soleil','Bleu-Lagon','Vert-Sapin','#2e8b57'],['Rouge-Cerise','Bleu-Lagon','Violet-Prune','#7a3b8f'],
- ['Bleu-Lagon','Vert-Menthe','Bleu-Turquoise','#1fb5a8'],['Jaune-Soleil','Vert-Menthe','Vert-Pomme','#9ccf3f'],['Rose-Bonbon','Jaune-Soleil','Rose-Pêche','#ffad86'],
+ ['Bleu-Lagon','Vert-Menthe','Bleu-Turquoise','#1fb5a8'],['Jaune-Soleil','Vert-Menthe','Vert-Pomme','#9ccf3f'],['Rose-Bonbon','Jaune-Soleil','Corail','#ff7a63'],
  ['Bleu-Lagon','Rose-Bonbon','Mauve-Lilas','#b28be0'],['Rouge-Cerise','Brun-Chocolat','Rouge-Bordeaux','#7e1f30'],['Orange-Abricot','Brun-Chocolat','Brun-Caramel','#c27b38'],
  ['Violet-Étoile','Rose-Bonbon','Rose-Framboise','#d2367c'],['Vert-Menthe','Brun-Chocolat','Vert-Olive','#6f7a2c'],['Bleu-Lagon','Violet-Étoile','Bleu-Nuit','#2c3a8c']];
 let potBase=null;const potBaseP=new Promise(r=>{const i=new Image();i.onload=()=>{potBase=i;r(i)};i.onerror=()=>r(null);i.src='img/pot.png'});
@@ -1453,10 +1461,19 @@ function tintPot(hex){if(!potBase)return'img/pot.png';const W=potBase.naturalWid
 function addMixPot(n,hex){if(pots.some(p=>p.n===n))return null;const p={n,c:hex,f:'none',src:tintPot(hex),mix:true};pots.push(p);return p}
 let mxA=null,mxB=null;
 function mxShow(){const a=$('#mxA'),b=$('#mxB');a.innerHTML=mxA?potImg(mxA):'';b.innerHTML=mxB?potImg(mxB):'';$('#mxGo').disabled=!(mxA&&mxB)}
-function renderShelves(){const per=pots.length>18?7:6;let h='';for(let i=0;i<pots.length;i+=per){h+='<div class="cshelf">'+pots.slice(i,i+per).map((p,k)=>`<button class="sw" data-i="${i+k}" title="${esc(p.n)}" aria-label="${esc(p.n)}" aria-pressed="${p===mxA||p===mxB}">${potImg(p)}</button>`).join('')+'</div>'}$('#mxPal').innerHTML=h}
+const partners=p=>p?RECIPES.filter(r=>r[0]===p.n||r[1]===p.n).map(r=>r[0]===p.n?r[1]:r[0]):[];
+function renderShelves(){const per=pots.length>18?7:6;let h='';const hint=mxA&&!mxB?partners(mxA):[];for(let i=0;i<pots.length;i+=per){h+='<div class="cshelf">'+pots.slice(i,i+per).map((p,k)=>`<button class="sw" data-i="${i+k}" title="${esc(p.n)}" aria-label="${esc(p.n)}" aria-pressed="${p===mxA||p===mxB}"${hint.includes(p.n)&&p!==mxA?' data-h="1"':''}>${potImg(p)}</button>`).join('')+'</div>'}$('#mxPal').innerHTML=h;renderBook()}
+/* carnet de recettes : les couleurs déjà inventées, et des « ? » pour les autres */
+function renderBook(){const el=$('#mxBook');if(!el)return;const got=RECIPES.filter(r=>pots.some(p=>p.n===r[2])).length;
+ el.innerHTML=`<p class="lbl">Mon carnet de recettes · ${got} sur ${RECIPES.length}</p><div class="rcp">`+RECIPES.map((r,i)=>{const ok=pots.some(p=>p.n===r[2]);return `<button data-r="${i}" class="${ok?'ok':''}" style="--c:${ok?r[3]:'#e8dcc0'}" aria-label="${ok?esc(r[2]):'Couleur pas encore trouvée'}">${ok?'':'?'}</button>`}).join('')+'</div>'}
+const potC=n=>{const p=pots.find(x=>x.n===n);return p?p.c:'#ccc'};
 function openMixer(){mxA=mxB=null;$('#mxRes').innerHTML='';$('#bowl').style.setProperty('--m','#fff0');const nm=pots.filter(p=>p.mix).length;
  $('#mxTxt').textContent=nm?`Tu as déjà inventé ${nm} couleur${nm>1?'s':''} ! Choisis deux pots sur les étagères, puis mélange-les dans le bol.`:'Choisis deux pots sur les étagères, verse-les dans le bol… et regarde quelle couleur apparaît !';renderShelves();mxShow()}
-$('#mxPal').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;const p=pots[+b.dataset.i];if(!mxA)mxA=p;else if(!mxB)mxB=p;else{mxA=mxB;mxB=p}chime();mxShow();renderShelves()});
+$('#mxPal').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;const p=pots[+b.dataset.i];if(!mxA)mxA=p;else if(!mxB)mxB=p;else{mxA=mxB;mxB=p}chime();mxShow();renderShelves();
+ const res=$('#mxRes');if(mxA&&!mxB){res.textContent=partners(mxA).some(n=>pots.some(q=>q.n===n))?'Regarde les pots qui brillent : ils vont bien avec celui-là !':'Ce pot-là ne se mélange avec aucun autre… Essaie-en un autre !'}else if(mxA&&mxB)res.textContent=''});
+$('#mxBook')&&$('#mxBook').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const r=RECIPES[+b.dataset.r],res=$('#mxRes');chime();
+ if(b.classList.contains('ok'))res.innerHTML=`<span class="rdot" style="--c:${potC(r[0])}"></span>+<span class="rdot" style="--c:${potC(r[1])}"></span>=<span class="rdot" style="--c:${r[3]}"></span><b style="color:#a8701c">${esc(r[2])}</b>`;
+ else res.textContent='Pas encore trouvée… Choisis un pot, et regarde ceux qui brillent !'});
 $('#mxEmpty').onclick=()=>{mxA=mxB=null;$('#mxRes').innerHTML='';$('#bowl').style.setProperty('--m','#fff0');mxShow();renderShelves()};
 $('#mxGo').onclick=()=>{if(!(mxA&&mxB))return;const bw=$('#bowl');bw.classList.remove('stir');void bw.offsetWidth;bw.classList.add('stir');
  const r=RECIPES.find(([a,b])=>(a===mxA.n&&b===mxB.n)||(a===mxB.n&&b===mxA.n));
@@ -1898,7 +1915,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-162309';
+const BUILD='2026-12-12-162551';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
