@@ -1958,7 +1958,7 @@ function winPouf(){const wp=$('#wcPouf'),tr=$('#wcTrail'),NS='http://www.w3.org/
 $('#finBtn').onclick=finEnding;
 
 /* retour dans la chambre : on touche le livre pour le rouvrir */
-function backToRoom(){stopVoice();bookState='room';const c=$('#cine');c.style.transition='none';c.style.opacity=1;c.style.display='block';$('#skip').style.display='none';fitScene();
+function backToRoom(){stopVoice();bookState='room';const cp=$('#caption');cp.style.transition='none';cp.classList.remove('on');cp.textContent='';void cp.offsetWidth;cp.style.transition='';const c=$('#cine');c.style.transition='none';c.style.opacity=1;c.style.display='block';$('#skip').style.display='none';fitScene();
  $('#book').classList.remove('on');$('#layA').style.transition='none';$('#layA').style.opacity=1;$('#layA').style.filter='none';$('#layB').style.transition='none';$('#layB').style.opacity=0;
  $('#cover').classList.remove('open');$('#clasp').classList.remove('off');$('#wcPouf').setAttribute('opacity',0);look(576,432,1,0);
  if(cur&&cur.id!=='p-album')show('p-album',false);playTrack('theme');
@@ -1988,7 +1988,7 @@ function postCredits(){poOn=true;poT.forEach(clearTimeout);poT=[];const P=(f,ms)
  P(()=>{fl.setAttribute('opacity',.6);rumble(1.6,.35);setTimeout(()=>fl.setAttribute('opacity',0),110);setTimeout(()=>fl.setAttribute('opacity',.35),240);setTimeout(()=>fl.setAttribute('opacity',0),330)},13200);
  P(()=>{$('#poTxt').style.opacity=1},14000);
  P(endPost,20000)}
-function endPost(){if(!poOn)return;poOn=false;poT.forEach(clearTimeout);poT=[];stopVoice();const po=$('#post');po.style.opacity=0;setTimeout(()=>{po.classList.remove('on');closeGen(true)},1200)}
+function endPost(){if(!poOn)return;poOn=false;poT.forEach(clearTimeout);poT=[];stopVoice();closeGen(true);const po=$('#post');po.style.opacity=0;setTimeout(()=>po.classList.remove('on'),1300)}
 $('#post').addEventListener('click',e=>{if(e.target.id==='poX'||parseFloat($('#poTxt').style.opacity)>0)endPost()});
 
 /* ---------- le studio photo ---------- */
@@ -2099,7 +2099,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-175344';
+const BUILD='2026-12-12-180149';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
