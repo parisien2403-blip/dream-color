@@ -2061,16 +2061,16 @@ $('#post').addEventListener('click',e=>{if(e.target.id==='poX'||parseFloat($('#p
 let stDecor='arc',stSel=null;const stOn=new Set();const stPos={};
 const STD={arc:'img/studio-arc.jpg',nuages:'img/studio-nuages.jpg',chateau:'img/studio-chateau.jpg',espace:'img/studio-espace.jpg'};
 function stPeople(){const L=[];if(kid.photo)L.push({id:'moi',n:name==='apprenti'?'Moi':name,kid:true,h:.46});
- L.push({id:'sasha',n:'Sasha',src:'img/sasha-mini.png',h:.5},{id:'pouf',n:'Pouf',src:done.clocher?'img/pouf-arc.png':'img/pouf.png',h:.22});
+ L.push({id:'sasha',n:'Sasha',src:'img/sasha-mini.png',h:.5},{id:'pouf',n:'Pouf',src:'img/pouf.png',h:.22});if(done.clocher)L.push({id:'poufarc',n:'Pouf',lbl:'Arc-en-ciel',src:'img/pouf-arc.png',h:.22});
  friends.forEach((f,i)=>L.push({id:'f'+i,n:f.n,src:f.img,h:.28}));return L}
 function kidHTML(){return `<div class="kidc"><img src="img/corps-${kid.g==='f'?'fille':'garcon'}.png" style="left:0;bottom:0;width:100%" alt=""><img src="${kid.photo}" style="left:22%;top:0;width:56%;aspect-ratio:160/200;transform:translate(${kid.hx||0}%,${kid.hy||0}%) rotate(${kid.hr||0}deg) scale(${kid.hs||1})" alt=""></div>`}
 function stRender(){const P=stPeople(),box=$('#stItems');$('#stBg').src=STD[stDecor];
  $$('#stDecor button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===stDecor));
- $('#stPeople').innerHTML=`<button class="all" id="stAll" aria-pressed="${P.every(p=>stOn.has(p.id))}">Tout le monde</button>`+P.map(p=>`<button data-p="${p.id}" aria-pressed="${stOn.has(p.id)}">${p.kid?`<img src="${kid.photo}" alt="" style="border-radius:50%;object-fit:cover">`:`<img src="${p.src}" alt="">`}<span>${esc(p.n)}</span></button>`).join('');
+ $('#stPeople').innerHTML=`<button class="all" id="stAll" aria-pressed="${P.every(p=>stOn.has(p.id))}">Tout le monde</button>`+P.map(p=>`<button data-p="${p.id}" aria-pressed="${stOn.has(p.id)}">${p.kid?`<img src="${kid.photo}" alt="" style="border-radius:50%;object-fit:cover">`:`<img src="${p.src}" alt="">`}<span${p.lbl?' style="font-size:.8em;letter-spacing:-.2px"':''}>${esc(p.lbl||p.n)}</span></button>`).join('');
  const on=P.filter(p=>stOn.has(p.id));
- on.forEach((p,i)=>{if(!stPos[p.id]){const k=on.length;stPos[p.id]={x:k===1?50:14+72*i/Math.max(1,k-1),y:p.id==='pouf'?62:93-(i%2)*4,s:1}}});
- box.innerHTML=on.map(p=>{const q=stPos[p.id];return `<div class="sti${stSel===p.id?' sel':''}" data-p="${p.id}" style="left:${q.x}%;top:${q.y}%;width:${(p.kid?.25:p.id==='sasha'?.2:p.id==='pouf'?.22:.2)*100*q.s}%;z-index:${Math.round(q.y)}">${p.kid?kidHTML():`<img src="${p.src}" alt="${esc(p.n)}">`}</div>`}).join('')}
-enter['p-photo']=()=>{if(!stOn.size)stPeople().forEach(p=>stOn.add(p.id));stRender();say('')};
+ on.forEach((p,i)=>{if(!stPos[p.id]){const k=on.length;stPos[p.id]={x:k===1?50:14+72*i/Math.max(1,k-1),y:p.id==='pouf'?62:p.id==='poufarc'?58:93-(i%2)*4,s:1}}});
+ box.innerHTML=on.map(p=>{const q=stPos[p.id];return `<div class="sti${stSel===p.id?' sel':''}" data-p="${p.id}" style="left:${q.x}%;top:${q.y}%;width:${(p.kid?.25:p.id==='sasha'?.25:p.id.startsWith('pouf')?.22:.2)*100*q.s}%;z-index:${Math.round(q.y)}">${p.kid?kidHTML():`<img src="${p.src}" alt="${esc(p.n)}">`}</div>`}).join('')}
+enter['p-photo']=()=>{if(!stOn.size)stPeople().forEach(p=>{if(!(p.id==='pouf'&&done.clocher))stOn.add(p.id)});stRender();say('')};
 $('#stDecor').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stDecor=b.dataset.d;chime();stRender()});
 $('#stPeople').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const P=stPeople();
  if(b.id==='stAll'){const all=P.every(p=>stOn.has(p.id));P.forEach(p=>all?stOn.delete(p.id):stOn.add(p.id));Object.keys(stPos).forEach(k=>delete stPos[k])}
@@ -2102,7 +2102,7 @@ async function stShot(){const st=$('#stage'),r=st.getBoundingClientRect(),S=900,
   else{const im=await loadImg(el.querySelector('img').src);if(im)g.drawImage(im,x,y,w,h)}
   g.restore()}
  g.restore();g.strokeStyle='#0000001a';g.lineWidth=2;g.strokeRect(F,F,S,S);
- const who=stPeople().filter(p=>stOn.has(p.id)).map(p=>p.n);
+ const who=[...new Set(stPeople().filter(p=>stOn.has(p.id)).map(p=>p.n))];
  g.fillStyle='#3a3a5a';g.textAlign='center';g.font='54px "Patrick Hand",cursive';let t=who.length?nameList(who):'Le studio photo';while(g.measureText(t).width>880&&who.length>3)t=who.slice(0,3).join(', ')+' et leurs amis';
  g.fillText(t,500,1045);g.font='38px "Patrick Hand",cursive';g.fillStyle='#6a6a80';g.fillText(new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),500,1110);
  return c}
@@ -2226,7 +2226,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-12-182832';
+const BUILD='2026-12-12-183136';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
