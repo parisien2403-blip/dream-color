@@ -1305,7 +1305,9 @@ const CH={
   winImg:'img/pouf-arc.jpg',winAlt:'Pouf, devenu un nuage arc-en-ciel, tout joyeux au milieu des étoiles',winWho:'Pouf',
   win:()=>`Oh ! Regardez-moi ! Je suis… je suis de toutes les couleurs ! Merci ! Je ne serai plus jamais un nuage gris.`,pot:null}};
 let ch='marcel';const albums={},atSaid=[];let mixSeen=0;const MIXH=`Psst… Tu savais qu'en mélangeant deux pots, on peut inventer de nouvelles couleurs ? Touche le ruban Couleurs pour essayer !`;
-const ribNew=()=>{const n=pots.filter(p=>p.special).length,r=document.querySelector('.rib.r3');if(r)r.classList.toggle('new',n>mixSeen)};
+const ribNew=()=>{const r=document.querySelector('.rib.r3');if(!r)return;const has=n=>pots.some(p=>p.n===n),fresh=pots.filter(p=>p.special).slice(mixSeen).map(p=>p.n);
+ /* scintille après un nouveau pot, seulement s'il reste des mélanges à trouver */
+ r.classList.toggle('new',fresh.length>0&&typeof RECIPES!=='undefined'&&RECIPES.some(x=>has(x[0])&&has(x[1])&&!has(x[2])))};
 Object.values(CH).forEach(c=>[c.img,c.winImg].forEach(u=>{const i=new Image();i.src=u}));['img/moulin.jpg','img/rose-triste.jpg','img/ecole.jpg','img/compas-triste.jpg','img/pharmacie.jpg','img/camomille-triste.jpg','img/horlogerie.jpg','img/horloger-triste.jpg','img/clocher-int.jpg','img/pouf-gris.jpg','img/pouf-gris-tete.jpg','img/pouf-arc-tete.jpg','img/pouf-arc.png','img/pouf-arc-wink.png','img/village-ile.jpg','img/orage.png'].forEach(u=>{const i=new Image();i.src=u});
 const jars=[];let color=pots[2].c;
 const potImg=p=>`<span class="pt"><img src="${p.src||'img/pot.png'}" alt="" style="filter:${p.f}"><i>${esc(p.n).replace('-','<br>')}</i></span>`;
@@ -2271,7 +2273,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-13-115506';
+const BUILD='2026-12-13-120627';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
