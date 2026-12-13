@@ -328,6 +328,14 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 #caT{position:absolute;inset:0;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px #3a20104a}
 #caT>img,#caT>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #caAv,#caP{pointer-events:none}
+.pfly{position:absolute;z-index:2;pointer-events:none;width:0;animation:pflyB 3.4s ease-in-out infinite}
+.pfly img{display:block;width:100%;filter:drop-shadow(0 6px 8px #5a3a1a44) sepia(.08)}
+@keyframes pflyB{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10%) rotate(4deg)}}
+.page.on.fresh .pfly{animation:pflyIn 1.6s ease-out both,pflyB 3.4s ease-in-out 1.6s infinite}
+@keyframes pflyIn{0%{opacity:0;transform:translateY(25%) scale(.7)}60%{opacity:1}100%{opacity:1;transform:translateY(0) scale(1)}}
+#wpouf{transition:transform .7s ease}
+#wpouf .pbob{animation:pbob 2.6s ease-in-out infinite}
+@keyframes pbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 #caCh{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4%;background:radial-gradient(ellipse at 50% 40%,#fffaf0,#f3e6c8);border-radius:6px}
 #caCh.on{display:flex}
 #caCh p{margin:0;font:700 clamp(15px,3vmin,24px) "Cinzel Decorative",serif;color:#7a4d12;text-align:center}
@@ -800,7 +808,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
         <circle id="winAt" cx="946" cy="386" r="22" fill="url(#gwin)" class="winglow"/>
         <radialGradient id="gwin"><stop offset="0" stop-color="#fff1b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc85a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient>
         <g id="blds"></g>
-        <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="kidS" style="display:none"><g id="kidB"><image id="kidBody" href="img/corps-garcon.png" x="-31" y="-87" width="62" height="88"/></g><image id="kidFace" x="-18" y="-120" width="36" height="45" style="filter:brightness(1.35) saturate(1.08) contrast(1.05)"/></g><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g></g>
+        <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="kidS" style="display:none"><g id="kidB"><image id="kidBody" href="img/corps-garcon.png" x="-31" y="-87" width="62" height="88"/></g><image id="kidFace" x="-18" y="-120" width="36" height="45" style="filter:brightness(1.35) saturate(1.08) contrast(1.05)"/></g><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g><g id="wpouf"><g class="pbob"><image href="img/pouf.png" x="-27" y="-24" width="54" height="48"/></g></g></g>
       </svg>
     </div></div>
     <div class="txt">
@@ -843,7 +851,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 
   <section class="page" id="p-matin">
     <h2>La boulangerie</h2><span class="orn"></span>
-    <div class="ill"><img src="img/boulangerie.jpg" alt="Marcel bâille derrière son comptoir, ses croissants sont brûlés"></div>
+    <div class="ill"><img src="img/boulangerie.jpg" alt="Marcel bâille derrière son comptoir, ses croissants sont brûlés"><span class="pfly" aria-hidden="true"><img src="img/pouf.png" alt=""></span></div>
     <div class="txt">
       <p class="say"><img src="img/marcel-triste.jpg" alt=""><b>Marcel</b><span id="m1">Ah… bonjour Sasha. J'ai si mal dormi. Mon rêve était tout gris, et regarde mes croissants… tout brûlés !</span></p>
       <p class="say"><img src="img/sasha-triste.jpg" alt=""><b>Sasha</b><span id="m2"></span></p>
@@ -854,7 +862,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 
   <section class="page" id="p-ecole">
     <h2>L'école</h2><span class="orn"></span>
-    <div class="ill"><img src="img/ecole.jpg" alt="Monsieur Compas, tout triste dans sa salle de classe, et Sasha à la porte"></div>
+    <div class="ill"><img src="img/ecole.jpg" alt="Monsieur Compas, tout triste dans sa salle de classe, et Sasha à la porte"><span class="pfly" aria-hidden="true"><img src="img/pouf.png" alt=""></span></div>
     <div class="txt">
       <p class="say"><img src="img/compas-triste.jpg" alt=""><b>M. Compas</b><span id="e1">Ah… c'est toi, Sasha. Entre, entre… Cette nuit, j'ai rêvé que je volais sur mon grand crayon, tout là-haut, parmi les planètes et les étoiles. Et puis la brume est arrivée… et elle a tout effacé, comme un chiffon sur un tableau noir. Ce matin, je ne me souviens plus d'aucune leçon.</span></p>
       <p class="say"><img src="img/sasha-triste.jpg" alt=""><b>Sasha</b><span id="e2"></span></p>
@@ -864,7 +872,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 
   <section class="page" id="p-pharmacie">
     <h2>La pharmacie</h2><span class="orn"></span>
-    <div class="ill"><img src="img/pharmacie.jpg" alt="Madame Camomille, toute triste dans sa pharmacie, et Sasha à la porte"></div>
+    <div class="ill"><img src="img/pharmacie.jpg" alt="Madame Camomille, toute triste dans sa pharmacie, et Sasha à la porte"><span class="pfly" aria-hidden="true"><img src="img/pouf.png" alt=""></span></div>
     <div class="txt">
       <p class="say"><img src="img/camomille-triste.jpg" alt=""><b>Mme Camomille</b><span id="f1">Oh, bonjour Sasha… Cette nuit, j'ai rêvé d'un jardin magique, avec des fleurs qui soignent tous les bobos. Et puis la brume est arrivée… et toutes mes fleurs ont fané. Regarde mes bouquets : ils sont tout secs.</span></p>
       <p class="say"><img src="img/sasha-triste.jpg" alt=""><b>Sasha</b><span id="f2"></span></p>
@@ -874,7 +882,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 
   <section class="page" id="p-horlogerie">
     <h2>L'horlogerie</h2><span class="orn"></span>
-    <div class="ill"><img src="img/horlogerie.jpg" alt="Monsieur Tic-Tac, tout triste dans sa boutique où toutes les pendules sont arrêtées, et Sasha à la porte"></div>
+    <div class="ill"><img src="img/horlogerie.jpg" alt="Monsieur Tic-Tac, tout triste dans sa boutique où toutes les pendules sont arrêtées, et Sasha à la porte"><span class="pfly" aria-hidden="true"><img src="img/pouf.png" alt=""></span></div>
     <div class="txt">
       <p class="say"><img src="img/horloger-triste.jpg" alt=""><b>M. Tic-Tac</b><span id="t1">Ah… bonjour, petit Sasha. Écoute… tu n'entends rien ? Toutes mes pendules se sont arrêtées cette nuit, d'un seul coup. Moi qui rêvais d'un monde où les horloges dansent… La brume est venue, et le temps s'est figé dans mon rêve.</span></p>
       <p class="say"><img src="img/sasha-triste.jpg" alt=""><b>Sasha</b><span id="t2"></span></p>
@@ -972,7 +980,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 
   <section class="page" id="p-moulin">
     <h2>Le moulin</h2><span class="orn"></span>
-    <div class="ill"><img src="img/moulin.jpg" alt="Mamie Rose, toute triste dans son moulin, et Sasha à la porte"></div>
+    <div class="ill"><img src="img/moulin.jpg" alt="Mamie Rose, toute triste dans son moulin, et Sasha à la porte"><span class="pfly" aria-hidden="true"><img src="img/pouf.png" alt=""></span></div>
     <div class="txt">
       <p class="say"><img src="img/rose-triste.jpg" alt=""><b>Mamie Rose</b><span id="r1">Oh, bonjour mon petit Sasha… Mon moulin ne tourne plus. Cette nuit, le vent s'est arrêté dans mon rêve, et ce matin ma farine est toute grise. Même Plume, ma chouette, n'arrive plus à dormir.</span></p>
       <p class="say"><img src="img/sasha-triste.jpg" alt=""><b>Sasha</b><span id="r2"></span></p>
@@ -1286,7 +1294,7 @@ function tallIll(){const pg=typeof cur!=='undefined'?cur:null;$$('.ill.tall').fo
  if(!TALL.matches||!pg||!TALLP.has(pg.id))return;const il=pg.querySelector(':scope>.ill');if(!il)return;const f=il.querySelector('.fit'),im=il.querySelector(':scope>img');
  const ar=f?+f.dataset.ar:im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:0;if(!ar){if(im)im.addEventListener('load',fitAll,{once:true});return}
  il.classList.add('tall');const h=Math.round(il.clientWidth/ar)+'px';if(il.style.height!==h)il.style.height=h}
-function fitAll(){tallIll();$$('.page.on .fit').forEach(f=>{const p=f.parentElement,cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),ar=+f.dataset.ar;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}f.style.width=w+'px';f.style.height=h+'px'})}
+function fitAll(){tallIll();$$('.page.on .fit').forEach(f=>{const p=f.parentElement,cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),ar=+f.dataset.ar;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}f.style.width=w+'px';f.style.height=h+'px'});pflyPos()}
 function show(id,turn=true){if(id!=='p-dream')replay=false;const nx=$('#'+id),old=cur;if(nx===old)return;nx.classList.remove('fresh');void nx.offsetWidth;nx.classList.add('on','fresh');setTimeout(()=>nx.classList.remove('fresh'),3000);if(old&&turn)turnTrail();cur=nx;requestAnimationFrame(fitAll);
  if(old&&turn){rustle();old.classList.add('turn');setTimeout(()=>setLeft(old),470);setTimeout(()=>old.classList.remove('on','turn'),950)}else if(old)old.classList.remove('on');
  $$('.rib').forEach(r=>r.setAttribute('aria-current',r.dataset.go===id));playTrack(trackFor(id));try{speechSynthesis.cancel()}catch(e){}stopVoice();if(id!=='p-breath')$('#leftp').classList.remove('nuit');enter[id]&&enter[id]();ribNew();saveGame()}
@@ -1402,7 +1410,7 @@ function gateStep(dt){const d=Math.hypot(sx-N.GC[0],sy-N.GC[1]),want=walking&&d<
  if(ps!==gateS){$('#portail').setAttribute('transform',`translate(444 0) scale(${gateS} 1) skewY(${(1-gateS)*-18}) translate(-444 0)`);if((ps===1&&gateS<1)||(ps>.2&&gateS<=.2&&want<1))note(150,0,.12,.05)}}
 let at='A',walking=false,sx=N.A[0],sy=N.A[1],face=1;
 const scaleAt=y=>Math.max(.42,Math.min(1,.62+(y-480)*.0014));
-function placeWalker(bob=0){const ks=document.getElementById('kidS');if(ks&&kid.photo){ks.setAttribute('transform',`translate(${-face*46} ${4-Math.abs(Math.cos(bob/7*1.57))*5})`);$('#kidB').setAttribute('transform',`scale(${face} 1)`)}$('#walker').setAttribute('transform',`translate(${sx} ${sy}) scale(${scaleAt(sy)})`);$('#wsprite').setAttribute('transform',`translate(0 ${-Math.abs(bob)}) scale(${face} 1)`)}
+function placeWalker(bob=0){const ks=document.getElementById('kidS');if(ks&&kid.photo){ks.setAttribute('transform',`translate(${-face*46} ${4-Math.abs(Math.cos(bob/7*1.57))*5})`);$('#kidB').setAttribute('transform',`scale(${face} 1)`)}$('#walker').setAttribute('transform',`translate(${sx} ${sy}) scale(${scaleAt(sy)})`);$('#wsprite').setAttribute('transform',`translate(0 ${-Math.abs(bob)}) scale(${face} 1)`);const wp=$('#wpouf');if(wp)wp.style.transform=`translate(${face*46}px,-150px)`}
 function route(a,b){const adj={};EDGES.forEach(([x,y])=>{(adj[x]=adj[x]||[]).push(y);(adj[y]=adj[y]||[]).push(x)});const prev={[a]:null},q=[a];while(q.length){const n=q.shift();if(n===b)break;for(const m of adj[n]||[])if(!(m in prev)){prev[m]=n;q.push(m)}}const r=[];for(let n=b;n;n=prev[n])r.unshift(n);return r}
 function walkTo(key){if(walking)return;const p=PLACES[key],r=route(at,p.node);if(r.length<2){arrive(key);return}
  walking=true;$('#mapAct').innerHTML='';const pts=r.map(n=>N[n]);let i=1,last=performance.now(),step=0;const wk=$('#walker');wk.style.transition='opacity .35s';
@@ -2368,6 +2376,10 @@ cv.addEventListener('pointerdown',nmLShow);cv.addEventListener('pointermove',e=>
  const sel='.say span,.txt p,.mlbl,#genEnd p';
  new MutationObserver(ms=>{for(const m of ms){const el=(m.target.nodeType===3?m.target.parentElement:m.target);if(el&&el.closest){const e=el.closest(sel);if(e)fixEl(e)}}}).observe(document.body,{subtree:true,childList:true,characterData:true});
  $$(sel).forEach(fixEl)}
+/* Pouf flotte à côté de Sasha dans les scènes des boutiques */
+function pflyPos(){if(!cur)return;const p=cur.querySelector(':scope>.ill>.pfly');if(!p)return;const il=p.parentElement,im=il.querySelector(':scope>img');if(!im||!im.naturalWidth){im&&im.addEventListener('load',pflyPos,{once:true});return}
+ const W=il.clientWidth,H=il.clientHeight,ar=im.naturalWidth/im.naturalHeight;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}const ox=(W-w)/2,oy=(H-h)/2,pw=w*.135;
+ p.style.width=pw+'px';p.style.left=(ox+w*.285-pw/2)+'px';p.style.top=(oy+h*.165)+'px'}
 /* ---------- sauvegarde automatique ---------- */
 /* un livre par enfant : chaque livre a sa propre sauvegarde */
 const LIVRES='dreamcolor-livres-v1',MAXL=6,keyOf=id=>'dreamcolor-save-'+id;let saved=null,books={act:null,ids:[]};
@@ -2413,7 +2425,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-13-165405';
+const BUILD='2026-12-13-171129';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
