@@ -343,6 +343,9 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 #nm .btn{padding:4px 16px;min-height:44px}
 #nm #nfit{box-shadow:0 4px 18px #5a3a1a40;background:#fff}
 #nmHint{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));margin:auto;max-width:520px;display:flex;gap:10px;align-items:center;background:#fffaf0ee;border:2px solid #c8a26a;border-radius:18px;padding:6px 14px 6px 6px;font:clamp(16px,2.6vmin,21px)/1.25 "Patrick Hand",cursive;color:#3b2a1a;box-shadow:0 4px 14px #0003;transition:opacity .6s,transform .6s;z-index:3;pointer-events:none}
+#nmL{position:fixed;width:150px;height:150px;border-radius:50%;border:3px solid #c8902a;box-shadow:0 6px 18px #3a20105a;background:#fff;pointer-events:none;z-index:5;display:none}
+#nmLoupe[aria-pressed=true]{background:#ffe9a8;border-style:solid;border-color:#c8902a}
+#nm .cbar .row{flex-wrap:wrap;justify-content:center}
 #nmHint img{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none}
 #nmHint.off{opacity:0;transform:translateY(-12px)}
 #cm .cstage{flex:1 1 0;min-height:0;position:relative;display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) 8px 6px}
@@ -355,8 +358,8 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 #cmHint.off{opacity:0;transform:translateY(-12px);pointer-events:none}
 </style>
 <div id="nm" role="dialog" aria-modal="true" aria-label="Dessiner le cauchemar en grand">
-  <div class="cstage" id="nstage"><div id="nmHint" class="cmh"><img src="img/sasha.jpg" alt=""><span>Dessine ton cauchemar avec le doigt, en grand !</span></div></div>
-  <div class="cbar"><div class="row"><button class="btn alt" id="clr2">Effacer</button><button class="btn alt" id="nmBack">Revenir au livre</button><button class="btn" id="nmDone">J'ai fini</button></div></div>
+  <div class="cstage" id="nstage"><canvas id="nmL" width="240" height="240" aria-hidden="true"></canvas><div id="nmHint" class="cmh"><img src="img/sasha.jpg" alt=""><span>Dessine ton cauchemar avec le doigt, en grand !</span></div></div>
+  <div class="cbar"><div class="row"><button class="btn alt" id="nmLoupe" aria-pressed="false">🔍 Loupe</button><button class="btn alt" id="clr2">Effacer</button><button class="btn alt" id="nmBack">Revenir au livre</button><button class="btn" id="nmDone">J'ai fini</button></div></div>
 </div>
 <div id="cm" role="dialog" aria-modal="true" aria-label="Colorier le rêve en grand">
   <div class="cstage" id="cstage"><div id="cmHint"><img src="img/sasha.jpg" alt=""><span>Pince avec deux doigts pour agrandir le dessin, et fais-le glisser pour te déplacer. Touche une zone pour la colorier !</span></div></div>
@@ -2250,6 +2253,18 @@ function closeNM(){if(!nmOn)return;nmOn=false;$('#p-night .ill').appendChild($('
 $('#nfit').addEventListener('pointerdown',e=>{if(mode==='draw'&&!nmOn){e.stopImmediatePropagation();e.preventDefault();openNM()}},true);
 $('#clr2').onclick=()=>$('#clr').click();$('#nmBack').onclick=closeNM;$('#nmDone').onclick=()=>{closeNM();$('#n1ok').click()};
 addEventListener('resize',()=>{if(nmOn)fitNM()});
+
+/* loupe du dessin : au-dessus du doigt, grossit le trait pour dessiner proprement */
+let nmLoupe=false;try{nmLoupe=localStorage.getItem('dreamcolor-loupe')==='1'}catch(e){}
+const nmLb=$('#nmLoupe');nmLb.setAttribute('aria-pressed',nmLoupe);
+nmLb.onclick=()=>{nmLoupe=!nmLoupe;nmLb.setAttribute('aria-pressed',nmLoupe);try{localStorage.setItem('dreamcolor-loupe',nmLoupe?'1':'0')}catch(e){}rustle(.12,.06)};
+function nmLShow(e){const L=$('#nmL');if(!(nmOn&&nmLoupe&&mode==='draw')){L.style.display='none';return}
+ const r=cv.getBoundingClientRect(),k=800/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k,g=L.getContext('2d'),Z=2.6,src=240/Z*k/ (240/150)*1;
+ const sw=150/Z*k;g.fillStyle='#fff';g.fillRect(0,0,240,240);g.imageSmoothingEnabled=true;g.drawImage(cv,x-sw/2,y-sw/2,sw,sw,0,0,240,240);
+ g.strokeStyle='#c8902a';g.lineWidth=2;g.beginPath();g.arc(120,120,7,0,7);g.stroke();
+ let lx=e.clientX-75,ly=e.clientY-75-120;if(ly<6)ly=e.clientY+60;lx=Math.max(6,Math.min(innerWidth-156,lx));L.style.left=lx+'px';L.style.top=ly+'px';L.style.display='block'}
+cv.addEventListener('pointerdown',nmLShow);cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')nmLShow(e)});
+['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>{$('#nmL').style.display='none'}));
 /* ---------- sauvegarde automatique ---------- */
 /* un livre par enfant : chaque livre a sa propre sauvegarde */
 const LIVRES='dreamcolor-livres-v1',MAXL=6,keyOf=id=>'dreamcolor-save-'+id;let saved=null,books={act:null,ids:[]};
@@ -2295,7 +2310,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-13-124934';
+const BUILD='2026-12-13-125133';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
