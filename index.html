@@ -638,7 +638,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 .long::first-letter{font-size:2.9em;line-height:1;padding:0 .6em .3em 0;margin:2px 0 0 0}
 .long.short::first-letter{padding:0 .1em .1em 0;margin-left:-.04em}
 .say b{font:700 .8em "Cinzel Decorative",serif;color:#8a5a12;margin-right:6px}
-.say span::before{content:"« "}.say span::after{content:" »"}
+.say span::before{content:"«\00a0"}.say span::after{content:"\00a0»"}
 .dc::first-letter{float:left;font:700 3.1em/.8 "Cinzel Decorative",serif;color:#a8701c;margin:4px 8px 0 0}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center}
 .btn{min-height:48px;padding:6px 20px;font:clamp(19px,2.8vmin,25px) "Patrick Hand",cursive;color:#5a2f0c;background:#fffaf055;border:2px solid #6b3a10;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;cursor:pointer}
@@ -2265,6 +2265,12 @@ function nmLShow(e){const L=$('#nmL');if(!(nmOn&&nmLoupe&&mode==='draw')){L.styl
  let lx=e.clientX-75,ly=e.clientY-75-120;if(ly<6)ly=e.clientY+60;lx=Math.max(6,Math.min(innerWidth-156,lx));L.style.left=lx+'px';L.style.top=ly+'px';L.style.display='block'}
 cv.addEventListener('pointerdown',nmLShow);cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')nmLShow(e)});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>{$('#nmL').style.display='none'}));
+
+/* typographie : espace insécable avant ! ? : ; » et après « dans tous les textes affichés (pas de guillemet seul en début de ligne) */
+{const fixEl=el=>{if(!el||el.children.length)return;const t=el.textContent,n=nb(t);if(n!==t)el.textContent=n};
+ const sel='.say span,.txt p,.mlbl,#genEnd p';
+ new MutationObserver(ms=>{for(const m of ms){const el=(m.target.nodeType===3?m.target.parentElement:m.target);if(el&&el.closest){const e=el.closest(sel);if(e)fixEl(e)}}}).observe(document.body,{subtree:true,childList:true,characterData:true});
+ $$(sel).forEach(fixEl)}
 /* ---------- sauvegarde automatique ---------- */
 /* un livre par enfant : chaque livre a sa propre sauvegarde */
 const LIVRES='dreamcolor-livres-v1',MAXL=6,keyOf=id=>'dreamcolor-save-'+id;let saved=null,books={act:null,ids:[]};
@@ -2310,7 +2316,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-13-125133';
+const BUILD='2026-12-13-130318';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
