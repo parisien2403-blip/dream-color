@@ -224,6 +224,9 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 </style>
 <style>
 #bigFog{position:fixed;inset:0;width:100%;height:100%;z-index:58;display:none;touch-action:none;cursor:pointer;transition:opacity .9s}
+#fcine{position:fixed;inset:0;z-index:58;background:#000;display:none;overflow:hidden;pointer-events:none;transition:opacity .9s}
+#fcIn{position:absolute;left:50%;top:50%;width:max(100vw,133.34vh);aspect-ratio:4/3;translate:-50% -50%;transform-origin:57% 62%}
+#fcIn img,#fcIn canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #bfBox{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;z-index:59;width:min(92vw,620px);display:none;padding:10px 14px;border-radius:14px;background:#fbf1daf0;box-shadow:0 6px 18px #0006;font:clamp(17px,2.6vmin,21px)/1.3 "Patrick Hand",cursive;color:#3b2a1a;pointer-events:none}
 #bfBox.on{display:block;animation:fadeIn .4s}
 #post{position:fixed;inset:0;z-index:63;background:#000;display:none;opacity:0;transition:opacity 1.2s;cursor:pointer}
@@ -233,6 +236,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 #poX{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:42px;height:42px;border-radius:50%;border:2px solid #c8902a;background:#2a1608cc;color:#fff3d6;font:26px/1 "Patrick Hand",cursive;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
 </style>
 <canvas id="bigFog" aria-label="Brume à frotter sur tout l'écran"></canvas>
+<div id="fcine"><div id="fcIn"><img src="img/chambre-livre.jpg" alt=""><canvas id="fcCv" width="900" height="675"></canvas></div></div>
 <div id="bfBox"><p class="say"><img id="bfImg" src="img/pouf-gris-tete.jpg" alt=""><b id="bfWho">Pouf</b><span id="bfTxt"></span></p></div>
 <div id="post" role="dialog" aria-label="Après le générique"><svg viewBox="0 0 1152 864" preserveAspectRatio="xMidYMid slice"><image href="img/village-ile.jpg" width="1152" height="864"/><g id="poSp"></g><image id="poOr" href="img/orage.png" width="330" height="300" x="-165" y="-150" transform="translate(-400 560)"/><rect id="poFl" width="1152" height="864" fill="#fff8e0" opacity="0"/></svg><p id="poTxt">À suivre…</p><button id="poX" aria-label="Fermer">×</button></div>
 <style>
@@ -2007,14 +2011,28 @@ function fogTexWH(g,W,H){const im=g.createImageData(W,H),d=im.data,G=64,rnd=new 
  return im}
 function bigFogStart(){if(bf.on)return;stopVoice();const c=$('#bigFog'),W=Math.ceil(innerWidth/3),H=Math.ceil(innerHeight/3);c.width=W;c.height=H;
  const g=c.getContext('2d',{willReadFrequently:true}),tc=document.createElement('canvas');tc.width=W;tc.height=H;tc.getContext('2d').putImageData(fogTexWH(g,W,H),0,0);
- c.style.transition='none';c.style.opacity=1;c.style.display='block';bf={on:true,c,g,W,H,rub:false,ready:false,n:0};
- const r0=$('#pages').getBoundingClientRect(),cx=(r0.left+r0.width/2)/3,cy=(r0.top+r0.height/2)/3,R=Math.hypot(W,H),t0=performance.now();
- const grow=now=>{if(!bf.on)return;const u=Math.min(1,(now-t0)/3600),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.save();g.beginPath();
-  for(let i=0;i<=60;i++){const a=i/60*6.283,rr=R*e*(.8+.2*Math.sin(a*5+now/260))+3;const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;i?g.lineTo(x,y):g.moveTo(x,y)}
-  g.closePath();g.clip();g.drawImage(tc,0,0);g.restore();if(u<1)requestAnimationFrame(grow);else{g.drawImage(tc,0,0);bf.ready=true;c.style.transition=''}};
- requestAnimationFrame(grow);rumble(2.4,.22);bfSay('img/pouf-gris-tete.jpg','Pouf',CL.c8);
- let sw=false;const go=()=>{removeEventListener('voix',on);if(sw||!bf.on)return;sw=true;bfSay('img/sasha.jpg','Sasha',CL.c9)};
- const on=e=>{if(e.detail==='cl9')go()};addEventListener('voix',on);setTimeout(go,5200);narrate(['cl8','cl9'])}
+ bf={on:true,c,g,W,H,rub:false,ready:false,n:0};g.drawImage(tc,0,0);c.style.transition='none';c.style.opacity=1;
+ rumble(2.4,.22);bfSay('img/pouf-gris-tete.jpg','Pouf',CL.c8);setTimeout(()=>{bf.on&&narrate('cl8')},300);
+ fogCine(()=>{if(!bf.on)return;c.style.display='block';const f=$('#fcine');f.style.opacity=0;
+  setTimeout(()=>{f.style.display='none';c.style.transition='';bf.ready=true;bfSay('img/sasha.jpg','Sasha',CL.c9);narrate('cl9')},900)})}
+/* cinématique : la brume s'échappe du livre et envahit la chambre */
+function fogCine(done){const f=$('#fcine'),inn=$('#fcIn'),cv=$('#fcCv'),x=cv.getContext('2d'),CW=900,CH=675,BX=512,BY=418,D=7000;
+ const tex=document.createElement('canvas');tex.width=300;tex.height=225;const tg=tex.getContext('2d');tg.putImageData(fogTexWH(tg,300,225),0,0);
+ const SP=[0,1,2,3].map(i=>{const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.drawImage(tex,(i%2)*150,(i>>1)*100,110,110,0,0,128,128);q.globalCompositeOperation='destination-in';
+  const gr=q.createRadialGradient(64,64,6,64,64,62);gr.addColorStop(0,'rgba(0,0,0,.9)');gr.addColorStop(.5,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=gr;q.fillRect(0,0,128,128);return c});
+ const P=[];let last=performance.now();const t0=last;f.style.transition='none';f.style.opacity=1;f.style.display='block';inn.style.transform='scale(1)';
+ const ez=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+ const step=now=>{if(!bf.on){f.style.display='none';return}const t=now-t0,dt=Math.min(50,now-last)/1000;last=now;f.style.transition='opacity .9s';
+  inn.style.transform=`scale(${1+.45*ez(Math.min(1,t/D))})`;
+  const rate=t<500?0:Math.min(46,6+t/110);for(let k=0;k<rate*dt;k++){const up=Math.random()<.6;
+   P.push({x:BX-62+Math.random()*130,y:BY-20+Math.random()*30,vx:(Math.random()-.5)*(up?40:120)*(1+t/3000),vy:up?-30-Math.random()*45:-4+Math.random()*16,s:10+Math.random()*10,g:16+Math.random()*22+t/160,a:0,l:0,L:3.5+Math.random()*3,r:Math.random()*6.28,w:(Math.random()-.5)*.8,i:k%4})}
+  x.clearRect(0,0,CW,CH);
+  const gl=Math.min(1,t/900)*(.55+.15*Math.sin(t/180)),gg=x.createRadialGradient(BX,BY,4,BX,BY,120);gg.addColorStop(0,`rgba(205,208,230,${gl})`);gg.addColorStop(1,'rgba(205,208,230,0)');x.fillStyle=gg;x.fillRect(BX-130,BY-130,260,260);
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.l+=dt;if(p.l>p.L){P.splice(i,1);continue}p.x+=(p.vx+Math.sin(p.l*1.7+p.r)*14)*dt;p.y+=p.vy*dt;p.vx*=.993;p.vy*=.992;p.s=Math.min(260,p.s+p.g*dt);
+   p.a=Math.min(1,p.l/.7)*Math.min(1,(p.L-p.l)/1.4)*.5;x.globalAlpha=p.a;x.save();x.translate(p.x,p.y);x.rotate(p.r+p.l*p.w);x.drawImage(SP[p.i],-p.s,-p.s*.7,p.s*2,p.s*1.4);x.restore()}
+  const cov=Math.max(0,Math.min(1,(t-3600)/(D-3600-500)));if(cov>0){x.globalAlpha=Math.pow(cov,1.6);x.drawImage(tex,0,0,CW,CH)}x.globalAlpha=1;
+  if(t<D)requestAnimationFrame(step);else done()};
+ requestAnimationFrame(step)}
 function bfRub(e){if(!bf.on||!bf.ready||!bf.rub)return;const {g,W,H}=bf,x=e.clientX/3,y=e.clientY/3,r=Math.max(W,H)*.085;g.globalCompositeOperation='destination-out';
  const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.55,'rgba(0,0,0,.8)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();
  if(++bf.n%6===0){if(Math.random()<.5)rustle(.25,.08);bfCheck()}}
@@ -2316,7 +2334,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-13-130318';
+const BUILD='2026-12-13-141313';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
