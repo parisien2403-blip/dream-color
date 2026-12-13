@@ -2430,8 +2430,7 @@ const OMB=[['img/pouf.png','Pouf'],['img/sasha-mini.png','Sasha'],['img/pouf-dor
  ['img/stk/haut-de-forme.png','le chapeau haut-de-forme'],['img/stk/chapeau-sorcier.png','le chapeau de sorcier'],['img/stk/chapeau-cowboy.png','le chapeau de cow-boy'],['img/stk/couronne.png','la couronne'],
  ['img/stk/lunettes-coeur.png','les lunettes cœur'],['img/stk/lunettes-etoiles.png','les lunettes étoiles'],['img/stk/noeud-rouge.png','le nœud papillon'],['img/stk/moustache.png','la moustache'],
  ['img/stk/oreilles-chat.png','les oreilles de chat'],['img/stk/cornes.png','les cornes'],['img/stk/antennes.png','les antennes'],['img/stk/bonnet-lutin.png','le bonnet de lutin'],['img/stk/chapeau-fete.png','le chapeau de fête'],
- ['img/stk/ailes.png','les ailes'],['img/stk/loup.png','le masque'],['img/carte/clocher.png','le clocher'],['img/carte/ecole.png',"l'école"],['img/carte/horl.png',"l'horlogerie"],['img/carte/maison.png','la maison de Sasha'],
- ['img/carte/boul.png','la boulangerie'],['img/carte/phar.png','la pharmacie'],['img/deco/s9.png','la lune'],['img/deco/s16.png',"l'étoile"],['img/deco/s10.png','la spirale'],['img/fermoir.png','le fermoir du livre']];
+ ['img/stk/ailes.png','les ailes'],['img/stk/loup.png','le masque'],['img/deco/s9.png','la lune'],['img/deco/s16.png',"l'étoile"]];
 const OM_N=8;let om={L:[],i:0,ok:0,first:true,lock:false};
 const OMT={1:"Regarde bien cette ombre… À qui est-elle ? Touche le bon dessin !",2:"Et celle-ci ? À qui est cette ombre ?",3:"Bravo, c'est ça ! Tu l'as reconnue !",4:"Non, regarde bien la forme de l'ombre…",5:"Bravo ! Tu as reconnu toutes les ombres !"};
 const omSay=k=>{$('#omTxt').textContent=nb(OMT[k]);narrate('om'+k)},cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
@@ -2453,7 +2452,6 @@ const CST=[
  {n:"L'étoile",img:'img/deco/s16.png',p:(()=>{const a=[];for(let i=0;i<10;i++){const t=-Math.PI/2+i*Math.PI/5,r=i%2?82:205;a.push([400+Math.cos(t)*r,300+Math.sin(t)*r])}return a})()},
  {n:'La lune',img:'img/deco/s9.png',p:[[455,95],[360,120],[290,190],[268,290],[290,390],[360,460],[455,488],[400,420],[375,345],[372,240],[395,165]]},
  {n:'Pouf',img:'img/pouf.png',p:[[250,400],[205,335],[245,268],[315,255],[345,190],[420,160],[490,195],[515,255],[585,262],[620,330],[580,400],[420,420]]},
- {n:'La maison',img:'img/carte/maison.png',p:[[275,470],[275,300],[400,180],[525,300],[525,470],[440,470],[440,380],[360,380],[360,470]]},
  {n:'La cloche',img:null,p:[[400,120],[455,160],[478,255],[495,350],[545,415],[400,440],[255,415],[305,350],[322,255],[345,160]]},
  {n:'Le cœur',img:null,p:[[400,250],[445,185],[515,175],[565,235],[545,320],[400,455],[255,320],[235,235],[285,175],[355,185]]},
  {n:'Le bonnet de Sasha',img:null,p:[[255,440],[290,310],[365,215],[480,165],[600,185],[525,232],[478,305],[545,440]]}];
@@ -2464,7 +2462,7 @@ const csSay=k=>{$('#csTxt').textContent=nb(CST_T[k]);narrate('cs'+k)};
 function csStart(k){cs.k=k;cs.next=0;cs.done=false;const C=CST[k],P=C.p,cx=P.reduce((a,p)=>a+p[0],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length;
  $('#csLines').innerHTML='';$('#csFill').classList.remove('on');$('#csName').classList.remove('on');$('#csName').textContent=C.n;
  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),bx=Math.min(...xs),by=Math.min(...ys),bw=Math.max(...xs)-bx,bh=Math.max(...ys)-by;
- $('#csFill').innerHTML=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="#ffd76a" fill-opacity=".16" filter="url(#csBlur)"/>`+(C.img?`<image href="${C.img}" x="${bx+bw*.2}" y="${by+bh*.2}" width="${bw*.6}" height="${bh*.6}" preserveAspectRatio="xMidYMid meet" opacity=".85"/>`:'');
+ $('#csFill').innerHTML=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="#ffd76a" fill-opacity=".16" filter="url(#csBlur)"/>`;
  $('#csStars').innerHTML=P.map(([x,y],i)=>{let dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1;const lx=x+dx/d*30,ly=y+dy/d*30+9;
   return `<g class="csSt${i===0?' next':''}" data-i="${i}"><circle class="halo" cx="${x}" cy="${y}" r="34" pointer-events="none"/><circle cx="${x}" cy="${y}" r="26" fill="transparent"/><circle class="core" cx="${x}" cy="${y}" r="10"/><text x="${lx.toFixed(0)}" y="${ly.toFixed(0)}" text-anchor="middle">${i+1}</text></g>`}).join('');
  csSay(cs.order.indexOf(k)===0&&!cs.started?1:2);cs.started=1;
@@ -2623,7 +2621,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-13-183358';
+const BUILD='2026-12-13-183929';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
