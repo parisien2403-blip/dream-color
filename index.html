@@ -1377,7 +1377,7 @@ function tallIll(){const pg=typeof cur!=='undefined'?cur:null;$$('.ill.tall').fo
  if(!TALL.matches||!pg||!TALLP.has(pg.id))return;const il=pg.querySelector(':scope>.ill');if(!il)return;const f=il.querySelector('.fit'),im=il.querySelector(':scope>img');
  const ar=f?+f.dataset.ar:im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:0;if(!ar){if(im)im.addEventListener('load',fitAll,{once:true});return}
  il.classList.add('tall');const h=Math.round(il.clientWidth/ar)+'px';if(il.style.height!==h)il.style.height=h}
-function fitAll(){tallIll();{const P=TALL.matches,r=$('#rcFit'),o=$('#omFit');if(r)r.dataset.ar=P?'.82':'1.1';if(o)o.dataset.ar=P?'1.05':'1.25'}$$('.page.on .fit').forEach(f=>{const p=f.parentElement,cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),ar=+f.dataset.ar;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}f.style.width=w+'px';f.style.height=h+'px'});pflyPos()}
+function fitAll(){tallIll();{const P=TALL.matches,r=$('#rcFit'),o=$('#omFit');if(r)r.dataset.ar=P?'.82':'1.1';if(o)o.dataset.ar=P?'1.05':'1.25'}$$('.page.on .fit').forEach(f=>{const p=f.parentElement,cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),ar=+f.dataset.ar;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}f.style.width=w+'px';f.style.height=h+'px'});pflyPos();if(cur&&cur.id==='p-memory')memSize()}
 function show(id,turn=true){if(id!=='p-dream')replay=false;const nx=$('#'+id),old=cur;if(nx===old)return;nx.classList.remove('fresh');void nx.offsetWidth;nx.classList.add('on','fresh');setTimeout(()=>nx.classList.remove('fresh'),3000);if(old&&turn)turnTrail();cur=nx;requestAnimationFrame(fitAll);
  if(old&&turn){rustle();old.classList.add('turn');setTimeout(()=>setLeft(old),470);setTimeout(()=>old.classList.remove('on','turn'),950)}else if(old)old.classList.remove('on');
  $$('.rib').forEach(r=>r.setAttribute('aria-current',r.dataset.go===id));playTrack(trackFor(id));try{speechSynthesis.cancel()}catch(e){}stopVoice();if(id!=='p-breath')$('#leftp').classList.remove('nuit');enter[id]&&enter[id]();ribNew();saveGame()}
@@ -2357,7 +2357,7 @@ function memNew(){const all=memImgs().sort(()=>Math.random()-.5).slice(0,memN),c
  const g=$('#memG'),cols=memN<=6?(innerWidth<innerHeight?3:4):memN<=8?4:5;g.style.gridTemplateColumns=`repeat(${cols},1fr)`;
  g.innerHTML=cards.map(([src,n,rd,f],i)=>`<button class="mc" data-n="${esc(n)}" aria-label="Carte"><span class="bk"></span><span class="fr"><img class="${rd?'rd':''}" src="${src}" alt="${esc(n)}"${f?` style="filter:${f}"`:''}></span></button>`).join('');
  memSize();memSet('Retourne deux cartes pour trouver les paires !')}
-function memSize(){const g=$('#memG');if(!g.children.length)return;const r=g.getBoundingClientRect(),cols=g.style.gridTemplateColumns.match(/\d+/)[0]|0,rows=Math.ceil(g.children.length/cols),gap=8,
+function memSize(){const g=$('#memG');if(!g.children.length)return;const r=g.getBoundingClientRect(),cols=g.style.gridTemplateColumns.match(/\d+/)[0]|0,rows=Math.ceil(g.children.length/cols),gap=parseFloat(getComputedStyle(g).rowGap)||8,
  w=Math.min((r.width-gap*(cols-1))/cols,((r.height-gap*(rows-1))/rows)*3/4);[...g.children].forEach(c=>c.style.width=w+'px')}
 addEventListener('resize',()=>{if(cur&&cur.id==='p-memory')memSize()});
 $('#memG').addEventListener('click',e=>{const c=e.target.closest('.mc');if(!c||memLock||c.classList.contains('up'))return;c.classList.add('up');rustle(.15,.06);
@@ -2620,7 +2620,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-13-184309';
+const BUILD='2026-12-13-184526';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
