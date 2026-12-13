@@ -458,7 +458,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .bigjar>img{width:100%;height:100%;display:block;pointer-events:none}
 .bigjar .dr{position:absolute;left:14%;top:51%;width:52%;height:38%;object-fit:contain;object-position:50% 100%;mix-blend-mode:multiply;pointer-events:none;transition:top .55s cubic-bezier(.55,0,1,.45) .3s,object-position 0s .3s;animation:wander 11s ease-in-out infinite}
 @keyframes wander{0%,100%{transform:translate(-14%,0) rotate(-4deg) scaleX(1)}6%{transform:translate(-10%,0) rotate(3deg) scaleX(1)}13%{transform:translate(-3%,0) rotate(-4deg) scaleX(1)}20%{transform:translate(4%,0) rotate(4deg) scaleX(1)}27%{transform:translate(11%,0) rotate(-3deg) scaleX(1)}34%{transform:translate(18%,0) rotate(5deg) scaleX(1)}38%{transform:translate(19%,0) rotate(0) scaleX(1)}43%{transform:translate(18%,0) rotate(0) scaleX(-1)}50%{transform:translate(10%,0) rotate(4deg) scaleX(-1)}57%{transform:translate(3%,0) rotate(-4deg) scaleX(-1)}64%{transform:translate(-4%,0) rotate(3deg) scaleX(-1)}71%{transform:translate(-11%,0) rotate(-4deg) scaleX(-1)}78%{transform:translate(-16%,0) rotate(0) scaleX(-1)}84%{transform:translate(-16%,0) rotate(0) scaleX(1)}92%{transform:translate(-15%,0) rotate(3deg) scaleX(1)}}
-.bigjar .nm{position:absolute;left:75%;top:40%;transform:translate(-50%,-50%) rotate(66deg);white-space:nowrap;font-family:"Patrick Hand",cursive;color:#3b1f08;line-height:1}
+.bigjar .nm{position:absolute;left:76.1%;top:39.4%;transform:translate(-50%,-50%) rotate(67.8deg) translateY(-.14em);white-space:nowrap;font-family:"Patrick Hand",cursive;color:#3b1f08;line-height:1}
 .bigjar.flip{transform:rotate(180deg)}
 #priv{position:fixed;inset:0;z-index:63;display:none;place-items:center;background:#120b06cc}#priv.on{display:grid}
 .privp{position:relative;width:min(94vw,640px);height:90dvh;border-radius:8px;overflow:hidden;background:#fcf6e8;box-shadow:0 20px 50px #000c}
@@ -882,7 +882,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
   .jar{position:relative;width:clamp(64px,11vmin,96px);aspect-ratio:320/459;container-type:inline-size;isolation:isolate}
   .jar>img{width:100%;height:100%}
   .jar>img.dr{height:auto;max-height:38%}.jar .dr{position:absolute;left:14%;top:46%;width:52%;mix-blend-mode:multiply;height:38%;object-fit:contain;animation:wander 11s ease-in-out infinite}
-  .jar .nm{position:absolute;left:75%;top:40%;transform:translate(-50%,-50%) rotate(66deg);white-space:nowrap;font-family:'Patrick Hand',cursive;color:#3b1f08;line-height:1}
+  .jar .nm{position:absolute;left:76.1%;top:39.4%;transform:translate(-50%,-50%) rotate(67.8deg) translateY(-.14em);white-space:nowrap;font-family:'Patrick Hand',cursive;color:#3b1f08;line-height:1}
   @keyframes wob{50%{transform:rotate(-7deg) translateY(-3px)}}
   .atl>img:first-of-type{display:block;width:100%;height:100%;mix-blend-mode:multiply;filter:sepia(.18) saturate(.95)}
   .glw{position:absolute;left:var(--x);top:var(--y);width:var(--s);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,var(--c) 0,color-mix(in srgb,var(--c) 45%,transparent) 30%,transparent 68%);mix-blend-mode:screen;pointer-events:none;animation:glw var(--d,2.6s) ease-in-out var(--l,0s) infinite}
@@ -1477,7 +1477,7 @@ const enter={
   const mixH=pots.some(p=>p.special)&&!atSaid.includes('mixHint');if(mixH){atSaid.push('mixHint');saveGame();$('#atelierTxt').textContent=(dit?'':t+' ')+MIXH}
   const vk=[...(!dit&&k0?[k0]:[]),...(mixH?['mixHint']:[])];if(vk.length)narrate(vk);
   renderAtelier();$('#pots').innerHTML=pots.map(p=>`<div class="mini${p.special?' new':''}" title="${esc(p.n)}">${potImg(p)}</div>`).join('');
-  $('#jars').innerHTML=jars.length?jars.slice(-5).map(j=>`<div class="jar" role="button" tabindex="0" data-j="${jars.indexOf(j)}" aria-label="Ouvrir le bocal de ${esc(j.n)}" title="${esc(j.n)}"><img src="img/bocal.png" alt=""><img class="dr" src="${j.img}" alt="" style="animation-delay:-${(jars.indexOf(j)*3.7)%11}s"><span class="nm" style="font-size:${Math.min(9.5,50/Math.max(4,j.n.length))}cqw">${esc(j.n)}</span>${jarSpk(7)}</div>`).join(''):'<p class="note">Aucun pour l\'instant.</p>'},
+  $('#jars').innerHTML=jars.length?jars.slice(-5).map(j=>`<div class="jar" role="button" tabindex="0" data-j="${jars.indexOf(j)}" aria-label="Ouvrir le bocal de ${esc(j.n)}" title="${esc(j.n)}"><img src="img/bocal.png" alt=""><img class="dr" src="${j.img}" alt="" style="animation-delay:-${(jars.indexOf(j)*3.7)%11}s"><span class="nm" style="font-size:${Math.min(9.5,60/Math.max(4,j.n.length))}cqw">${esc(j.n)}</span>${jarSpk(7)}</div>`).join(''):'<p class="note">Aucun pour l\'instant.</p>'},
  'p-horlogerie'(){ch='horloger';const t=`Ne vous inquiétez pas, Monsieur Tic-Tac.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans votre rêve et remettre toutes vos horloges en marche !`;$('#t2').textContent=nb(t);narrate(['tictac1','sashaHorl'])},
  'p-pharmacie'(){ch='camomille';const t=`Ne vous inquiétez pas, Madame Camomille.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans votre rêve et faire refleurir tout votre jardin !`;$('#f2').textContent=nb(t);narrate(['camo1','sasha4'])},
  'p-ecole'(){ch='compas';const t=`Ne vous inquiétez pas, Monsieur Compas.${name==='apprenti'?'':' '+name+','} cette nuit, on va entrer dans son rêve et rallumer toutes les étoiles du ciel !`;$('#e2').textContent=nb(t);narrate(['compas1','sasha3'])},
@@ -1757,7 +1757,7 @@ const LINES={
 let jvCur=null,lastLine='';
 function jSay(kind){const pool=LINES[kind](jvCur.n).filter(l=>l!==lastLine),t=pool[Math.random()*pool.length|0];lastLine=t;if(VTXT[t])narrate(VTXT[t]);const b=$('#jvSay');b.textContent=t;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
  if(false)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.pitch=kind==='shake'?2:1.7;u.rate=kind==='shake'?1.25:1.05;duck(u);speechSynthesis.speak(u)}catch(e){}}
-function openJar(i){jvCur=jars[i];if(!jvCur)return;if(jvCur.p==null)jvCur.p=100;fearShow();$('#jFree').style.display=jvCur.p<=0?'':'none';$('#jvName').textContent=jvCur.n;$('#jvImg').src=jvCur.img;const tg=$('#jvTag');tg.textContent=jvCur.n;tg.style.fontSize=Math.min(9.5,50/Math.max(4,jvCur.n.length))+'cqw';
+function openJar(i){jvCur=jars[i];if(!jvCur)return;if(jvCur.p==null)jvCur.p=100;fearShow();$('#jFree').style.display=jvCur.p<=0?'':'none';$('#jvName').textContent=jvCur.n;$('#jvImg').src=jvCur.img;const tg=$('#jvTag');tg.textContent=jvCur.n;tg.style.fontSize=Math.min(9.5,60/Math.max(4,jvCur.n.length))+'cqw';
  $('#bigjar').className='bigjar';$('#jv').classList.add('on');note(1568,0,.3,.06);note(2093,.05,.4,.04);setTimeout(()=>jSay('idle'),350)}
 function closeJar(){delArm(false);$('#jv').classList.remove('on');$('#jvImg').style.translate='0px 0px';try{speechSynthesis.cancel()}catch(e){}}
 $('#jars').addEventListener('click',e=>{const j=e.target.closest('.jar');if(j)openJar(+j.dataset.j)});
@@ -2676,7 +2676,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-13-191003';
+const BUILD='2026-12-13-193103';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
