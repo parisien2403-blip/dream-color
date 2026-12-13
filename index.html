@@ -458,7 +458,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .bigjar>img{width:100%;height:100%;display:block;pointer-events:none}
 .bigjar .dr{position:absolute;left:14%;top:51%;width:52%;height:38%;object-fit:contain;object-position:50% 100%;mix-blend-mode:multiply;pointer-events:none;transition:top .55s cubic-bezier(.55,0,1,.45) .3s,object-position 0s .3s;animation:wander 11s ease-in-out infinite}
 @keyframes wander{0%,100%{transform:translate(-14%,0) rotate(-4deg) scaleX(1)}6%{transform:translate(-10%,0) rotate(3deg) scaleX(1)}13%{transform:translate(-3%,0) rotate(-4deg) scaleX(1)}20%{transform:translate(4%,0) rotate(4deg) scaleX(1)}27%{transform:translate(11%,0) rotate(-3deg) scaleX(1)}34%{transform:translate(18%,0) rotate(5deg) scaleX(1)}38%{transform:translate(19%,0) rotate(0) scaleX(1)}43%{transform:translate(18%,0) rotate(0) scaleX(-1)}50%{transform:translate(10%,0) rotate(4deg) scaleX(-1)}57%{transform:translate(3%,0) rotate(-4deg) scaleX(-1)}64%{transform:translate(-4%,0) rotate(3deg) scaleX(-1)}71%{transform:translate(-11%,0) rotate(-4deg) scaleX(-1)}78%{transform:translate(-16%,0) rotate(0) scaleX(-1)}84%{transform:translate(-16%,0) rotate(0) scaleX(1)}92%{transform:translate(-15%,0) rotate(3deg) scaleX(1)}}
-.bigjar .nm{position:absolute;left:76.1%;top:39.4%;transform:translate(-50%,-50%) rotate(67.8deg) translateY(-.14em);white-space:nowrap;font-family:"Patrick Hand",cursive;color:#3b1f08;line-height:1}
+.bigjar .nm{position:absolute;left:76.1%;top:41.4%;transform:translate(-50%,-50%) rotate(67.8deg) translateY(-.14em);white-space:nowrap;font-family:"Patrick Hand",cursive;color:#3b1f08;line-height:1}
 .bigjar.flip{transform:rotate(180deg)}
 #priv{position:fixed;inset:0;z-index:63;display:none;place-items:center;background:#120b06cc}#priv.on{display:grid}
 .privp{position:relative;width:min(94vw,640px);height:90dvh;border-radius:8px;overflow:hidden;background:#fcf6e8;box-shadow:0 20px 50px #000c}
@@ -882,7 +882,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
   .jar{position:relative;width:clamp(64px,11vmin,96px);aspect-ratio:320/459;container-type:inline-size;isolation:isolate}
   .jar>img{width:100%;height:100%}
   .jar>img.dr{height:auto;max-height:38%}.jar .dr{position:absolute;left:14%;top:46%;width:52%;mix-blend-mode:multiply;height:38%;object-fit:contain;animation:wander 11s ease-in-out infinite}
-  .jar .nm{position:absolute;left:76.1%;top:39.4%;transform:translate(-50%,-50%) rotate(67.8deg) translateY(-.14em);white-space:nowrap;font-family:'Patrick Hand',cursive;color:#3b1f08;line-height:1}
+  .jar .nm{position:absolute;left:76.1%;top:41.4%;transform:translate(-50%,-50%) rotate(67.8deg) translateY(-.14em);white-space:nowrap;font-family:'Patrick Hand',cursive;color:#3b1f08;line-height:1}
   @keyframes wob{50%{transform:rotate(-7deg) translateY(-3px)}}
   .atl>img:first-of-type{display:block;width:100%;height:100%;mix-blend-mode:multiply;filter:sepia(.18) saturate(.95)}
   .glw{position:absolute;left:var(--x);top:var(--y);width:var(--s);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,var(--c) 0,color-mix(in srgb,var(--c) 45%,transparent) 30%,transparent 68%);mix-blend-mode:screen;pointer-events:none;animation:glw var(--d,2.6s) ease-in-out var(--l,0s) infinite}
@@ -2557,7 +2557,7 @@ $('#rcPots').addEventListener('click',e=>{const b=e.target.closest('button');if(
    const last=rc.i===RC_N-1;if(!last)rcSay(3);rcInfo(`${a.split('-')[0]} + ${c.split('-')[0]} = ${R[2].replace('-',' ')}`);
    if(last)setTimeout(()=>{fanfare();rcSay(7);rcInfo(`Réussies du premier coup : ${rc.ok} sur ${RC_N}`)},900);else setTimeout(()=>{if(cur&&cur.id==='p-recette'){rc.i++;rcRound()}},3700)}
   else{rc.fails++;rustle(.15,.06);const fk=hit?4:5;if(rc.fails>=2&&VOIX.rc6){$('#rcTxt').textContent=nb(RCT[fk]);narrate(['rc'+fk,'rc6']);const on=e=>{if(e.detail==='rc6'){removeEventListener('voix',on);$('#rcTxt').textContent=nb(RCT[6])}};addEventListener('voix',on)}else rcSay(fk);rcInfo(hit?`Ça donne ${du(hit[2])}… Pouf voulait ${du(R[2])}.`:`Ça ne donne pas de nouvelle couleur.`);
-   if(rc.fails>=2){const btn=$(`#rcPots button[data-n="${R[0]}"]`);btn&&btn.classList.add('hint');if(!VOIX.rc6)setTimeout(()=>{if(cur&&cur.id==='p-recette')$('#rcTxt').textContent=nb(RCT[fk]+' '+RCT[6])},1600)}
+   if(rc.fails>=2){const btn=$(`#rcPots button[data-n="${R[0]}"]`);btn&&btn.classList.add('hint');if(rc.fails>=3){const b2=$(`#rcPots button[data-n="${R[1]}"]`);b2&&b2.classList.add('hint')}if(!VOIX.rc6)setTimeout(()=>{if(cur&&cur.id==='p-recette')$('#rcTxt').textContent=nb(RCT[fk]+' '+RCT[6])},1600)}
    setTimeout(()=>{rcClear();rc.lock=false},1500)}},950)});
 $('#rcClear').onclick=()=>{if(!rc.lock)rcClear()};$('#rcNew').onclick=rcNew;enter['p-recette']=()=>rcNew();
 
@@ -2676,7 +2676,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-13-195528';
+const BUILD='2026-12-13-195959';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
