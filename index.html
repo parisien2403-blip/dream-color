@@ -2038,7 +2038,7 @@ function bfRub(e){if(!bf.on||!bf.ready||!bf.rub)return;const {g,W,H}=bf,x=e.clie
  if(++bf.n%6===0){if(Math.random()<.5)rustle(.25,.08);bfCheck()}}
 function bfCheck(){const {g,W,H}=bf,d=g.getImageData(0,0,W,H).data;let c=0,t=0;for(let i=3;i<d.length;i+=32){t++;if(d[i]<50)c++}
  if(c/t>.72){bf.on=false;const cv=bf.c;cv.style.opacity=0;$('#bfBox').classList.remove('on');stopVoice();fanfare();for(let k=0;k<5;k++)setTimeout(()=>burst(innerWidth*(.2+Math.random()*.6),innerHeight*(.2+Math.random()*.6),26),k*160);
-  setTimeout(()=>{cv.style.display='none';ch='clocher';show('p-dream')},950)}}
+  ch='clocher';show('p-dream',false);setTimeout(()=>{cv.style.display='none'},950)}}
 {const c=$('#bigFog');c.addEventListener('pointerdown',e=>{bf.rub=true;try{c.setPointerCapture(e.pointerId)}catch(x){}bfRub(e)});c.addEventListener('pointermove',bfRub);
  ['pointerup','pointercancel'].forEach(t=>c.addEventListener(t,()=>{bf.rub=false}))}
 $('#hugBtn').onclick=bigFogStart;
@@ -2334,7 +2334,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-13-141313';
+const BUILD='2026-12-13-141732';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
