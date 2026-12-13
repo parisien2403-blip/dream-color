@@ -808,7 +808,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
         <circle id="winAt" cx="946" cy="386" r="22" fill="url(#gwin)" class="winglow"/>
         <radialGradient id="gwin"><stop offset="0" stop-color="#fff1b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc85a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient>
         <g id="blds"></g>
-        <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="kidS" style="display:none"><g id="kidB"><image id="kidBody" href="img/corps-garcon.png" x="-31" y="-87" width="62" height="88"/></g><image id="kidFace" x="-18" y="-120" width="36" height="45" style="filter:brightness(1.35) saturate(1.08) contrast(1.05)"/></g><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g><g id="wpouf"><g class="pbob"><image href="img/pouf.png" x="-27" y="-24" width="54" height="48"/></g></g></g>
+        <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="kidS" style="display:none"><g id="kidB"><image id="kidBody" href="img/corps-garcon.png" x="-31" y="-87" width="62" height="88"/></g><image id="kidFace" x="-17.4" y="-116" width="34.7" height="43.4"/></g><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g><g id="wpouf"><g class="pbob"><image href="img/pouf.png" x="-27" y="-24" width="54" height="48"/></g></g></g>
       </svg>
     </div></div>
     <div class="txt">
@@ -1838,7 +1838,7 @@ async function buildBook(){const btn=$('#bookBtn'),lbl=btn.textContent;btn.disab
 /* ---------- espace parents ---------- */
 const kid={g:'g',photo:null,hx:0,hy:0,hs:1,hr:0};
 function kidFig(){return kid.photo?`<div class="kidfig"><img class="b" src="img/corps-${kid.g==='f'?'fille':'garcon'}.png" alt=""><img class="f" src="${kid.photo}" alt="" style="transform:translate(${kid.hx||0}%,${kid.hy||0}%) rotate(${kid.hr||0}deg) scale(${kid.hs||1})"></div>`:''}
-function kidSync(){const k=$('#kidS');if(k){k.style.display=kid.photo?'':'none';$('#kidBody').setAttribute('href',`img/corps-${kid.g==='f'?'fille':'garcon'}.png`);if(kid.photo){const f=$('#kidFace'),hs=kid.hs||1,cx=0,cy=-97.5;f.setAttribute('href',kid.photo);f.setAttribute('transform',`translate(${(kid.hx||0)*.36} ${(kid.hy||0)*.45}) translate(${cx} ${cy}) rotate(${kid.hr||0}) scale(${hs}) translate(${-cx} ${-cy})`)}}
+function kidSync(){const k=$('#kidS');if(k){k.style.display=kid.photo?'':'none';$('#kidBody').setAttribute('href',`img/corps-${kid.g==='f'?'fille':'garcon'}.png`);if(kid.photo){const f=$('#kidFace'),hs=kid.hs||1,cx=0,cy=-94.3;f.setAttribute('href',kid.photo);f.setAttribute("transform",`translate(${(kid.hx||0)*.347} ${(kid.hy||0)*.434}) translate(${cx} ${cy}) rotate(${kid.hr||0}) scale(${hs}) translate(${-cx} ${-cy})`)}}
  $('#headL').style.display=kid.photo&&!phEd?'':'none';$('#phBox').style.display=kid.photo&&!phEd?'none':'';$('#headS').value=kid.hs||1;$('#headRot').value=kid.hr||0;
  $('#kidPrev').innerHTML=kidFig();$$('#kidG button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===kid.g));$('#phDel').style.display=kid.photo&&!phEd?'':'none';$('#phEr').style.display=kid.photo&&!phEd?'':'none'}
 function parGate(){const a=3+(Math.random()*7|0),b=4+(Math.random()*6|0),r=a*b,opts=new Set([r]);while(opts.size<4)opts.add(r+(Math.random()*14|0)-7||r+9);
@@ -2425,7 +2425,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-13-173446';
+const BUILD='2026-12-13-173924';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
