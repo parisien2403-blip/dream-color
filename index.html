@@ -770,12 +770,6 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 
   <style>
   #mapSvg{display:block;width:100%;height:100%;touch-action:manipulation;mix-blend-mode:multiply}
-#p-map>.ill.pan{display:block;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
-#p-map>.ill.pan::-webkit-scrollbar{display:none}
-#p-map>.ill.pan.drag{cursor:grabbing}
-#mapHint{position:absolute;z-index:3;left:50%;top:0;translate:-50% 0;padding:3px 12px;border-radius:12px;background:#fbf1dae8;font:clamp(14px,2.2vmin,17px) "Patrick Hand",cursive;color:#5a3a1a;box-shadow:0 2px 6px #0004;pointer-events:none;opacity:0;transition:opacity .6s;white-space:nowrap}
-#mapHint.on{opacity:1}
-
   .mcol{transition:opacity 1.6s ease;opacity:0}#colAt{opacity:1}.winglow{animation:wing 3.2s ease-in-out infinite}@keyframes wing{50%{opacity:.55}}
   .mm{opacity:.5;animation:mmv var(--d,16s) ease-in-out var(--l,0s) infinite alternate}@keyframes mmv{0%{transform:translate(-30px,0)}100%{transform:translate(40px,-10px)}}
   .hit{cursor:pointer}.hit rect.z{fill:transparent}.hit:focus{outline:none}.hit:focus-visible .sign .st{fill:#fff1b8}
@@ -787,7 +781,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
   </style>
   <section class="page" id="p-map">
     <h2>Le village</h2><span class="orn"></span>
-    <div class="ill"><div class="fit soft" id="mapFit" data-ar="1.3333">
+    <div class="ill"><div class="fit soft" data-ar="1.3333">
       <svg id="mapSvg" viewBox="0 0 1152 864" role="img" aria-label="Carte du village">
         <defs>
           <filter id="mfeath" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
@@ -809,7 +803,6 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
         <g id="walker" aria-hidden="true"><ellipse rx="26" ry="8" fill="#000" opacity=".3"/><circle id="ringFx" class="ring" r="34" fill="none" stroke="#ffe7a0" stroke-width="4" opacity="0"/><g id="kidS" style="display:none"><g id="kidB"><image id="kidBody" href="img/corps-garcon.png" x="-31" y="-87" width="62" height="88"/></g><image id="kidFace" x="-18" y="-120" width="36" height="45" style="filter:brightness(1.35) saturate(1.08) contrast(1.05)"/></g><g id="wsprite"><image href="img/sasha-mini.png" x="-35" y="-140" width="70" height="140"/></g></g>
       </svg>
     </div></div>
-    <div id="mapHint" aria-hidden="true">‹ fais glisser la carte ›</div>
     <div class="txt">
       <p class="say"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span id="mapTxt"></span></p>
       <div class="row" id="mapAct"></div>
@@ -1288,12 +1281,12 @@ $('#cine').addEventListener('click',e=>{if(e.target.id==='skip')return;if(bookSt
 let cur=null;
 const ro=new ResizeObserver(()=>fitAll());$$('.ill').forEach(el=>ro.observe(el));
 const TALL=matchMedia('(orientation:portrait) and (max-width:700px)');
-const TALLP=new Set(['p-night','p-garde','p-intro','p-pouf','p-matin','p-moulin','p-ecole','p-pharmacie','p-horlogerie','p-clocher','p-aveu','p-retour','p-win','p-dream']);
+const TALLP=new Set(['p-night','p-garde','p-intro','p-pouf','p-map','p-matin','p-moulin','p-ecole','p-pharmacie','p-horlogerie','p-clocher','p-aveu','p-retour','p-win','p-dream']);
 function tallIll(){const pg=typeof cur!=='undefined'?cur:null;$$('.ill.tall').forEach(i=>{if(!TALL.matches||!pg||i.parentElement!==pg){i.classList.remove('tall');i.style.height=''}});
  if(!TALL.matches||!pg||!TALLP.has(pg.id))return;const il=pg.querySelector(':scope>.ill');if(!il)return;const f=il.querySelector('.fit'),im=il.querySelector(':scope>img');
  const ar=f?+f.dataset.ar:im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:0;if(!ar){if(im)im.addEventListener('load',fitAll,{once:true});return}
  il.classList.add('tall');const h=Math.round(il.clientWidth/ar)+'px';if(il.style.height!==h)il.style.height=h}
-function fitAll(){tallIll();$$('.page.on .fit').forEach(f=>{const p=f.parentElement,cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),ar=+f.dataset.ar;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}f.style.width=w+'px';f.style.height=h+'px'});mapFitPan()}
+function fitAll(){tallIll();$$('.page.on .fit').forEach(f=>{const p=f.parentElement,cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),ar=+f.dataset.ar;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}f.style.width=w+'px';f.style.height=h+'px'})}
 function show(id,turn=true){if(id!=='p-dream')replay=false;const nx=$('#'+id),old=cur;if(nx===old)return;nx.classList.remove('fresh');void nx.offsetWidth;nx.classList.add('on','fresh');setTimeout(()=>nx.classList.remove('fresh'),3000);if(old&&turn)turnTrail();cur=nx;requestAnimationFrame(fitAll);
  if(old&&turn){rustle();old.classList.add('turn');setTimeout(()=>setLeft(old),470);setTimeout(()=>old.classList.remove('on','turn'),950)}else if(old)old.classList.remove('on');
  $$('.rib').forEach(r=>r.setAttribute('aria-current',r.dataset.go===id));playTrack(trackFor(id));try{speechSynthesis.cancel()}catch(e){}stopVoice();if(id!=='p-breath')$('#leftp').classList.remove('nuit');enter[id]&&enter[id]();ribNew();saveGame()}
@@ -1375,7 +1368,7 @@ const enter={
  'p-moi'(){phEnd();kidSync();const t=`Bonjour${name==='apprenti'?'':' '+name} ! Avant de partir, dis-moi : tu es un garçon ou une fille ? Et si tu veux, ajoute ta photo : comme ça, tu marcheras à côté de moi dans le village !`;$('#moiTxt').textContent=nb(t);say(t.replace(' '+name+' !',' !'))},
  'p-pouf'(){const t=`La toute première fois que Sasha est entré dans un rêve, il a entendu un tout petit bruit : pouf !\nLà, perdu au milieu du ciel, un nuage pas plus gros qu'un oreiller flottait tout seul. Il était si doux, si léger, qu'il riait chaque fois que le vent le chatouillait.\nQuand le rêve s'est terminé, le petit nuage n'a pas voulu disparaître. Il s'est accroché au bonnet de Sasha… et il l'a suivi jusque dans le monde réveillé.\nDepuis ce jour, Pouf ne le quitte plus. Il dort dans un panier de l'atelier, il connaît tous les chemins de la nuit, et il garde au fond de lui un peu de la lumière du tout premier rêve.\nEt ce soir${name==='apprenti'?'':', '+name}, il est tout content : il a enfin un nouvel ami.`;$('#poufTxt').textContent=nb(t);narrate('pouf')},
  'p-intro'(){const t=`Il était une fois, tout au bout du monde, un village si petit qu'il tenait dans le creux d'une colline : Clair-de-Lune. Chaque nuit, ses habitants s'endormaient, et leurs rêves s'envolaient comme des bulles de savon, pleines de couleurs qui dansaient au-dessus des toits.\nMais un soir, une brume grise s'est échappée du vieux clocher. Sans un bruit, elle a glissé dans les rues, s'est faufilée sous les portes… et elle a bu les couleurs des rêves, une à une.\nDepuis, au réveil, plus personne ne sourit à Clair-de-Lune.\nPlus personne… sauf un petit garçon en pyjama étoilé, qui garde un secret : Sasha sait entrer dans les rêves des autres. Et cette nuit${name==='apprenti'?'':', '+name}, il a besoin d'un apprenti.`;$('#introTxt').textContent=nb(t);narrate('intro');introAnim()},
- 'p-map'(){renderMap();placeWalker(0);mapEnter();mapTok++;mapWho('img/sasha.jpg','Sasha',0);const t=done.clocher?CL.c15:done.horloger?`Regarde : la boulangerie, le moulin, l'école, la pharmacie et l'horlogerie ont retrouvé leurs couleurs ! Il ne reste plus que le vieux clocher…`:done.camomille?`Tu entends ? Plus une seule pendule ne fait tic-tac dans le village… Allons voir Monsieur Tic-Tac, l'horloger !`:done.compas?`Tu sens ? D'habitude, la rue de la pharmacie sent bon la lavande… Ce matin, plus rien du tout. Allons voir !`:done.rose?`Tu entends ? D'habitude, à cette heure-ci, on entend les enfants réciter leurs leçons à l'école… Ce matin, c'est le silence. Allons voir !`:done.marcel?`Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=nb(t);$('#mapAct').innerHTML='';if(VTXT[t])narrate(VTXT[t])},
+ 'p-map'(){renderMap();placeWalker(0);mapTok++;mapWho('img/sasha.jpg','Sasha',0);const t=done.clocher?CL.c15:done.horloger?`Regarde : la boulangerie, le moulin, l'école, la pharmacie et l'horlogerie ont retrouvé leurs couleurs ! Il ne reste plus que le vieux clocher…`:done.camomille?`Tu entends ? Plus une seule pendule ne fait tic-tac dans le village… Allons voir Monsieur Tic-Tac, l'horloger !`:done.compas?`Tu sens ? D'habitude, la rue de la pharmacie sent bon la lavande… Ce matin, plus rien du tout. Allons voir !`:done.rose?`Tu entends ? D'habitude, à cette heure-ci, on entend les enfants réciter leurs leçons à l'école… Ce matin, c'est le silence. Allons voir !`:done.marcel?`Tu entends ? Le moulin de Mamie Rose ne fait plus aucun bruit… Allons voir ce qui se passe !`:`Touche un endroit du village, et j'y vais. Si on allait voir Marcel, à la boulangerie ?`;$('#mapTxt').textContent=nb(t);$('#mapAct').innerHTML='';if(VTXT[t])narrate(VTXT[t])},
  'p-atelier'(){const t=jars.length?`Regarde, ${name} ! ${jars[jars.length-1].n} est tout petit dans son bocal. Touche un bocal pour le voir de plus près… il a des choses à te dire !`:pots.some(p=>p.special)?`Le pot ${pots.filter(p=>p.special).pop().n} est rangé avec les autres. Ta palette grandit à chaque rêve sauvé !`:`Bienvenue dans l'atelier, ${name} ! Ici, on range les pots de peinture de rêves… et les bocaux à cauchemars. Touche Pouf dans son panier, ou la lampe du bureau pour faire la nuit !`;$('#atelierTxt').textContent=nb(t);const sk=jars.length?'jar'+jars.length:pots.some(p=>p.special)?'pot:'+pots.filter(p=>p.special).pop().n:'bienvenue';const dit=atSaid.includes(sk);if(!dit){atSaid.push(sk);saveGame()}const k0=VTXT[t.replace(`Bienvenue dans l'atelier, ${name} !`,`Bienvenue dans l'atelier !`).replace(/^Le pot .+? est rangé avec/,'Le pot est rangé avec').replace(/^Regarde, .*? ! .+? est tout petit dans son bocal/,'Il est tout petit dans son bocal')];
   const mixH=pots.some(p=>p.special)&&!atSaid.includes('mixHint');if(mixH){atSaid.push('mixHint');saveGame();$('#atelierTxt').textContent=(dit?'':t+' ')+MIXH}
   const vk=[...(!dit&&k0?[k0]:[]),...(mixH?['mixHint']:[])];if(vk.length)narrate(vk);
@@ -1411,7 +1404,7 @@ let at='A',walking=false,sx=N.A[0],sy=N.A[1],face=1;
 const scaleAt=y=>Math.max(.42,Math.min(1,.62+(y-480)*.0014));
 function placeWalker(bob=0){const ks=document.getElementById('kidS');if(ks&&kid.photo){ks.setAttribute('transform',`translate(${-face*46} ${4-Math.abs(Math.cos(bob/7*1.57))*5})`);$('#kidB').setAttribute('transform',`scale(${face} 1)`)}$('#walker').setAttribute('transform',`translate(${sx} ${sy}) scale(${scaleAt(sy)})`);$('#wsprite').setAttribute('transform',`translate(0 ${-Math.abs(bob)}) scale(${face} 1)`)}
 function route(a,b){const adj={};EDGES.forEach(([x,y])=>{(adj[x]=adj[x]||[]).push(y);(adj[y]=adj[y]||[]).push(x)});const prev={[a]:null},q=[a];while(q.length){const n=q.shift();if(n===b)break;for(const m of adj[n]||[])if(!(m in prev)){prev[m]=n;q.push(m)}}const r=[];for(let n=b;n;n=prev[n])r.unshift(n);return r}
-function walkTo(key){if(walking)return;const p=PLACES[key],r=route(at,p.node);mapCenter(p.s?p.s[0]:p.z[0]+p.z[2]/2,true);if(r.length<2){arrive(key);return}
+function walkTo(key){if(walking)return;const p=PLACES[key],r=route(at,p.node);if(r.length<2){arrive(key);return}
  walking=true;$('#mapAct').innerHTML='';const pts=r.map(n=>N[n]);let i=1,last=performance.now(),step=0;const wk=$('#walker');wk.style.transition='opacity .35s';
  const tick=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const hid=i<pts.length&&HIDDEN.has(r[i-1]+'>'+r[i]);wk.style.opacity=hid?0:1;let move=(hid?260:210*scaleAt(sy))*dt;
   while(move>0&&i<pts.length){const [tx,ty]=pts[i],dx=tx-sx,dy=ty-sy,d=Math.hypot(dx,dy);if(Math.abs(dx)>1)face=dx<0?-1:1;if(d<=move){sx=tx;sy=ty;move-=d;i++}else{sx+=dx/d*move;sy+=dy/d*move;move=0}}
@@ -2375,22 +2368,6 @@ cv.addEventListener('pointerdown',nmLShow);cv.addEventListener('pointermove',e=>
  const sel='.say span,.txt p,.mlbl,#genEnd p';
  new MutationObserver(ms=>{for(const m of ms){const el=(m.target.nodeType===3?m.target.parentElement:m.target);if(el&&el.closest){const e=el.closest(sel);if(e)fixEl(e)}}}).observe(document.body,{subtree:true,childList:true,characterData:true});
  $$(sel).forEach(fixEl)}
-/* carte du village : elle prend toute la hauteur de la page et on la fait glisser */
-function mapFitPan(){const f=$('#mapFit');if(!f||!cur||cur.id!=='p-map')return;const il=f.parentElement,W=il.clientWidth,Hav=il.clientHeight,ar=+f.dataset.ar,fr=il.classList.contains('pan')&&f.offsetWidth?(il.scrollLeft+W/2)/f.offsetWidth:null;
- const H=Math.round(Math.min(Hav,W*1.55));if(H<W/ar*1.08){il.classList.remove('pan');f.style.marginTop='';return}
- il.classList.add('pan');f.style.width=Math.round(H*ar)+'px';f.style.height=H+'px';f.style.marginTop=Math.max(0,Math.floor((Hav-H)/2))+'px';if(fr!=null)il.scrollLeft=fr*H*ar-W/2;
- const hn=$('#mapHint'),r=il.getBoundingClientRect(),pr=cur.getBoundingClientRect();hn.style.top=(r.top-pr.top+Math.max(0,(Hav-H)/2)+H-hn.offsetHeight-10)+'px';hn.style.left=(r.left-pr.left+W/2)+'px'}
-function mapCenter(x,smooth){const f=$('#mapFit'),il=f.parentElement;if(!il.classList.contains('pan'))return;const L=x/1152*f.offsetWidth-il.clientWidth/2;il.scrollTo({left:L,behavior:smooth?'smooth':'auto'})}
-function mapTarget(){const mis=!done.marcel?'boulangerie':!done.rose?'moulin':!done.compas?'ecole':!done.camomille?'pharmacie':!done.horloger?'horloger':!done.clocher?'clocher':'';const p=PLACES[mis];return p?p.s[0]:576}
-let mapHintT=0;
-function mapEnter(){setTimeout(()=>{mapFitPan();mapCenter(mapTarget(),false);const il=$('#mapFit').parentElement,hn=$('#mapHint');clearTimeout(mapHintT);
- if(il.classList.contains('pan')){hn.classList.add('on');mapHintT=setTimeout(()=>hn.classList.remove('on'),4500)}else hn.classList.remove('on')},80)}
-{const il=$('#mapFit').parentElement;let d=null,moved=false;
- const hide=()=>{clearTimeout(mapHintT);mapHintT=setTimeout(()=>$('#mapHint').classList.remove('on'),900)};['touchstart','pointerdown','wheel'].forEach(t=>il.addEventListener(t,hide,{passive:true}));
- il.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||!il.classList.contains('pan'))return;d={x:e.clientX,l:il.scrollLeft};moved=false});
- addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>6){moved=true;il.classList.add('drag')}if(moved)il.scrollLeft=d.l-dx});
- addEventListener('pointerup',()=>{d=null;il.classList.remove('drag')});
- il.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true)}
 /* ---------- sauvegarde automatique ---------- */
 /* un livre par enfant : chaque livre a sa propre sauvegarde */
 const LIVRES='dreamcolor-livres-v1',MAXL=6,keyOf=id=>'dreamcolor-save-'+id;let saved=null,books={act:null,ids:[]};
@@ -2436,7 +2413,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='2026-12-13-165049';
+const BUILD='2026-12-13-162618';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
