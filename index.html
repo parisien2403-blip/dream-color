@@ -2529,8 +2529,10 @@ enter['p-memory']=()=>{const n=memImgs().length;$$('#memN button').forEach(b=>b.
 function fitRibs(){const rs=$$('#ribs .rib');if(!rs.length||!rs[0].clientHeight)return;let f=17;rs.forEach(r=>r.style.fontSize='');const need=r=>{const g=document.createRange();g.selectNodeContents(r);const s=getComputedStyle(r),avail=r.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom),pre=r.classList.contains('new')?18:0;return g.getBoundingClientRect().height+pre>avail-2};
  const base=parseFloat(getComputedStyle(rs[0]).fontSize);f=base;while(f>10&&rs.some(r=>{r.style.fontSize=f+'px';return need(r)}))f-=.5;rs.forEach(r=>r.style.fontSize=f+'px')}
 addEventListener('resize',()=>setTimeout(fitRibs,50));
-function fitJeux(){const s=document.getElementById('p-jeux'),m=s&&s.querySelector('.jxmenu');if(!m||!s.classList.contains('on'))return;m.style.zoom='';let z=1;for(let k=0;k<6;k++){const over=s.scrollHeight-s.clientHeight;if(over<=1)break;z=Math.max(.62,z*(1-over/(m.offsetHeight*z+1))-.015);m.style.zoom=z}}
-enter['p-jeux']=()=>{fitJeux();setTimeout(fitJeux,60);setTimeout(fitJeux,700)};addEventListener('resize',()=>{if(document.getElementById('p-jeux').classList.contains('on'))fitJeux()});
+function fitJeux(){const s=document.getElementById('p-jeux'),m=s&&s.querySelector('.jxmenu');if(!m||!s.classList.contains('on'))return;const cards=m.querySelectorAll('.jxcard');if(!cards.length)return;const last=cards[cards.length-1];
+ m.style.zoom='';m.scrollTop=0;let z=1;for(let k=0;k<5;k++){const sr=s.getBoundingClientRect(),padB=parseFloat(getComputedStyle(s).paddingBottom)||0,mr=m.getBoundingClientRect(),lim=Math.min(sr.bottom-padB,mr.bottom+(m.scrollHeight>m.clientHeight+1?0:1e4))-6,top=mr.top,need=m.scrollHeight>m.clientHeight+1?mr.top+m.scrollHeight*(mr.height/m.offsetHeight||1)-top:last.getBoundingClientRect().bottom-top,avail=Math.min(sr.bottom-padB-6,lim)-top;
+  if(need<=avail+1)break;z=Math.max(.5,z*avail/need-.01);m.style.zoom=z}}
+enter['p-jeux']=()=>{fitJeux();setTimeout(fitJeux,60);setTimeout(fitJeux,700);setTimeout(fitJeux,1200);try{document.fonts.ready.then(()=>setTimeout(fitJeux,50))}catch(e){}};addEventListener('resize',()=>{if(document.getElementById('p-jeux').classList.contains('on'))fitJeux()});
 
 /* où se cache Pouf : trois décors, une cachette tirée au hasard dans chacun */
 const CA_T={c1:"On joue à cache-cache ? Je vais me cacher… Essaie de me trouver !",c2:"Hihi ! Tu m'as trouvé !",c3:"Non, pas là ! Cherche encore…",c4:"Psst… Je suis tout près d'ici…",c5:"Bravo ! Je me suis super bien caché… mais toi, tu m'as trouvé à chaque fois !"};
@@ -2920,7 +2922,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612140930';
+const BUILD='202612140950';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
