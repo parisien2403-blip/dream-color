@@ -498,7 +498,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 </style>
 <div id="nm" role="dialog" aria-modal="true" aria-label="Dessiner le cauchemar en grand">
   <div class="cstage" id="nstage"><canvas id="nmL" width="240" height="240" aria-hidden="true"></canvas><div id="nmHint" class="cmh"><img src="img/sasha.jpg" alt=""><span>Dessine ton cauchemar avec le doigt, en grand !</span></div></div>
-  <div class="cbar"><div class="row"><button class="btn alt" id="nmLoupe" aria-pressed="false">🔍 Loupe</button><button class="btn alt" id="clr2">Effacer</button><button class="btn alt" id="nmBack">Revenir au livre</button><button class="btn" id="nmDone">J'ai fini</button></div></div>
+  <div class="cbar"><div class="row"><div class="penw" role="group" aria-label="Épaisseur du crayon"><button type="button" data-w="5" aria-label="Pointe fine"><i></i></button><button type="button" data-w="10" aria-label="Pointe moyenne" aria-pressed="true"><i></i></button><button type="button" data-w="18" aria-label="Pointe épaisse"><i></i></button></div><button class="btn alt" id="nmLoupe" aria-pressed="false">🔍 Loupe</button><button class="btn alt" id="clr2">Effacer</button><button class="btn alt" id="nmBack">Revenir au livre</button><button class="btn" id="nmDone">J'ai fini</button></div></div>
 </div>
 <div id="cm" role="dialog" aria-modal="true" aria-label="Colorier le rêve en grand">
   <div class="cstage" id="cstage"><div id="cmHint"><img src="img/sasha.jpg" alt=""><span>Pince avec deux doigts pour agrandir le dessin, et fais-le glisser pour te déplacer. Touche une zone pour la colorier !</span></div></div>
@@ -1295,7 +1295,12 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
   #nzoom{position:absolute;inset:0}#nzoom>#draw,#nzoom>#stkL{transform-origin:0 0}
   .nzb{position:absolute;right:8px;top:8px;z-index:4;display:none;flex-direction:column;gap:8px}
   #p-night.zm .nzb{display:flex}
-  .nzb button{width:44px;height:44px;border-radius:50%;border:2px solid #c8902a;background:#fffaf0e6;color:#5a2f0c;font:700 28px/1 'Patrick Hand',cursive;cursor:pointer;box-shadow:0 2px 6px #3a20104d;padding:0;display:grid;place-items:center}
+  .penw{flex-basis:100%;display:flex;justify-content:center;gap:14px;margin-bottom:2px}
+.penw button{width:46px;height:46px;border-radius:50%;border:2px solid #c8902a;background:#fffaf0;cursor:pointer;padding:0;display:grid;place-items:center;box-shadow:0 2px 5px #3a20103d;transition:transform .12s}
+.penw button i{display:block;border-radius:50%;background:#2a2540}
+.penw button[data-w='5'] i{width:6px;height:6px}.penw button[data-w='10'] i{width:12px;height:12px}.penw button[data-w='18'] i{width:21px;height:21px}
+.penw button[aria-pressed=true]{background:#ffe7a8;border-color:#8a5a12;transform:scale(1.08);box-shadow:0 0 0 3px #f0c75e88,0 2px 5px #3a20103d}
+.nzb button{width:44px;height:44px;border-radius:50%;border:2px solid #c8902a;background:#fffaf0e6;color:#5a2f0c;font:700 28px/1 'Patrick Hand',cursive;cursor:pointer;box-shadow:0 2px 6px #3a20104d;padding:0;display:grid;place-items:center}
   .nzb button:active{transform:scale(.92)}
   </style>
   <style>
@@ -1345,7 +1350,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
     <div class="ill"><div class="fit" id="nfit" data-ar="1.4286"><div id="nzoom"><canvas id="draw" width="800" height="560" aria-label="Zone de dessin du cauchemar"></canvas><div id="stkL"></div></div><div class="nzb" id="nzb"><button type="button" data-z="1" aria-label="Zoomer">+</button><button type="button" data-z="-1" aria-label="Dézoomer">−</button></div></div></div>
     <div class="txt">
       <p class="say"><img src="img/sasha.jpg" alt=""><b>Sasha</b><span id="nTxt"></span></p>
-      <div id="n1" class="row"><button class="btn alt" id="clr">Effacer</button><button class="btn" id="n1ok">J'ai fini</button></div>
+      <div id="n1" class="row"><div class="penw" id="penw" role="group" aria-label="Épaisseur du crayon"><button type="button" data-w="5" aria-label="Pointe fine"><i></i></button><button type="button" data-w="10" aria-label="Pointe moyenne" aria-pressed="true"><i></i></button><button type="button" data-w="18" aria-label="Pointe épaisse"><i></i></button></div><button class="btn alt" id="clr">Effacer</button><button class="btn" id="n1ok">J'ai fini</button></div>
       <form id="n2" class="exl" style="display:none"><label for="nName">Son nom</label><input id="nName" maxlength="18" placeholder="Grouillou, Bouh-Bouh…" autocomplete="off" readonly inputmode="none"><div class="row" style="margin-top:8px"><button class="btn" type="submit">C'est son nom</button></div></form>
       <div id="n3" style="display:none"><div class="pal" id="pal2"></div><div class="stk" id="stk" style="margin-top:6px"></div><div class="row" style="margin-top:8px"><button class="btn" id="n3ok">Il est tout rigolo</button></div></div>
       <div id="n4" class="row" style="display:none"><button class="btn" id="jarIt">Rétrécir et mettre en bocal</button></div>
@@ -1784,7 +1789,8 @@ function jarPng(){const W=400,H=280,c=document.createElement('canvas');c.width=W
  g.putImageData(d,0,0);let x0=W,y0=H,x1=-1,y1=-1;for(let i=0;i<W*H;i++)if(p[i*4+3]>20){const x=i%W,y=(i/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  if(x1<0)return c.toDataURL('image/png');const pad=6;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
-function ink(a,b){for(const g of [cx,ikx]){g.strokeStyle='#2a2540';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}}
+let nPen=10;$$('.penw button').forEach(b=>b.onclick=()=>{nPen=+b.dataset.w;$$('.penw button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.w===nPen))});
+function ink(a,b){for(const g of [cx,ikx]){g.strokeStyle='#2a2540';g.lineWidth=nPen;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}}
 cv.addEventListener('pointermove',e=>{if(!pen)return;const p=pos(e);ink(last,p);last=p;stroke.push(p)});
 function closeStroke(){if(stroke.length<3){strokes.push(stroke);return}
  const len=stroke.reduce((t,p,i)=>i?t+Math.hypot(p[0]-stroke[i-1][0],p[1]-stroke[i-1][1]):0,0),A=stroke[0],B=stroke[stroke.length-1];
@@ -2953,7 +2959,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612141153';
+const BUILD='202612141424';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
