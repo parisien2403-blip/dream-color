@@ -23,7 +23,7 @@
 #load{position:fixed;inset:0;z-index:10;background:#151d45;display:flex;align-items:center;justify-content:center;color:#ffe9b5;font:24px 'Patrick Hand',cursive;transition:opacity .8s}#load.off{opacity:0;pointer-events:none}
 </style></head>
 <body><canvas id="c"></canvas>
-<button id="home" aria-label="Rentrer à l'atelier">← Rentrer à l'atelier</button>
+<button id="home" aria-label="Entrer dans ma chambre">Entrer dans ma chambre →</button>
 <div id="pad"><button data-k="up" class="b u" aria-label="Avancer">▲</button><button data-k="left" class="b l" aria-label="Tourner à gauche">◀</button><button data-k="right" class="b r" aria-label="Tourner à droite">▶</button><button data-k="down" class="b d" aria-label="Reculer">▼</button></div>
 <button data-k="fly" id="fly" aria-label="Voler">Voler<span>✦</span></button><button data-k="desc" id="desc" aria-label="Descendre">Descendre<span>▼</span></button>
 <div id="hint">Avance avec les flèches,<br>et appuie sur « Voler » pour t'envoler !</div>
@@ -482,7 +482,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')e.preventDe
 document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k,on=e=>{e.preventDefault();btn[k]=true;el.classList.add('on');try{el.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{btn[k]=false;el.classList.remove('on')};
  el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);el.addEventListener('contextmenu',e=>e.preventDefault())});
 const K=k=>btn[k]||{up:keys.ArrowUp||keys.KeyW||keys.KeyZ,down:keys.ArrowDown||keys.KeyS,left:keys.ArrowLeft||keys.KeyA||keys.KeyQ,right:keys.ArrowRight||keys.KeyD,fly:keys.Space,desc:keys.ShiftLeft||keys.ShiftRight||keys.KeyC}[k];
-const homeB=document.getElementById('home');homeB.addEventListener('click',()=>{try{parent.postMessage({dc:'atelier'},'*')}catch(e){}});
+const homeB=document.getElementById('home');homeB.addEventListener('click',()=>{const l=document.getElementById('load');l.style.display='';l.querySelector('div').textContent='';l.style.background='#120a04';l.classList.remove('off');setTimeout(()=>{location.href='chambre.html'},420)});
 
 /* hélice en nuage : apparaît et tourne dès qu'on vole */
 const PRC=document.getElementById('prop'),PX=PRC.getContext('2d'),PRC2=document.getElementById('prop2'),PX2=PRC2.getContext('2d'),POUFI=document.getElementById('pouf');
@@ -519,7 +519,7 @@ function voices(t,gy){if(!window.__readyT||performance.now()-window.__readyT<(pa
   if(d(pp('camomille-heureuse'),6))say('bl6',t);if(d(pp('horloger-heureux'),6))say('bl7',t);
   if(PEOPLE.some(p=>p.file&&p.file.startsWith('moutons')&&d(p.G.position,7)))say('bl8',t);if(d(pp('chien-patte'),4.5))say('bl9',t);if(d(pp('enfants'),6))say('bl10',t);
   if(onBridge(P.x,P.z,0))say('bl11',t);if(d(B.chap.position,11))say('bl12',t)}
- if(Math.hypot(P.x-DOORF.x,P.z-DOORF.z)>12)leftDoor=true;if(leftDoor&&Math.hypot(P.x-DOORF.x,P.z-DOORF.z)<4)say('bl13',t)}
+ if(Math.hypot(P.x-DOORF.x,P.z-DOORF.z)>12)leftDoor=true;}
 const FLYMAX=16;let lastT=0,sparkT=-9;
 function update(t){const dt=Math.max(0,Math.min(.1,t-lastT));lastT=t;
  const turn=(K('left')?1:0)-(K('right')?1:0);P.tv=(P.tv||0)+(turn*1.6-(P.tv||0))*Math.min(1,dt*5);P.yaw+=P.tv*dt;
