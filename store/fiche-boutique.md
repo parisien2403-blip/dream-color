@@ -45,13 +45,13 @@ Dream Color est un vrai livre animé qui s'ouvre sur un bureau, page après page
 • Espace parents protégé, avec un bilan des cauchemars dessinés par votre enfant pour en parler ensemble
 • Un moment de respiration avec Pouf pour finir en douceur avant de dormir
 
-Pour les enfants de 6 à 8 ans.
+Pour les enfants de 5 à 10 ans (dès 5 ans avec un parent).
 
 ## Catégorie
 Éducation (Google Play) · Enfants / Éducation (Amazon Appstore)
 
 ## Public cible
-6 à 8 ans
+5 à 10 ans (sur Google Play : tranches 6-8 ans et 9-12 ans)
 
 ## Mots-clés
 coloriage, coloriage enfant, livre interactif, histoire enfant, cauchemars, dessin, rêves, livre animé

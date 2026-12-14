@@ -1,6 +1,6 @@
 # Dream Color
 
-Livre de coloriage magique pour les enfants de 6 à 8 ans : les aventures de Sasha, Gardien des Rêves, dans le village de Clair-de-Lune.
+Livre de coloriage magique pour les enfants de 5 à 10 ans : les aventures de Sasha, Gardien des Rêves, dans le village de Clair-de-Lune.
 
 ## Contenu
 

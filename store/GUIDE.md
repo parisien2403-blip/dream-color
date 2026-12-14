@@ -35,7 +35,7 @@ Au bout de 5 à 10 minutes, en bas de la page du résultat :
 • Créer l'application, langue française, application gratuite ou payante
 • Envoyer DreamColor.aab dans « Production »
 • Remplir la fiche avec store/fiche-boutique.md et les images du dossier store
-• Public cible : 6-8 ans, ce qui active le programme « Conçu pour les familles »
+• Public cible : cocher 6-8 ans et 9-12 ans, ce qui active le programme « Conçu pour les familles »
 • Sécurité des données : « Aucune donnée collectée ni partagée »
 • Publicités : « Non »
 • Classification du contenu : questionnaire, réponses « Non » partout
