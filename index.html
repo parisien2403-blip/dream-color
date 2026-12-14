@@ -88,6 +88,11 @@ button{font:inherit}
 .layer>img{position:absolute;inset:0;width:100%;height:100%}
 #layB{opacity:0;perspective:1600px;perspective-origin:569px 438px}
 .firstp{position:absolute;left:308px;top:105px;width:522px;height:667px;background:radial-gradient(ellipse at 40% 45%,#fbf4e3,#ecdcb6 80%,#d9c194);box-shadow:inset 8px 0 18px #8a6a3a55}
+.firstp{display:flex;flex-direction:column;align-items:center;padding:92px 66px 0 74px;box-sizing:border-box}
+.firstp h2{margin:0;font:700 50px/1 "Cinzel Decorative",serif;color:#5a3512;letter-spacing:.01em;text-shadow:0 1px 0 #fff8,0 0 1px #3b220f55}
+.fpl{display:block;width:210px;height:2px;margin:22px 0 30px;background:linear-gradient(90deg,transparent,#7a4d1a,transparent);opacity:.7}
+.firstp p{margin:0;font:italic 400 25px/1.5 "IM Fell English",Georgia,serif;color:#3a2210;text-align:left;opacity:.92;text-shadow:0 0 .6px #2a1608;filter:url(#inkR)}
+.firstp p b{float:left;font:700 64px/.82 "Cinzel Decorative",serif;color:#6a3a12;margin:6px 8px 0 0}
 .cover{position:absolute;left:296px;top:95px;width:572px;height:687px;transform-origin:10px 50%;transform-style:preserve-3d;transition:transform 2.2s cubic-bezier(.45,.05,.3,1)}
 .cover.open{transform:rotateY(-172deg)}
 #clasp{position:absolute;left:752px;top:380px;width:120px;height:120px;transform-origin:80px 53px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
@@ -119,7 +124,7 @@ button{font:inherit}
   <div class="scene" id="scene"><div class="cam" id="cam">
     <div class="layer" id="layA"><img src="img/chambre.jpg" alt=""><svg id="winSvg" viewBox="0 0 1152 864" aria-hidden="true" style="position:absolute;left:0;top:0;width:1152px;height:864px;pointer-events:none"><defs><clipPath id="wcC"><circle cx="728" cy="300" r="119"/></clipPath><clipPath id="wcP"><rect x="600" y="170" width="118.5" height="128.5"/><polygon points="730,170 807,170 808,190 811,210 817,230 823,250 829,270 835,290 837,298.5 730,298.5"/><rect x="600" y="311" width="118.5" height="130"/><rect x="730" y="311" width="130" height="130"/></clipPath></defs><g clip-path="url(#wcC)"><g clip-path="url(#wcP)"><g id="wcTrail"></g><g id="wcPouf" opacity="0" transform="translate(900 248)"><image href="img/pouf-arc.png" width="68" height="60" x="-34" y="-30"/><image id="wcWink" href="img/pouf-arc-wink.png" width="68" height="60" x="-34" y="-30" opacity="0"/></g></g></g></svg><div id="bulbs"></div><div id="bsp"></div><div class="glow" style="left:605px;top:480px;width:110px;height:80px"></div></div>
     <div class="layer" id="layB"><img src="img/bureau.jpg" alt="">
-      <div class="firstp"></div>
+      <div class="firstp"><svg width="0" height="0" style="position:absolute"><filter id="inkR"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><h2>Dream Color</h2><i class="fpl"></i><p><b>I</b>l était une fois, tout au bout du monde, un village si petit qu'il tenait dans le creux d'une colline : Clair-de-Lune. Chaque nuit, ses habitants s'endormaient, et leurs rêves s'envolaient comme des bulles de savon, pleines de couleurs qui dansaient au-dessus des toits.</p></div>
       <div class="cover" id="cover">
         <div class="face"><img src="img/couverture.jpg" alt=""><div class="glow" id="cvtitle" style="left:100px;top:210px;width:344px;height:260px;opacity:0"></div></div>
         <div class="face back"></div>
@@ -2962,7 +2967,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612141523';
+const BUILD='202612141538';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
