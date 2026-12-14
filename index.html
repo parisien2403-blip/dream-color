@@ -407,6 +407,8 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 #pcFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#pcFlash.go{animation:pcFl .6s ease-out}@keyframes pcFl{0%{opacity:1}100%{opacity:0}}
 .pcTools{gap:10px}.pcSize{display:flex;align-items:center;gap:6px;font:clamp(15px,2.3vmin,18px) "Patrick Hand",cursive;color:#5a3a1a}.pcSize input{width:clamp(90px,16vmin,160px);accent-color:#c8902a}
 #pcWho button{display:flex;align-items:center;gap:4px}#pcWho img{height:22px}
+.jxpic.bal{background:url(img/jx-balade.jpg) center/cover;border:3px solid #fffaf0;box-shadow:0 2px 6px #0003}
+#balade{position:fixed;inset:0;z-index:90;background:#151d45;display:none}#balade.on{display:block}#balade iframe{width:100%;height:100%;border:0;display:block}
 .jxpic.mel{background:radial-gradient(circle at 25% 60%,#ffd76a 0 5px,transparent 6px),radial-gradient(circle at 50% 40%,#9fd3ff 0 5px,transparent 6px),radial-gradient(circle at 75% 55%,#ff9ad5 0 5px,transparent 6px),radial-gradient(ellipse at 50% 35%,#2b3d86,#0b1130);border:3px solid #fffaf0;border-radius:6px;box-shadow:0 2px 6px #0004}
 .jxpic.mel::after{content:"\266A";position:absolute;right:12%;top:8%;color:#fff3c4;font:700 clamp(16px,3vmin,24px) serif}
 #mlSvg{display:block;width:100%;height:100%;border-radius:14px;box-shadow:0 3px 12px #0b113066;touch-action:manipulation}
@@ -1041,6 +1043,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
       <button class="jxcard" data-go="p-ombres"><span class="jxpic omb"></span><b>Le jeu des ombres</b><small>À qui est cette ombre ? Trouve le bon dessin.</small></button>
       <button class="jxcard" data-go="p-etoiles"><span class="jxpic cst"></span><b>Les constellations</b><small>Relie les étoiles dans l'ordre pour faire un dessin.</small></button>
       <button class="jxcard" data-go="p-melodie"><span class="jxpic mel"></span><b>La mélodie des étoiles</b><small>Écoute la mélodie de Pouf et rejoue-la !</small></button>
+      <button class="jxcard" data-go="p-balade"><span class="jxpic bal"></span><b>La balade de Pouf</b><small>Promène-toi dans le village sur le dos de Pouf !</small></button>
       <button class="jxcard" data-go="p-recette"><span class="jxpic rec"></span><b>La recette des couleurs</b><small>Quels pots mélanger pour faire la couleur de Pouf ?</small></button>
     </div>
   </section>
@@ -1135,6 +1138,11 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
       <div class="row pcTools"><span class="seg" id="pcWho"></span><label class="pcSize">Taille <input type="range" id="pcSize" min="15" max="70" value="34"></label></div>
       <div class="row"><button class="btn alt" data-go="p-photo">Le studio</button><button class="btn alt" id="pcFlip">Retourner la caméra</button><button class="btn alt" id="pcPhotoBtn" hidden>Prendre une photo</button><input type="file" accept="image/*" capture="user" id="pcFile" hidden><button class="btn" id="pcShot">Clic-clac !</button></div>
     </div>
+  </section>
+
+  <section class="page" id="p-balade">
+    <h2>La balade de Pouf</h2><span class="orn"></span>
+    <div class="say"><img class="free" src="img/pouf.png" alt=""><b>Pouf</b> <span>Accroche-toi bien… on part se promener dans le village !</span></div>
   </section>
 
   <section class="page" id="p-melodie">
@@ -1335,8 +1343,8 @@ let mt=null;const scale=[262,294,330,392,440,523,587];
 function musicTick(){if(!music)return;const f=scale[Math.random()*7|0];note(f,0,1.8,.04);note(f/2,0,2.2,.03);mt=setTimeout(musicTick,950)}
 function say(t){if(t&&typeof VTXT!=='undefined'&&VTXT[t]){narrate(VTXT[t]);return}return;if(!voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.95;u.pitch=1.1;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('fr'));if(v)u.voice=v;duck(u);speechSynthesis.speak(u)}catch(e){}}
 /* musiques : boucles sans coupure, fondu enchaîné d'une page à l'autre */
-const TRACKS={theme:{url:'audio/theme.mp3'},village:{url:'audio/village.mp3'},ecole:{url:'audio/ecole.mp3'},clocher:{url:'audio/clocher.mp3'},berceuse:{url:'audio/berceuse.mp3'},cache:{url:'audio/cache.mp3'},jeux:{url:'audio/jeux.mp3'}};
-const PAGE_TRACK={'p-map':'village','p-matin':'village','p-ecole':'ecole','p-pharmacie':'village','p-horlogerie':'village','p-clocher':'clocher','p-aveu':'clocher','p-retour':'clocher','p-breath':'berceuse','p-cache':'cache','p-memory':'jeux','p-puzzle':'jeux','p-ombres':'jeux','p-etoiles':'cache','p-recette':'jeux','p-melodie':'silence','p-chasse':'jeux','p-poufcam':'jeux'};
+const TRACKS={theme:{url:'audio/theme.mp3'},village:{url:'audio/village.mp3'},ecole:{url:'audio/ecole.mp3'},clocher:{url:'audio/clocher.mp3'},berceuse:{url:'audio/berceuse.mp3'},cache:{url:'audio/cache.mp3'},jeux:{url:'audio/jeux.mp3'},balade:{url:'audio/balade.mp3'}};
+const PAGE_TRACK={'p-map':'village','p-matin':'village','p-ecole':'ecole','p-pharmacie':'village','p-horlogerie':'village','p-clocher':'clocher','p-aveu':'clocher','p-retour':'clocher','p-breath':'berceuse','p-cache':'cache','p-memory':'jeux','p-puzzle':'jeux','p-ombres':'jeux','p-etoiles':'cache','p-recette':'jeux','p-melodie':'silence','p-balade':'balade','p-chasse':'jeux','p-poufcam':'jeux'};
 const trackFor=id=>PAGE_TRACK[id]||(typeof ch!=='undefined'&&(id==='p-dream'||id==='p-win')?(ch==='compas'?'ecole':ch==='clocher'?'clocher':'theme'):'theme');
 const MUSIC_VOL=.6;let master=null,curTrack='theme';
 for(const t of Object.values(TRACKS))fetch(t.url).then(r=>r.arrayBuffer()).then(b=>{t.ab=b;if(music)startTracks()}).catch(()=>{});
@@ -1469,7 +1477,7 @@ function tallIll(){const pg=typeof cur!=='undefined'?cur:null;$$('.ill.tall').fo
  const ar=f?+f.dataset.ar:im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:0;if(!ar){if(im)im.addEventListener('load',fitAll,{once:true});return}
  il.classList.add('tall');const h=Math.round(il.clientWidth/ar)+'px';if(il.style.height!==h)il.style.height=h}
 function fitAll(){tallIll();{const P=TALL.matches,r=$('#rcFit'),o=$('#omFit');if(r)r.dataset.ar=P?'.82':'1.1';if(o)o.dataset.ar=P?'1.05':'1.25';const c=$('#chFit');if(c)c.dataset.ar=P?'.85':'1.3333'}$$('.page.on .fit').forEach(f=>{const p=f.parentElement,cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),ar=+f.dataset.ar;let w=W,h=W/ar;if(h>H){h=H;w=H*ar}f.style.width=w+'px';f.style.height=h+'px'});pflyPos();if(cur&&cur.id==='p-memory')memSize()}
-function show(id,turn=true){if(id!=='p-dream')replay=false;if(typeof camStop==='function'&&id!=='p-chasse'&&id!=='p-poufcam')camStop();if(typeof micStop==='function'&&id!=='p-dream')micStop();const nx=$('#'+id),old=cur;if(nx===old)return;nx.classList.remove('fresh');void nx.offsetWidth;nx.classList.add('on','fresh');setTimeout(()=>nx.classList.remove('fresh'),3000);if(old&&turn)turnTrail();cur=nx;requestAnimationFrame(fitAll);
+function show(id,turn=true){if(id!=='p-balade'&&typeof baladeClose==='function')baladeClose();if(id!=='p-dream')replay=false;if(typeof camStop==='function'&&id!=='p-chasse'&&id!=='p-poufcam')camStop();if(typeof micStop==='function'&&id!=='p-dream')micStop();const nx=$('#'+id),old=cur;if(nx===old)return;nx.classList.remove('fresh');void nx.offsetWidth;nx.classList.add('on','fresh');setTimeout(()=>nx.classList.remove('fresh'),3000);if(old&&turn)turnTrail();cur=nx;requestAnimationFrame(fitAll);
  if(old&&turn){rustle();old.classList.add('turn');setTimeout(()=>setLeft(old),470);setTimeout(()=>old.classList.remove('on','turn'),950)}else if(old)old.classList.remove('on');
  $$('.rib').forEach(r=>r.setAttribute('aria-current',r.dataset.go===id));playTrack(trackFor(id));try{speechSynthesis.cancel()}catch(e){}stopVoice();if(id!=='p-breath')$('#leftp').classList.remove('nuit');enter[id]&&enter[id]();ribNew();saveGame()}
 
@@ -2639,6 +2647,12 @@ $('#rcPots').addEventListener('click',e=>{const b=e.target.closest('button');if(
    setTimeout(()=>{rcClear();rc.lock=false},1500)}},950)});
 $('#rcClear').onclick=()=>{if(!rc.lock)rcClear()};$('#rcNew').onclick=rcNew;enter['p-recette']=()=>rcNew();
 
+/* ---------- la balade de Pouf en 3D (page à part, dans un cadre plein écran) ---------- */
+function baladeOpen(){let w=document.getElementById('balade');if(!w){w=document.createElement('div');w.id='balade';document.body.appendChild(w)}
+ if(!w.firstChild){const f=document.createElement('iframe');f.src='balade/index.html';f.title='La balade de Pouf';f.allow='autoplay';w.appendChild(f)}w.classList.add('on');setTimeout(()=>{try{w.firstChild.focus()}catch(e){}},400)}
+function baladeClose(){const w=document.getElementById('balade');if(w&&w.classList.contains('on')){w.classList.remove('on');w.innerHTML=''}}
+addEventListener('message',e=>{if(e.data&&e.data.dc==='atelier'){baladeClose();show('p-atelier')}});
+enter['p-balade']=()=>{setTimeout(baladeOpen,900)};
 /* ---------- caméra : outils communs ---------- */
 let camStream=null,camFacing='environment';
 async function camOpen(v,facing){camStop();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nocam');
@@ -2886,7 +2900,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612132150';
+const BUILD='202612140700';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
