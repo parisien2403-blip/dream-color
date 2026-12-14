@@ -808,7 +808,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 <div class="r"><button>A</button><button>Z</button><button>E</button><button>R</button><button>T</button><button>Y</button><button>U</button><button>I</button><button>O</button><button>P</button></div>
 <div class="r"><button>Q</button><button>S</button><button>D</button><button>F</button><button>G</button><button>H</button><button>J</button><button>K</button><button>L</button><button>M</button></div>
 <div class="r"><button>W</button><button>X</button><button>C</button><button>V</button><button>B</button><button>N</button><button>-</button><button class="w15" data-k="del" aria-label="Effacer">⌫</button></div>
-<div class="r"><button>É</button><button>È</button><button>Ê</button><button>Ë</button><button>Ï</button><button>Ç</button><button class="ok" data-k="ok">OK</button></div>
+<div class="r"><button>É</button><button>È</button><button>Ê</button><button>Ë</button><button>Ï</button><button>Ç</button><button class="sp" data-k="sp" aria-label="Espace">espace</button><button class="ok" data-k="ok">OK</button></div>
 </div>
 <div id="book"><div id="pages"><div id="leather" aria-hidden="true"></div><div id="leftp" class="endp" aria-hidden="true"></div><img id="bclasp" src="img/fermoir.png" alt="" aria-hidden="true"><nav id="ribs" aria-label="Marque-pages"><button class="rib r1" data-go="p-map">Village</button><button class="rib r2" data-go="p-atelier">Atelier</button><button class="rib r3" data-go="p-couleurs">Couleurs</button><button class="rib r5" data-go="p-jeux">Jeux</button><button class="rib r6" data-go="p-photo">Photo</button><button class="rib r4" id="optRib" aria-haspopup="dialog">Options</button></nav>
 
@@ -949,8 +949,10 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 .cshelf .pfig{margin:0 3px;padding-bottom:9px}
 #pots[style*='--jw'] .mini{width:var(--jw)!important}
 .shelf{column-gap:14px!important}
+#pots.shelf{align-items:flex-start}
+#wkb .sp{width:min(16vw,112px);font-size:clamp(13px,2.2vmin,18px)}
 .pfig{display:flex;flex-direction:column;align-items:center;margin:0;gap:1px;width:min-content}
-.pfig figcaption,.pfig small{display:block;width:0;min-width:calc(100% + 8px);margin:0 -4px;font:clamp(9px,1.45vmin,12.5px)/1.02 'Patrick Hand',cursive;color:#6a4520;text-align:center;hyphens:manual;overflow-wrap:normal}
+.pfig figcaption,.pfig small{display:block;min-height:2.04em;width:0;min-width:calc(100% + 8px);margin:0 -4px;font:clamp(9px,1.45vmin,12.5px)/1.02 'Patrick Hand',cursive;color:#6a4520;text-align:center;hyphens:manual;overflow-wrap:normal}
 .cshelf .pfig{flex:0 0 auto}
   .mini{width:clamp(30px,5vmin,42px);aspect-ratio:5/6.4}
   .mini img{width:100%;height:100%;object-fit:cover}
@@ -1160,7 +1162,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
     <div class="ill"><div class="fit" id="chFit" data-ar="1.3333"><div class="camBox" id="chStage"><video id="chVid" playsinline muted autoplay></video><img id="chPhoto" alt="" hidden><div id="chAim"><i id="chDot"></i></div><p class="camMsg" id="chMsg"></p></div></div></div>
     <div class="txt">
       <p class="say"><img class="free" src="img/pouf.png" alt=""><b>Pouf</b><span id="chTxt"></span></p>
-      <div class="chGot" id="chGot" hidden><img id="chPot" src="img/pot.png" alt=""><label><span id="chFam"></span>-<input id="chName" maxlength="14" autocomplete="off" placeholder="Doudou"></label></div>
+      <div class="chGot" id="chGot" hidden><img id="chPot" src="img/pot.png" alt=""><label><span id="chFam" hidden></span><input id="chName" maxlength="20" autocomplete="off" placeholder="Rouge Doudou"></label></div>
       <div class="row"><button class="btn alt" data-go="p-couleurs">Les couleurs</button><button class="btn alt" id="chPhotoBtn" hidden>Prendre une photo</button><input type="file" accept="image/*" capture="environment" id="chFile" hidden><button class="btn alt" id="chAgain" hidden>Une autre</button><button class="btn" id="chGrab">Attraper la couleur</button><button class="btn" id="chKeep" hidden>Ranger dans l'atelier</button></div>
     </div>
   </section>
@@ -1529,9 +1531,9 @@ $('#fName').addEventListener('submit',e=>{e.preventDefault();const v=$('#name').
  function lift(){const k=innerHeight-kb.offsetHeight,r=inp.getBoundingClientRect(),cur=new DOMMatrix(getComputedStyle(bk).transform).m42,d=r.bottom-cur+70-k;bk.style.transform=d>0?`translateY(${-d}px)`:''}
  function show(t){if(t)inp=t;if(open){requestAnimationFrame(lift);return}open=true;kb.classList.add('on');kb.setAttribute('aria-hidden','false');inp.classList.add('kbon');requestAnimationFrame(lift)}
  function hide(){if(!open)return;open=false;kb.classList.remove('on');kb.setAttribute('aria-hidden','true');bk.style.transform='';inp.blur()}
- [$('#name'),$('#nName')].forEach(el=>{el.addEventListener('pointerdown',e=>{e.preventDefault();show(el)});el.addEventListener('focus',()=>show(el))});
+ [$('#name'),$('#nName'),$('#chName')].forEach(el=>{if(!el)return;el.setAttribute('inputmode','none');el.addEventListener('pointerdown',e=>{e.preventDefault();show(el)});el.addEventListener('focus',()=>show(el))});
  kb.addEventListener('pointerdown',e=>{e.preventDefault();const b=e.target.closest('button');if(!b)return;b.classList.add('pr');setTimeout(()=>b.classList.remove('pr'),120);tock();
-  const k=b.dataset.k,v=inp.value;if(k==='ok'){hide();return}if(k==='del'){inp.value=v.slice(0,-1);return}
+  const k=b.dataset.k,v=inp.value;if(k==='ok'){hide();return}if(k==='del'){inp.value=v.slice(0,-1);return}if(k==='sp'){if(v&&!/[- ]$/.test(v)&&v.length<(+inp.maxLength>0?+inp.maxLength:16))inp.value=v+' ';return}
   if(v.length>=(+inp.maxLength>0?+inp.maxLength:16))return;const c=b.textContent,first=!v||/[- ]$/.test(v);inp.value=v+(first?c:c.toLowerCase())});
  document.addEventListener('pointerdown',e=>{if(open&&!kb.contains(e.target)&&e.target!==inp)hide()},true);
  window.kbHide=hide;
@@ -2726,8 +2728,8 @@ async function chStart(){ch2.frozen=false;ch2.px=ch2.py=.5;const a=$('#chAim');a
  try{await camOpen($('#chVid'),'environment');chTick();narrate('ch1')}catch(e){ch2.photo=false;$('#chVid').hidden=true;$('#chMsg').textContent='';chUI('nocam');chSay(CHT.nocam);narrate('ch4')}}
 $('#chGrab').onclick=()=>{if(ch2.photo&&!$('#chPhoto').src)return;ch2.frozen=true;const v=$('#chVid');if(!ch2.photo)try{v.pause()}catch(e){}
  shutter();const fam=colFam(ch2.hex);$('#chFam').textContent=fam;$('#chName').value='';potBaseP.then(()=>{$('#chPot').src=tintPot(ch2.hex)});chUI('got');chSay(CHT.got);narrate('ch2');setTimeout(()=>{try{$('#chName').focus()}catch(e){}},300)};
-$('#chAgain').onclick=()=>{ch2.frozen=false;if(ch2.photo){chUI('nocam');$('#chGrab').hidden=false;chSay(CHT.photo);narrate('ch5')}else{try{$('#chVid').play()}catch(e){}chUI('live');chSay(CHT.go);narrate('ch1')}};
-$('#chKeep').onclick=()=>{let w=($('#chName').value||'').trim().replace(/\s+/g,' ');if(!w)w='Maison';w=w.charAt(0).toUpperCase()+w.slice(1);let n=$('#chFam').textContent+'-'+w,k=2;while(pots.some(p=>p.n===n))n=$('#chFam').textContent+'-'+w+' '+(k++);
+$('#chAgain').onclick=()=>{window.kbHide&&kbHide();ch2.frozen=false;if(ch2.photo){chUI('nocam');$('#chGrab').hidden=false;chSay(CHT.photo);narrate('ch5')}else{try{$('#chVid').play()}catch(e){}chUI('live');chSay(CHT.go);narrate('ch1')}};
+$('#chKeep').onclick=()=>{window.kbHide&&kbHide();let w=($('#chName').value||'').trim().replace(/\s+/g,' ');if(!w)w='Ma couleur';w=w.charAt(0).toUpperCase()+w.slice(1);let n=w,k=2;while(pots.some(p=>p.n===n))n=w+' '+(k++);
  const hunt=pots.filter(p=>p.hunt);if(hunt.length>=12){const i=pots.indexOf(hunt[0]);if(i>=0)pots.splice(i,1)}
  pots.push({n,c:ch2.hex,f:'none',src:tintPot(ch2.hex),hunt:true});saveGame();chime();const r=$('#chPot').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,26);chSay(CHT.keep(n));narrate('ch3');
  $('#chGot').hidden=true;$('#chKeep').hidden=true;$('#chAgain').hidden=false;$('#chAgain').textContent='Attraper une autre couleur'};
@@ -2951,7 +2953,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612141136';
+const BUILD='202612141153';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
