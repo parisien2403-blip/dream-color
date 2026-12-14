@@ -2820,12 +2820,18 @@ function blowBig(){micStart().then(ok=>{if(!ok||!bf.on)return micStop();const t=
 
 let mic={st:null,an:null,buf:null,base:.02,on:false,denied:false,blow:0,src:null};
 async function micStart(){if(mic.on)return true;if(mic.denied||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;const a=audio();if(!a)return false;
- try{mic.st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false})}catch(e){mic.denied=true;return false}
+ try{mic.st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false},video:false})}catch(e){mic.denied=true;return false}
  try{if(a.state==='suspended')await a.resume()}catch(e){}mic.src=a.createMediaStreamSource(mic.st);mic.an=a.createAnalyser();mic.an.fftSize=1024;mic.src.connect(mic.an);mic.buf=new Float32Array(mic.an.fftSize);mic.fq=new Uint8Array(mic.an.frequencyBinCount);mic.on=true;mic.base=.015;return true}
 function micStop(){if(mic.st){mic.st.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}try{mic.src&&mic.src.disconnect()}catch(e){}mic.st=null;mic.on=false;mic.blow=0}
-function micLevel(){if(!mic.on)return 0;mic.an.getFloatTimeDomainData(mic.buf);let s=0;for(let i=0;i<mic.buf.length;i++)s+=mic.buf[i]*mic.buf[i];const rms=Math.sqrt(s/mic.buf.length);
- mic.an.getByteFrequencyData(mic.fq);let lo=0,all=0;for(let i=1;i<mic.fq.length;i++){all+=mic.fq[i];if(i<40)lo+=mic.fq[i]}const ratio=all?lo/all:0;
- const blowing=rms>Math.max(.06,mic.base*3.5)&&ratio>.06;mic.base=rms<mic.base?mic.base*.9+rms*.1:mic.base*.997+rms*.003;mic.blow=blowing?Math.min(1,mic.blow+.07):Math.max(0,mic.blow-.1);return mic.blow}
+function blowScore(){/* un souffle = bruit de vent : fort, surtout dans les graves, sans notes (spectre « plat » dans les graves) */
+ mic.an.getFloatTimeDomainData(mic.buf);let s=0;for(let i=0;i<mic.buf.length;i++)s+=mic.buf[i]*mic.buf[i];const rms=Math.sqrt(s/mic.buf.length);
+ mic.an.getByteFrequencyData(mic.fq);const N=Math.min(mic.fq.length,180),L=Math.max(8,Math.round(900/(mic.an.context.sampleRate/mic.an.fftSize)));let lo=0,all=0,lg=0,ar=0,n=0;
+ for(let i=1;i<N;i++){const v=mic.fq[i];all+=v;if(i<=L){lo+=v;const lin=Math.pow(10,(v/255*100-100)/20)+1e-6;lg+=Math.log(lin);ar+=lin;n++}}
+ const flat=n?Math.exp(lg/n)/(ar/n):0,loR=all?lo/all:0;return{rms,flat,loR}}
+function micLevel(){if(!mic.on)return 0;const{rms,flat,loR}=blowScore();
+ const speaking=typeof vSrc!=='undefined'&&!!vSrc;
+ const blowing=!speaking&&rms>Math.max(.07,mic.base*4)&&loR>.14&&flat>.78;
+ mic.base=rms<mic.base?mic.base*.9+rms*.1:mic.base*.997+rms*.003;mic.blow=blowing?Math.min(1,mic.blow+.06):Math.max(0,mic.blow-.12);return mic.blow}
 const BLOW_T="Psst… Frotte la brume avec ton doigt… ou souffle très fort sur l'écran !";
 function sayAfter(k,ok,show){let n=0;const f=()=>{if(!ok())return;if(vSrc&&n++<60)return setTimeout(f,300);show&&show();narrate(k)};setTimeout(f,600)}
 function blowLoop(get,clear,done){const f=()=>{if(done()){micStop();return}const b=micLevel();if(b>.3)clear(b);requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -2945,7 +2951,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612141112';
+const BUILD='202612141127';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
