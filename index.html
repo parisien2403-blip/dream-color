@@ -408,7 +408,14 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 .pcTools{gap:10px}.pcSize{display:flex;align-items:center;gap:6px;font:clamp(15px,2.3vmin,18px) "Patrick Hand",cursive;color:#5a3a1a}.pcSize input{width:clamp(90px,16vmin,160px);accent-color:#c8902a}
 #pcWho button{display:flex;align-items:center;gap:4px}#pcWho img{height:22px}
 .jxpic.bal{background:url(img/jx-balade.jpg) center/cover;border:3px solid #fffaf0;box-shadow:0 2px 6px #0003}
-#balade{position:fixed;inset:0;z-index:90;background:#151d45;display:none}#balade.on{display:block}#balade iframe{width:100%;height:100%;border:0;display:block}
+#balade{position:fixed;inset:0;z-index:90;background:#151d45 url(img/jx-balade.jpg) center/cover;display:none}
+#balade::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#151d4555,#0d1230dd)}
+#balade .bl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:#fff3d0;font:clamp(20px,4.2vmin,30px)/1.35 "Patrick Hand",cursive;text-shadow:0 2px 8px #000a;transition:opacity .9s}
+#balade .bl img{width:clamp(110px,24vmin,180px);animation:blf 2.4s ease-in-out infinite;filter:drop-shadow(0 0 18px #ffe7a0aa)}
+#balade .bl b{font:700 clamp(15px,2.8vmin,20px) "Cinzel Decorative",serif;color:#ffd77a;letter-spacing:.04em}
+#balade .bl i{display:flex;gap:10px}#balade .bl i s{width:10px;height:10px;border-radius:50%;background:#ffe39a;box-shadow:0 0 10px #ffd77a;animation:bld 1.2s infinite}#balade .bl i s:nth-child(2){animation-delay:.2s}#balade .bl i s:nth-child(3){animation-delay:.4s}
+@keyframes blf{50%{transform:translateY(-12px)}}@keyframes bld{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:none}}
+#balade iframe{position:absolute;inset:0;opacity:0;transition:opacity 1.1s}#balade.ok iframe{opacity:1}#balade.ok .bl{opacity:0}#balade.on{display:block}#balade iframe{width:100%;height:100%;border:0;display:block}
 .jxpic.mel{background:radial-gradient(circle at 25% 60%,#ffd76a 0 5px,transparent 6px),radial-gradient(circle at 50% 40%,#9fd3ff 0 5px,transparent 6px),radial-gradient(circle at 75% 55%,#ff9ad5 0 5px,transparent 6px),radial-gradient(ellipse at 50% 35%,#2b3d86,#0b1130);border:3px solid #fffaf0;border-radius:6px;box-shadow:0 2px 6px #0004}
 .jxpic.mel::after{content:"\266A";position:absolute;right:12%;top:8%;color:#fff3c4;font:700 clamp(16px,3vmin,24px) serif}
 #mlSvg{display:block;width:100%;height:100%;border-radius:14px;box-shadow:0 3px 12px #0b113066;touch-action:manipulation}
@@ -2510,7 +2517,8 @@ $('#memG').addEventListener('click',e=>{const c=e.target.closest('.mc');if(!c||m
 $('#memN').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;memN=+b.dataset.n;$$('#memN button').forEach(x=>x.setAttribute('aria-pressed',x===b));memNew()});
 $('#memNew').onclick=memNew;
 enter['p-memory']=()=>{const n=memImgs().length;$$('#memN button').forEach(b=>b.style.display=+b.dataset.n<=n?'':'none');if(memN>n)memN=6;memNew()};
-enter['p-jeux']=()=>{};
+function fitJeux(){const s=document.getElementById('p-jeux'),m=s&&s.querySelector('.jxmenu');if(!m||!s.classList.contains('on'))return;m.style.zoom='';let z=1;for(let k=0;k<6;k++){const over=s.scrollHeight-s.clientHeight;if(over<=1)break;z=Math.max(.62,z*(1-over/(m.offsetHeight*z+1))-.015);m.style.zoom=z}}
+enter['p-jeux']=()=>{fitJeux();setTimeout(fitJeux,60);setTimeout(fitJeux,700)};addEventListener('resize',()=>{if(document.getElementById('p-jeux').classList.contains('on'))fitJeux()});
 
 /* où se cache Pouf : trois décors, une cachette tirée au hasard dans chacun */
 const CA_T={c1:"On joue à cache-cache ? Je vais me cacher… Essaie de me trouver !",c2:"Hihi ! Tu m'as trouvé !",c3:"Non, pas là ! Cherche encore…",c4:"Psst… Je suis tout près d'ici…",c5:"Bravo ! Je me suis super bien caché… mais toi, tu m'as trouvé à chaque fois !"};
@@ -2649,10 +2657,10 @@ $('#rcClear').onclick=()=>{if(!rc.lock)rcClear()};$('#rcNew').onclick=rcNew;ente
 
 /* ---------- la balade de Pouf en 3D (page à part, dans un cadre plein écran) ---------- */
 function baladeOpen(){let w=document.getElementById('balade');if(!w){w=document.createElement('div');w.id='balade';document.body.appendChild(w)}
- if(!w.firstChild){const f=document.createElement('iframe');f.src='balade/index.html';f.title='La balade de Pouf';f.allow='autoplay';w.appendChild(f)}w.classList.add('on');setTimeout(()=>{try{w.firstChild.focus()}catch(e){}},400)}
+ if(!w.firstChild){w.classList.remove('ok');w.innerHTML='<div class="bl"><img src="img/pouf.png" alt=""><b>Pouf</b><span>Accroche-toi bien… on part se promener dans le village !</span><i><s></s><s></s><s></s></i></div>';w.dataset.t0=Date.now();const f=document.createElement('iframe');f.src='balade/index.html';f.title='La balade de Pouf';f.allow='autoplay';w.appendChild(f)}w.classList.add('on')}
 function baladeClose(){const w=document.getElementById('balade');if(w&&w.classList.contains('on')){w.classList.remove('on');w.innerHTML=''}}
-addEventListener('message',e=>{if(e.data&&e.data.dc==='atelier'){baladeClose();show('p-atelier')}});
-enter['p-balade']=()=>{setTimeout(baladeOpen,900)};
+addEventListener('message',e=>{if(!e.data)return;if(e.data.dc==='atelier'){baladeClose();show('p-atelier')}else if(e.data.dc==='ready'){const w=document.getElementById('balade');if(!w)return;const wait=Math.max(0,2200-(Date.now()-(+w.dataset.t0||0)));setTimeout(()=>{w.classList.add('ok');const f=w.querySelector('iframe');try{f&&f.focus()}catch(_){}},wait)}});
+enter['p-balade']=()=>{baladeOpen()};
 /* ---------- caméra : outils communs ---------- */
 let camStream=null,camFacing='environment';
 async function camOpen(v,facing){camStop();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nocam');
@@ -2900,7 +2908,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612140700';
+const BUILD='202612140745';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
