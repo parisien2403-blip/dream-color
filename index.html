@@ -90,8 +90,12 @@ button{font:inherit}
 .firstp{position:absolute;left:308px;top:105px;width:522px;height:667px;background:#f3e6c6 url(img/page-garde.jpg) center/100% 100% no-repeat;box-shadow:inset 8px 0 18px #8a6a3a55}
 .cover{position:absolute;left:296px;top:95px;width:572px;height:687px;transform-origin:10px 50%;transform-style:preserve-3d;transition:transform 2.2s cubic-bezier(.45,.05,.3,1)}
 .cover.open{transform:rotateY(-172deg)}
-#clasp{position:absolute;left:752px;top:380px;width:120px;height:120px;transform-origin:80px 53px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
-#clasp.off{transform:translateX(34px) rotateY(60deg)}
+#claspFix{opacity:0;transition:opacity 0s 1.5s}#layB:has(.cover.open) #claspFix{opacity:1;transition:none}
+#clasp{position:absolute;left:752px;top:380px;width:120px;height:120px;perspective:300px}
+#clasp img{position:absolute;left:0;top:0;width:120px;height:120px}
+#clasp .clS{clip-path:inset(0 0 0 88%)}
+#clasp .clP{transform-origin:110px 53px;transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+#clasp.off .clP{transform:rotateY(-145deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face img{width:100%;height:100%;display:block}
 .back{transform:rotateY(180deg);border-radius:4px;background:url(img/page-ciel.jpg) center/cover #151d45;box-shadow:inset 0 0 0 10px #1a2350,inset 0 0 0 12px #c8902a,inset 0 0 40px #0008}
@@ -119,12 +123,12 @@ button{font:inherit}
   <div class="scene" id="scene"><div class="cam" id="cam">
     <div class="layer" id="layA"><img src="img/chambre.jpg" alt=""><svg id="winSvg" viewBox="0 0 1152 864" aria-hidden="true" style="position:absolute;left:0;top:0;width:1152px;height:864px;pointer-events:none"><defs><clipPath id="wcC"><circle cx="728" cy="300" r="119"/></clipPath><clipPath id="wcP"><rect x="600" y="170" width="118.5" height="128.5"/><polygon points="730,170 807,170 808,190 811,210 817,230 823,250 829,270 835,290 837,298.5 730,298.5"/><rect x="600" y="311" width="118.5" height="130"/><rect x="730" y="311" width="130" height="130"/></clipPath></defs><g clip-path="url(#wcC)"><g clip-path="url(#wcP)"><g id="wcTrail"></g><g id="wcPouf" opacity="0" transform="translate(900 248)"><image href="img/pouf-arc.png" width="68" height="60" x="-34" y="-30"/><image id="wcWink" href="img/pouf-arc-wink.png" width="68" height="60" x="-34" y="-30" opacity="0"/></g></g></g></svg><div id="bulbs"></div><div id="bsp"></div><div class="glow" style="left:605px;top:480px;width:110px;height:80px"></div></div>
     <div class="layer" id="layB"><img src="img/bureau.jpg" alt="">
-      <div class="firstp"></div>
+      <div class="firstp"></div><img id="claspFix" src="img/deco/fermoir-cache.png" alt="" style="position:absolute;left:830.15px;top:388px;width:50px;height:128.1px;pointer-events:none">
       <div class="cover" id="cover">
         <div class="face"><img src="img/couverture.jpg" alt=""><div class="glow" id="cvtitle" style="left:100px;top:210px;width:344px;height:260px;opacity:0"></div></div>
         <div class="face back"></div>
       </div>
-      <img id="clasp" src="img/fermoir.png" alt="">
+      <div id="clasp"><img class="clS" src="img/fermoir.png" alt=""><img class="clP" src="img/fermoir.png" alt=""></div>
     </div>
   </div></div>
   <p class="caption" id="caption"></p>
@@ -2962,7 +2966,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612141549';
+const BUILD='202612141722';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
