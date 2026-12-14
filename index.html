@@ -307,6 +307,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 <canvas id="erLoupe" width="300" height="300"></canvas>
 <style>
 .rib.r5{background:linear-gradient(90deg,#a3651a,#d0862a)}
+.rib.r6{background:linear-gradient(90deg,#a8434f,#d4646c)}
 .jxmenu{gap:clamp(10px,2.4vh,22px);justify-content:center}
 .jxcard{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;text-align:left;width:min(100%,520px);margin:0 auto;padding:12px 14px;border:2px solid #c8902a;border-radius:16px;background:#fffaf0;box-shadow:0 4px 10px #5a3a1a33;cursor:pointer;font:clamp(15px,2.4vmin,19px)/1.25 "Patrick Hand",cursive;color:#5a3a1a}
 .jxcard b{font:700 clamp(17px,3vmin,24px) "Cinzel Decorative",serif;color:#7a4d12}
@@ -724,7 +725,7 @@ h2{background:linear-gradient(100deg,#7a4d12 0%,#7a4d12 40%,#e8b94a 50%,#7a4d12 
 #leftp .page *{animation:none!important}
 #leftp .cave{display:flex;align-items:center;justify-content:center;padding:6% 8%}#leftp .cave img{display:block;max-width:100%;max-height:100%;object-fit:contain;opacity:.92}
 #leftp::before{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(90deg,#0000 70%,#5a3a1a33);pointer-events:none}
-#bclasp{position:absolute;right:calc(-1 * clamp(46px,6.5vmin,70px));top:52%;width:clamp(56px,8vmin,84px);transform:translateY(-50%) scaleX(-1) rotate(-6deg);z-index:-2;filter:drop-shadow(-2px 3px 3px #0008);pointer-events:none}
+#bclasp{position:absolute;right:calc(-1 * clamp(46px,6.5vmin,70px));top:74%;width:clamp(56px,8vmin,84px);transform:translateY(-50%) scaleX(-1) rotate(-6deg);z-index:-2;filter:drop-shadow(-2px 3px 3px #0008);pointer-events:none}
 #ribs{position:absolute;right:-46px;top:8%;display:none;flex-direction:column;gap:10px;z-index:8}
 @media (orientation:landscape) and (max-height:520px){
 #pages{width:calc(100vw - max(48px,5vmin) - 34px)}
@@ -743,7 +744,8 @@ h2{font-size:clamp(18px,5.5vh,26px)}
 .say img{width:38px;height:38px}.say img.free{width:44px;height:44px}
 }
 #book.ribs-on #ribs{display:flex}
-#ribs{top:4%!important;height:41%;gap:5px!important}
+#ribs{top:4%!important;height:54%;gap:5px!important}
+@media (orientation:landscape) and (max-height:520px){#ribs{top:3%!important;height:92%;gap:3px!important}}
 #ribs .rib{flex:1 1 0;height:auto;min-height:0;max-height:120px;padding:4px 0 12px;display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;overflow:hidden}
 .rib{width:34px;height:clamp(84px,13vh,120px);border:0;padding:10px 0 18px;cursor:pointer;color:#fff8e6;font:clamp(14px,2vmin,17px) "Patrick Hand",cursive;writing-mode:vertical-rl;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);box-shadow:inset 6px 0 8px -4px #0006;transition:transform .3s;transform:translateX(-10px)}
 .rib:hover,.rib[aria-current=true]{transform:translateX(0)}
@@ -797,7 +799,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 <div class="r"><button>W</button><button>X</button><button>C</button><button>V</button><button>B</button><button>N</button><button>-</button><button class="w15" data-k="del" aria-label="Effacer">⌫</button></div>
 <div class="r"><button>É</button><button>È</button><button>Ê</button><button>Ë</button><button>Ï</button><button>Ç</button><button class="ok" data-k="ok">OK</button></div>
 </div>
-<div id="book"><div id="pages"><div id="leather" aria-hidden="true"></div><div id="leftp" class="endp" aria-hidden="true"></div><img id="bclasp" src="img/fermoir.png" alt="" aria-hidden="true"><nav id="ribs" aria-label="Marque-pages"><button class="rib r1" data-go="p-map">Village</button><button class="rib r2" data-go="p-atelier">Atelier</button><button class="rib r3" data-go="p-couleurs">Couleurs</button><button class="rib r5" data-go="p-jeux">Jeux</button><button class="rib r4" id="optRib" aria-haspopup="dialog">Options</button></nav>
+<div id="book"><div id="pages"><div id="leather" aria-hidden="true"></div><div id="leftp" class="endp" aria-hidden="true"></div><img id="bclasp" src="img/fermoir.png" alt="" aria-hidden="true"><nav id="ribs" aria-label="Marque-pages"><button class="rib r1" data-go="p-map">Village</button><button class="rib r2" data-go="p-atelier">Atelier</button><button class="rib r3" data-go="p-couleurs">Couleurs</button><button class="rib r5" data-go="p-jeux">Jeux</button><button class="rib r6" data-go="p-photo">Photo</button><button class="rib r4" id="optRib" aria-haspopup="dialog">Options</button></nav>
 
   <style>
   .exl{text-align:center}
@@ -2526,7 +2528,7 @@ $('#memG').addEventListener('click',e=>{const c=e.target.closest('.mc');if(!c||m
 $('#memN').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;memN=+b.dataset.n;$$('#memN button').forEach(x=>x.setAttribute('aria-pressed',x===b));memNew()});
 $('#memNew').onclick=memNew;
 enter['p-memory']=()=>{const n=memImgs().length;$$('#memN button').forEach(b=>b.style.display=+b.dataset.n<=n?'':'none');if(memN>n)memN=6;memNew()};
-function fitRibs(){const rs=$$('#ribs .rib');if(!rs.length||!rs[0].clientHeight)return;let f=17;rs.forEach(r=>r.style.fontSize='');const need=r=>{const g=document.createRange();g.selectNodeContents(r);const s=getComputedStyle(r),avail=r.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom),pre=r.classList.contains('new')?18:0;return g.getBoundingClientRect().height+pre>avail-2};
+function fitRibs(){const rs=$$('#ribs .rib');if(!rs.length||!rs[0].clientHeight)return;let f=17;rs.forEach(r=>r.style.fontSize='');const need=r=>{const g=document.createRange();g.selectNodeContents(r);const s=getComputedStyle(r),avail=r.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom),pre=r.classList.contains('new')?13:0;return g.getBoundingClientRect().height+pre>avail-2};
  const base=parseFloat(getComputedStyle(rs[0]).fontSize);f=base;while(f>10&&rs.some(r=>{r.style.fontSize=f+'px';return need(r)}))f-=.5;rs.forEach(r=>r.style.fontSize=f+'px')}
 addEventListener('resize',()=>setTimeout(fitRibs,50));
 function fitJeux(){const s=document.getElementById('p-jeux'),m=s&&s.querySelector('.jxmenu');if(!m||!s.classList.contains('on'))return;const cards=m.querySelectorAll('.jxcard');if(!cards.length)return;const last=cards[cards.length-1];
@@ -2922,7 +2924,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612141010';
+const BUILD='202612141017';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
