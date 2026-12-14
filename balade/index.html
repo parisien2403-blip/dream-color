@@ -3,6 +3,8 @@
 <title>La balade de Pouf</title>
 <link rel="stylesheet" href="../fonts/fonts.css"><style>html,body{margin:0;height:100%;background:#0b1130;overflow:hidden}#c{display:block;width:100%;height:100%}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 62%,#5a3a2050 100%)}
+#prop,#prop2{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#prop{filter:brightness(.8) saturate(.9) hue-rotate(-6deg)}
 #pouf{position:fixed;left:50%;bottom:max(-8vh,-3.5vw);width:min(96vw,150vh);transform:translateX(-50%);pointer-events:none;filter:brightness(.8) saturate(.9) hue-rotate(-6deg) drop-shadow(0 -2px 14px #b8c4ff55)}button{font-family:'Patrick Hand',cursive;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
 #home.on{display:block;animation:hpop .35s}@keyframes hpop{from{transform:scale(.6);opacity:0}}
 #home{display:none;position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:5;padding:9px 16px;font-size:clamp(16px,2.6vmin,22px);color:#5a3418;background:#fff8e8;border:2px solid #c8902a;border-radius:14px;box-shadow:0 3px 10px #0006}
@@ -23,7 +25,7 @@
 <div id="pad"><button data-k="up" class="b u" aria-label="Avancer">▲</button><button data-k="left" class="b l" aria-label="Tourner à gauche">◀</button><button data-k="right" class="b r" aria-label="Tourner à droite">▶</button><button data-k="down" class="b d" aria-label="Reculer">▼</button></div>
 <button data-k="fly" id="fly" aria-label="Voler">Voler<span>✦</span></button><button data-k="desc" id="desc" aria-label="Descendre">Descendre<span>▼</span></button>
 <div id="hint">Avance avec les flèches,<br>et appuie sur « Voler » pour t'envoler !</div>
-<div id="load"><div>Pouf prépare la balade…</div></div><div id="vig"></div><img id="pouf" src="t/nuage-mains.webp" alt="">
+<div id="load"><div>Pouf prépare la balade…</div></div><div id="vig"></div><canvas id="prop"></canvas><img id="pouf" src="t/nuage-mains.webp" alt=""><canvas id="prop2"></canvas>
 <script type="module">
 import * as THREE from './three.module.min.js';
 let seed=21;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const R=(a,b)=>a+rnd()*(b-a);
@@ -375,6 +377,28 @@ document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k,on=e=>{e
  el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);el.addEventListener('contextmenu',e=>e.preventDefault())});
 const K=k=>btn[k]||{up:keys.ArrowUp||keys.KeyW||keys.KeyZ,down:keys.ArrowDown||keys.KeyS,left:keys.ArrowLeft||keys.KeyA||keys.KeyQ,right:keys.ArrowRight||keys.KeyD,fly:keys.Space,desc:keys.ShiftLeft||keys.ShiftRight||keys.KeyC}[k];
 const homeB=document.getElementById('home');homeB.addEventListener('click',()=>{try{parent.postMessage({dc:'atelier'},'*')}catch(e){}});
+
+/* hélice en nuage : apparaît et tourne dès qu'on vole */
+const PRC=document.getElementById('prop'),PX=PRC.getContext('2d'),PRC2=document.getElementById('prop2'),PX2=PRC2.getContext('2d'),POUFI=document.getElementById('pouf');
+const BLADE=document.createElement('canvas');BLADE.width=220;BLADE.height=320;
+function drawBlade(src){const c=BLADE,g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const pts=[];
+ for(let k=0;k<9;k++){const y=288-k*31,r=52-k*4.2,x=110+Math.sin(k*1.7)*6;pts.push([x,y,r]);if(k<7){pts.push([x-r*.66,y+7,r*.64]);pts.push([x+r*.66,y+4,r*.62])}}
+ const path=()=>{g.beginPath();pts.forEach(([x,y,r])=>{g.moveTo(x+r,y);g.arc(x,y,r,0,7)})};
+ g.lineWidth=5;g.strokeStyle='rgba(78,74,96,.55)';pts.forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,7);g.stroke()});
+ g.save();path();g.clip();
+ if(src&&src.naturalWidth){const sw=src.naturalWidth,sh=src.naturalHeight;g.drawImage(src,sw*.40,sh*.06,sw*.22,sh*.88,0,0,c.width,c.height)}
+ else{g.fillStyle='#f3ecdf';g.fillRect(0,0,c.width,c.height)}
+ const sh2=g.createLinearGradient(0,0,c.width,0);sh2.addColorStop(0,'rgba(150,150,200,.22)');sh2.addColorStop(.5,'rgba(255,255,255,0)');sh2.addColorStop(1,'rgba(150,150,200,.18)');g.fillStyle=sh2;g.fillRect(0,0,c.width,c.height);g.restore()}
+drawBlade(null);{const im=new Image();im.onload=()=>drawBlade(im);im.src='t/nuage-mains.webp'}
+let propDpr=1;function propSize(){propDpr=Math.min(2,devicePixelRatio||1);PRC.width=PRC2.width=innerWidth*propDpr;PRC.height=PRC2.height=innerHeight*propDpr}addEventListener('resize',propSize);propSize();
+function drawProp(dt,flying){P.pv=(P.pv||0)+((flying?1:0)-(P.pv||0))*Math.min(1,dt*(flying?3.5:2.5));P.pw=(P.pw||0)+((flying?15:0)-(P.pw||0))*Math.min(1,dt*1.8);P.pa=((P.pa||0)+P.pw*dt)%(Math.PI*2);
+ PX.setTransform(1,0,0,1,0,0);PX.clearRect(0,0,PRC.width,PRC.height);PX2.setTransform(1,0,0,1,0,0);PX2.clearRect(0,0,PRC2.width,PRC2.height);if(P.pv<.01)return;
+ const r=POUFI.getBoundingClientRect();if(!r.width)return;const d=propDpr,hx=(r.left+r.width/2)*d,Lb=Math.max(r.width*.15,Math.min(innerWidth,innerHeight)*.27),hy=(r.top+r.height*.07)*d,L=Lb*d*(.35+.65*P.pv),sp=Math.min(1,P.pw/15);
+ PX.translate(hx,hy);PX.globalAlpha=P.pv*.3*sp;PX.strokeStyle='#f1e8da';PX.lineCap='round';
+
+ for(let k=0;k<3;k++){PX.lineWidth=L*.16;PX.beginPath();PX.arc(0,0,L*(.55+k*.17),P.pa*1.3+k*2.1,P.pa*1.3+k*2.1+1.5+sp);PX.stroke()}
+ const trail=sp>.3?3:1;for(let s=trail-1;s>=0;s--){PX.globalAlpha=P.pv*(s===0?1:.1);for(let b=0;b<3;b++){PX.save();PX.rotate(P.pa-s*.28*sp+b*Math.PI*2/3+Math.PI);PX.drawImage(BLADE,-L*.6,-L*.06,L*1.2,L*1.05);PX.restore()}}
+ }
 let lastT=0,sparkT=-9;
 function update(t){const dt=Math.max(0,Math.min(.1,t-lastT));lastT=t;
  const turn=(K('left')?1:0)-(K('right')?1:0);P.tv=(P.tv||0)+(turn*1.6-(P.tv||0))*Math.min(1,dt*5);P.yaw+=P.tv*dt;
@@ -391,6 +415,7 @@ function update(t){const dt=Math.max(0,Math.min(.1,t-lastT));lastT=t;
  {const near=Math.hypot(P.x-DOORF.x,P.z-DOORF.z)<3.6&&P.feet-gy<1.2;if(near!==P.atDoor){P.atDoor=near;homeB.classList.toggle('on',near)}}
  P.camY=P.camY===undefined?P.feet:P.camY+(P.feet-P.camY)*Math.min(1,dt*(P.feet>P.camY?5:3.5));const bob=Math.sin(t*1.1)*.05;
  cam.position.set(P.x,P.camY+2.2+bob,P.z);cam.rotation.set(-Math.min(.5,Math.max(0,(P.feet-floor-2)/45)),P.yaw,Math.sin(t*1.2)*.01,'YXZ');
+ drawProp(dt,P.fly||P.feet-gy>.4);
  document.getElementById('pouf').style.transform=`translateX(-50%) translateY(${Math.sin(t*1.1)*2.5}px)`;
  return t-sparkT}
 function render(t){const sinceFly=update(t);const dt=Math.max(0,Math.min(.1,t-(window._lt||t)));window._lt=t;
