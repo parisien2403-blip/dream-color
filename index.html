@@ -744,6 +744,17 @@ h2{font-size:clamp(18px,5.5vh,26px)}
 .say img{width:38px;height:38px}.say img.free{width:44px;height:44px}
 }
 #book.ribs-on #ribs{display:flex}
+/* téléphone classique (pas le Fold ouvert ni les tablettes) : la page remplit tout l'écran */
+@media (orientation:portrait) and (max-width:600px){
+ #book{padding:0!important}
+ #pages{width:100%!important;height:100%!important}
+ #leather,#leftp,#bclasp,#pages::before{display:none!important}
+ #pages .page{border-radius:0!important;box-shadow:inset 0 0 50px #a0783a33!important;padding-top:max(16px,env(safe-area-inset-top))!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+ #book.ribs-on #pages .page{padding-right:42px!important}
+ #ribs{right:0!important;top:calc(max(10px,env(safe-area-inset-top)) + 52px)!important;height:58%!important}
+ #ribs .rib{transform:translateX(5px);width:32px;box-shadow:inset 6px 0 8px -4px #0006,-2px 2px 6px #0005}
+ #ribs .rib:hover,#ribs .rib[aria-current=true]{transform:translateX(0)}
+}
 #ribs{top:4%!important;height:54%;gap:5px!important}
 @media (orientation:landscape) and (max-height:520px){#ribs{top:3%!important;height:92%;gap:3px!important}}
 #ribs .rib{flex:1 1 0;height:auto;min-height:0;max-height:120px;padding:4px 0 12px;display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;overflow:hidden}
@@ -2934,7 +2945,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612141102';
+const BUILD='202612141112';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
