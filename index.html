@@ -904,7 +904,8 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
 
   <style>
   #mapSvg{display:block;width:100%;height:100%;touch-action:manipulation;mix-blend-mode:multiply}
-  .mcol{transition:opacity 1.6s ease;opacity:0}#colAt{opacity:1}.winglow{animation:wing 3.2s ease-in-out infinite}@keyframes wing{50%{opacity:.55}}
+  #mapDay{opacity:0;transition:opacity 4s ease-in-out;pointer-events:none}#mapSvg.jour #mapDay{opacity:1}#mapSvg.jour #winAt{opacity:0;transition:opacity 2s}
+.mcol{transition:opacity 1.6s ease;opacity:0}#colAt{opacity:1}.winglow{animation:wing 3.2s ease-in-out infinite}@keyframes wing{50%{opacity:.55}}
   .mm{opacity:.5;animation:mmv var(--d,16s) ease-in-out var(--l,0s) infinite alternate}@keyframes mmv{0%{transform:translate(-30px,0)}100%{transform:translate(40px,-10px)}}
   .hit{cursor:pointer}.hit rect.z{fill:transparent}.hit:focus{outline:none}.hit:focus-visible .sign .st{fill:#fff1b8}
   .sign text{font:40px "Patrick Hand",cursive;fill:#3b1f08;stroke:#fbf1da;stroke-width:10px;stroke-linejoin:round;paint-order:stroke}.sign .st{fill:#ffd76a;stroke:#a8701c;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:stp 2s ease-in-out infinite}  .sign.mission .st{fill:#ff6fa3;stroke:#8a1840;animation:stm 1.3s ease-in-out infinite}.sign.mission circle.st{fill:#ff8fbd;opacity:.45}@keyframes stm{50%{transform:scale(1.25) rotate(12deg)}}
@@ -930,6 +931,7 @@ h2{font:700 clamp(24px,4.2vmin,40px)/1.05 "Cinzel Decorative",serif;margin:0;let
         <image class="mcol" id="colPhar" href="img/carte/phar.png" x="671" y="510" width="238" height="190"/>
         <image class="mcol" id="colHorl" href="img/carte/horl.png" x="396" y="347" width="147" height="161"/>
         <image class="mcol" id="colCloch" href="img/carte/clocher.png" x="795" y="103" width="147" height="177"/>
+        <image id="mapDay" href="img/village2-jour.jpg" width="1152" height="864"/>
         <g id="portail"><image href="img/carte/portail.png" x="438" y="578" width="42" height="46"/></g>
         <circle id="winAt" cx="946" cy="386" r="22" fill="url(#gwin)" class="winglow"/>
         <radialGradient id="gwin"><stop offset="0" stop-color="#fff1b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc85a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient>
@@ -1625,7 +1627,7 @@ const N={A:[938,476],R1:[866,486],C0:[748,506],C1:[808,474],C2:[812,412],C3:[852
 const EDGES=[['A','R1'],['R1','C1'],['C1','C0'],['C0','SQR'],['SQR','B'],['C1','C2'],['C2','C3'],['C3','C4'],['C4','C'],['SQR','SQT'],['SQT','SQL'],['SQR','SQB'],['SQB','SQL'],['SQL','H'],['H','W1'],['W1','W2'],['W2','BE'],['BE','BW'],['BW','M3'],['M3','M2'],['M2','M1'],['M1','M'],['SQL','GO'],['GO','GC'],['GC','GI'],['GI','E'],['SQB','P1'],['P1','P']];
 const HIDDEN=new Set();
 const PLACES={atelier:{node:'A',open:1,name:'La maison de Sasha',z:[888,318,176,166],s:[975,322]},boulangerie:{node:'B',open:1,name:'La boulangerie',z:[600,342,176,166],s:[690,338]},pharmacie:{node:'P',name:'La pharmacie',get open(){return done.compas},z:[680,512,222,190],s:[790,506]},ecole:{node:'E',name:"L'école",get open(){return done.rose},z:[214,456,190,196],s:[312,450]},clocher:{node:'C',name:'Le vieux clocher',get open(){return done.horloger},z:[792,96,156,190],s:[852,92]},moulin:{node:'M',name:'Le moulin',get open(){return done.marcel},z:[232,94,160,210],s:[312,92]},horloger:{node:'H',name:"L'horlogerie",get open(){return done.camomille},z:[394,346,152,164],s:[470,342]},fontaine:{node:'SQB',name:'La fontaine',z:[496,476,150,100],s:null}};
-function renderMap(){$('#colBoul').style.opacity=done.marcel?1:0;$('#colMoul').style.opacity=done.rose?1:0;$('#colEcole').style.opacity=done.compas?1:0;$('#colPhar').style.opacity=done.camomille?1:0;$('#colHorl').style.opacity=done.horloger?1:0;$('#colCloch').style.opacity=done.clocher?1:0;mapMist();const mis=!done.marcel?'boulangerie':!done.rose?'moulin':!done.compas?'ecole':!done.camomille?'pharmacie':!done.horloger?'horloger':!done.clocher?'clocher':'';$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign${k===mis?' mission':''}"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
+function renderMap(){$('#mapSvg').classList.toggle('jour',!!done.clocher);$('#colBoul').style.opacity=done.marcel?1:0;$('#colMoul').style.opacity=done.rose?1:0;$('#colEcole').style.opacity=done.compas?1:0;$('#colPhar').style.opacity=done.camomille?1:0;$('#colHorl').style.opacity=done.horloger?1:0;$('#colCloch').style.opacity=done.clocher?1:0;mapMist();const mis=!done.marcel?'boulangerie':!done.rose?'moulin':!done.compas?'ecole':!done.camomille?'pharmacie':!done.horloger?'horloger':!done.clocher?'clocher':'';$('#blds').innerHTML=Object.entries(PLACES).map(([k,p])=>{const [x,y,w,h]=p.z;const sg=p.s&&p.open?`<g class="sign${k===mis?' mission':''}"><circle cx="${p.s[0]}" cy="${p.s[1]-20}" r="26" fill="#ffd76a" opacity=".25" class="st"/><path class="st" d="M${p.s[0]} ${p.s[1]-44} q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z"/></g>`:'';return `<g class="hit" data-p="${k}" tabindex="0" role="button" aria-label="${p.name}"><rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>${sg}</g>`}).join('')}
 function mapMist(){const g=$('#mapMist');if(!g)return;const n=['marcel','rose','compas','camomille','horloger','clocher'].filter(k=>done[k]).length;
  const B=[[860,250,150,60],[760,330,130,50],[650,420,170,55],[520,470,150,50],[420,560,180,60],[600,640,190,60],[300,420,150,50],[850,470,150,55],[260,250,140,50],[980,560,160,55],[160,640,170,55],[720,760,200,60]];
  const keep=Math.round(B.length*(1-n/6));g.innerHTML=B.slice(0,keep).map(([x,y,rx,ry],i)=>`<ellipse class="mm" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#dfe4ea" style="--d:${14+i%5*3}s;--l:-${i*2.3}s"/>`).join('')+(done.clocher?'':`<path d="M868 150 C 900 210, 820 260, 760 330 S 640 430, 560 470" fill="none" stroke="#e8ecf0" stroke-width="46" stroke-linecap="round" opacity=".5"/>`)}
@@ -2959,7 +2961,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612141424';
+const BUILD='202612141438';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
