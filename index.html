@@ -2711,6 +2711,7 @@ $('#rcClear').onclick=()=>{if(!rc.lock)rcClear()};$('#rcNew').onclick=rcNew;ente
 function baladeOpen(){let w=document.getElementById('balade');if(!w){w=document.createElement('div');w.id='balade';document.body.appendChild(w)}
  if(!w.firstChild){w.classList.remove('ok');w.innerHTML='<div class="bl"><img src="img/pouf.png" alt=""><b>Pouf</b><span>Accroche-toi bien… on part se promener dans le village !</span><i><s></s><s></s><s></s></i></div>';w.dataset.t0=Date.now();const f=document.createElement('iframe');f.src='balade/index.html';f.title='La balade de Pouf';f.allow='autoplay';w.appendChild(f)}w.classList.add('on')}
 function baladeClose(){const w=document.getElementById('balade');if(w&&w.classList.contains('on')){w.classList.remove('on');w.innerHTML=''}}
+window.dcJars=()=>jars.map(j=>j.img);
 addEventListener('message',e=>{if(!e.data)return;if(e.data.dc==='atelier'){baladeClose();show('p-atelier',false)}else if(e.data.dc==='voix'){if(typeof VOIX!=='undefined'&&VOIX[e.data.k]&&document.getElementById('balade'))narrate(e.data.k)}else if(e.data.dc==='ready'){const w=document.getElementById('balade');if(!w)return;const wait=Math.max(0,2200-(Date.now()-(+w.dataset.t0||0)));setTimeout(()=>{w.classList.add('ok');const f=w.querySelector('iframe');try{f&&f.focus()}catch(_){}},wait)}});
 enter['p-balade']=()=>{baladeOpen()};
 /* ---------- caméra : outils communs ---------- */
@@ -2966,7 +2967,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612142024';
+const BUILD='202612142041';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
