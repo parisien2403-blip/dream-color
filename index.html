@@ -1458,7 +1458,7 @@ function cinematic(){
  T(()=>{$('#flash').style.opacity=1},10800);
  T(endCine,11700);
 }
-function endCine(){stopVoice();timers.forEach(clearTimeout);timers=[];$('#cine').style.display='none';openBook()}
+function endCine(){stopVoice();timers.forEach(clearTimeout);timers=[];const g=$('#gflash');g.style.transition='none';g.style.opacity=0;void g.offsetWidth;g.style.transition='';$('#cine').style.display='none';openBook()}
 $('#skip').onclick=endCine;
 addEventListener('resize',()=>{if($('#cine').style.display!=='none'&&$('#cine').classList.contains('on'))fitScene();fitAll()});
 
@@ -1498,7 +1498,7 @@ function nuit(on){$('#p-breath').classList.toggle('nuit',on);$('#leftp').classLi
 $('#lightBtn').onclick=()=>nuit(!$('#p-breath').classList.contains('nuit'));
 $('#sleepBtn').onclick=()=>{stopVoice();clearInterval(bt);closeTheBook()};
 $('#closeBook').onclick=()=>{$('#opt').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}closeTheBook()};
-function closeTheBook(){bookState='closing';wallArt(false);$('#caption').classList.remove('on');const c=$('#cine');c.style.display='block';$('#skip').style.display='none';fitScene();
+function closeTheBook(){bookState='closing';{const g=$('#gflash');g.style.transition='none';g.style.opacity=0;void g.offsetWidth;g.style.transition=''}wallArt(false);$('#caption').classList.remove('on');const c=$('#cine');c.style.display='block';$('#skip').style.display='none';fitScene();
  $('#layA').style.opacity=0;$('#layB').style.transition='none';$('#layB').style.opacity=1;$('#layB').style.filter='none';$('#cover').classList.add('open');$('#clasp').classList.add('off');look(569,438,kOpen(),0);
  const f=$('#flash');f.style.transition='none';f.style.opacity=1;$('#book').classList.remove('on');
  requestAnimationFrame(()=>{f.style.transition='opacity .9s';f.style.opacity=0});
@@ -2962,7 +2962,7 @@ try{kidSync()}catch(e){}
 </script>
 <script>
 /* mise à jour automatique : si une version plus récente est en ligne, on rafraîchit les fichiers puis la page */
-const BUILD='202612141505';
+const BUILD='202612141523';
 (()=>{try{if(!/^https?:/.test(location.protocol)||sessionStorage.getItem('dc-upd')===BUILD)return;
  fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
   if(sessionStorage.getItem('dc-upd')===m[1])return;sessionStorage.setItem('dc-upd',m[1]);
