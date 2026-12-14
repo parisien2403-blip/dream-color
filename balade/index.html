@@ -3,6 +3,8 @@
 <title>La balade de Pouf</title>
 <link rel="stylesheet" href="../fonts/fonts.css"><style>html,body{margin:0;height:100%;background:#0b1130;overflow:hidden}#c{display:block;width:100%;height:100%}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 62%,#5a3a2050 100%)}
+#psay{position:fixed;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 58px));transform:translate(-50%,-8px);z-index:6;display:flex;align-items:center;gap:10px;width:min(92vw,560px);padding:9px 14px 9px 9px;background:#fff8e8f2;border:2px solid #c8902a;border-radius:18px;box-shadow:0 4px 14px #0006;color:#4a2c12;font:clamp(16px,2.6vmin,21px)/1.3 'Patrick Hand',cursive;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+#psay.on{opacity:1;transform:translate(-50%,0)}#psay img{width:clamp(40px,7vmin,56px);flex:none}#psay b{display:block;font:700 .8em 'Cinzel Decorative',serif;color:#b07a1c;letter-spacing:.04em}
 #prop,#prop2{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #prop{filter:brightness(.8) saturate(.9) hue-rotate(-6deg)}
 #pouf{position:fixed;left:50%;bottom:max(-8vh,-3.5vw);width:min(96vw,150vh);transform:translateX(-50%);pointer-events:none;filter:brightness(.8) saturate(.9) hue-rotate(-6deg) drop-shadow(0 -2px 14px #b8c4ff55)}button{font-family:'Patrick Hand',cursive;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -25,7 +27,7 @@
 <div id="pad"><button data-k="up" class="b u" aria-label="Avancer">▲</button><button data-k="left" class="b l" aria-label="Tourner à gauche">◀</button><button data-k="right" class="b r" aria-label="Tourner à droite">▶</button><button data-k="down" class="b d" aria-label="Reculer">▼</button></div>
 <button data-k="fly" id="fly" aria-label="Voler">Voler<span>✦</span></button><button data-k="desc" id="desc" aria-label="Descendre">Descendre<span>▼</span></button>
 <div id="hint">Avance avec les flèches,<br>et appuie sur « Voler » pour t'envoler !</div>
-<div id="load"><div>Pouf prépare la balade…</div></div><div id="vig"></div><canvas id="prop"></canvas><img id="pouf" src="t/nuage-mains.webp" alt=""><canvas id="prop2"></canvas>
+<div id="load"><div>Pouf prépare la balade…</div></div><div id="vig"></div><div id="psay"><img src="../img/pouf.png" alt=""><div><b>Pouf</b><span></span></div></div><canvas id="prop"></canvas><img id="pouf" src="t/nuage-mains.webp" alt=""><canvas id="prop2"></canvas>
 <script type="module">
 import * as THREE from './three.module.min.js';
 let seed=21;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const R=(a,b)=>a+rnd()*(b-a);
@@ -230,7 +232,7 @@ function person(file,house,lx,lz,hgt){const t=TL.load('t/p-'+file+'.webp');t.col
  const G=new THREE.Group(),body=new THREE.Group(),m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat);m.geometry.translate(0,.5,0);body.add(m);G.add(body);
  const shd=new THREE.Mesh(new THREE.CircleGeometry(.55,24),new THREE.MeshBasicMaterial({color:'#2a3a20',transparent:true,opacity:.32,depthWrite:false}));shd.rotation.x=-Math.PI/2;shd.position.y=.03;shd.scale.set(1,.55,1);G.add(shd);
  house.updateMatrixWorld(true);const p=house.localToWorld(new THREE.Vector3(lx,0,lz));G.position.set(p.x,house.position.y,p.z);scene.add(G);
- const P={G,body,m,t,hgt,ph:rnd()*6.28,fit:false};PEOPLE.push(P);return P}
+ const P={G,body,m,t,hgt,file,ph:rnd()*6.28,fit:false};PEOPLE.push(P);return P}
 person('marcel-heureux',B.boul,1.9,4.6,2.45);
 person('horloger-heureux',B.horl,-1.9,4.6,2.35);
 person('compas-heureux',B.ecole,2.6,4.8,2.45);
@@ -445,6 +447,21 @@ function drawProp(dt,flying){P.pv=(P.pv||0)+((flying?1:0)-(P.pv||0))*Math.min(1,
  for(let k=0;k<3;k++){PX.lineWidth=L*.16;PX.beginPath();PX.arc(0,0,L*(.55+k*.17),P.pa*1.3+k*2.1,P.pa*1.3+k*2.1+1.5+sp);PX.stroke()}
  const trail=sp>.3?3:1;for(let s=trail-1;s>=0;s--){PX.globalAlpha=P.pv*(s===0?1:.1);for(let b=0;b<3;b++){PX.save();PX.rotate(P.pa-s*.28*sp+b*Math.PI*2/3+Math.PI);PX.drawImage(BLADE,-L*.6,-L*.06,L*1.2,L*1.05);PX.restore()}}
  }
+/* voix de Pouf pendant la balade : chaque phrase une seule fois, jamais deux à la fois */
+const SAID={};let lastSay=-99,leftDoor=false,sayT=null;
+const BLT={bl1:"Accroche-toi bien ! Ce soir, c'est toi qui choisis le chemin. On va dire bonsoir à tout le village ?",bl2:"Wouhou ! Regarde comme le village est petit vu d'en haut ! Tiens-toi bien, je fais tourner mon hélice !",bl3:"Mmmh… tu sens ? Marcel prépare déjà les croissants de demain matin !",bl4:"Écoute les ailes du moulin… Mamie Rose dit qu'elles chantent une berceuse au vent.",bl5:"Chut… Monsieur Compas prépare la leçon de demain. J'espère que ce sera sur les nuages !",bl6:"Ça sent bon la lavande ici… Madame Camomille en met partout pour faire de jolis rêves.",bl7:"Tic… tac… Toutes les pendules sont reparties ! Monsieur Tic-Tac n'en revient toujours pas.",bl8:"Oh, regarde les moutons ! On dirait des petits nuages qui broutent… Ce sont peut-être mes cousins !",bl9:"Il te donne la patte ! Je crois qu'il veut devenir ton copain.",bl10:"Coucou les amis ! Eux aussi, ils attendent les étoiles filantes près de la fontaine.",bl11:"Regarde l'eau qui brille… On dirait que les étoiles sont venues se baigner.",bl12:"Plus de Brume Grise dans le vieux clocher… Grâce à toi, le village dort tranquille.",bl13:"Ouaaah… On rentre à l'atelier ? Touche le bouton quand tu veux, je te ramène."};
+const BLD={bl1:5.9,bl2:6.1,bl3:4.8,bl4:4.8,bl5:7.6,bl6:5.9,bl7:6.9,bl8:6.1,bl9:4.5,bl10:4.3,bl11:5,bl12:5.5,bl13:5.5};
+function showSay(k){const el=document.getElementById('psay');el.querySelector('span').textContent=BLT[k];el.classList.add('on');const h=document.getElementById('hint');if(h)h.style.display='none';clearTimeout(sayT);sayT=setTimeout(()=>el.classList.remove('on'),((BLD[k]||5)+1.2)*1000)}
+function say(k,t){if(SAID[k]||t-lastSay<7.5)return;SAID[k]=1;lastSay=t;showSay(k);try{parent.postMessage({dc:'voix',k},'*')}catch(e){}}
+function voices(t,gy){if(!window.__readyT||performance.now()-window.__readyT<(parent===window?800:2600))return;say('bl1',t);
+ const d=(o,r)=>o&&Math.hypot(P.x-o.x,P.z-o.z)<r,low=P.feet-gy<4;
+ if(P.fly&&P.feet-gy>2)say('bl2',t);
+ if(low){const pp=f=>{const q=PEOPLE.find(p=>p.file===f);return q&&q.G.position};
+  if(d(pp('marcel-heureux'),6))say('bl3',t);if(d(B.moul.position,9))say('bl4',t);if(d(pp('compas-heureux'),7)||inCourt(P.x,P.z,0))say('bl5',t);
+  if(d(pp('camomille-heureuse'),6))say('bl6',t);if(d(pp('horloger-heureux'),6))say('bl7',t);
+  if(PEOPLE.some(p=>p.file&&p.file.startsWith('moutons')&&d(p.G.position,7)))say('bl8',t);if(d(pp('chien-patte'),4.5))say('bl9',t);if(d(pp('enfants'),6))say('bl10',t);
+  if(onBridge(P.x,P.z,0))say('bl11',t);if(d(B.chap.position,11))say('bl12',t)}
+ if(Math.hypot(P.x-DOORF.x,P.z-DOORF.z)>12)leftDoor=true;if(leftDoor&&Math.hypot(P.x-DOORF.x,P.z-DOORF.z)<4)say('bl13',t)}
 const FLYMAX=16;let lastT=0,sparkT=-9;
 function update(t){const dt=Math.max(0,Math.min(.1,t-lastT));lastT=t;
  const turn=(K('left')?1:0)-(K('right')?1:0);P.tv=(P.tv||0)+(turn*1.6-(P.tv||0))*Math.min(1,dt*5);P.yaw+=P.tv*dt;
@@ -458,6 +475,7 @@ function update(t){const dt=Math.max(0,Math.min(.1,t-lastT));lastT=t;
  const gy=groundAt(P.x,P.z);let floor=gy;for(const c of COLS){if(P.feet<c.top-.05)continue;const inside=c.t==='c'?Math.hypot(P.x-c.x,P.z-c.z)<c.r:(()=>{const lp=c.G.worldToLocal(_lp.set(P.x,c.G.position.y,P.z));return Math.abs(lp.x-c.ox)<c.hx&&Math.abs(lp.z-c.oz)<c.hz})();if(inside)floor=Math.max(floor,c.top)}
  let tv;if(K('fly')){if(!P.fly)sparkT=t;P.fly=true;tv=6}else if(K('desc'))tv=-6;else tv=P.fly?0:-8;P.vy+=(tv-P.vy)*Math.min(1,dt*(tv===0?5:4));
  P.feet=Math.min(FLYMAX,P.feet+P.vy*dt);if(P.feet>=FLYMAX-.01&&P.vy>0)P.vy=0;if(P.feet<=floor){P.feet=floor;P.vy=Math.max(0,P.vy);if(!K('fly')&&(K('desc')||!P.fly||P.feet-gy<.05))P.fly=false}
+ voices(t,gy);
  {const near=Math.hypot(P.x-DOORF.x,P.z-DOORF.z)<3.6&&P.feet-gy<1.2;if(near!==P.atDoor){P.atDoor=near;homeB.classList.toggle('on',near)}}
  P.camY=P.camY===undefined?P.feet:P.camY+(P.feet-P.camY)*Math.min(1,dt*(P.feet>P.camY?5:3.5));const bob=Math.sin(t*1.1)*.05;
  cam.position.set(P.x,P.camY+2.2+bob,P.z);cam.rotation.set(-Math.min(.5,Math.max(0,(P.feet-floor-2)/45)),P.yaw,Math.sin(t*1.2)*.01,'YXZ');
@@ -469,14 +487,14 @@ function render(t){const sinceFly=update(t);const dt=Math.max(0,Math.min(.1,t-(w
  ailes.rotation.z=-t*.6;
  for(let i=0;i<FN;i++){const b=fb[i];fp[i*3]=b[0]+Math.sin(t*.6*b[4]+b[3])*1.1;fp[i*3+1]=terrain(b[0],b[2])+b[1]+Math.sin(t*1.2+b[3]*2)*.45;fp[i*3+2]=b[2]+Math.cos(t*.5*b[4]+b[3])*1.1}fg.attributes.position.needsUpdate=true;flies.material.opacity=.7+.3*Math.sin(t*3);
  updWater(t);updPoppies(t);water.surf.material.emissive.setHSL(.6,.5,.22+.04*Math.sin(t*2));
- updFlowers(t,dt);updPeople(t);waterT.offset.y=-t*.12;for(let i=0;i<GN;i++){const b=gb[i],u=(b[0]+t*.01)%1,p=RC.getPointAt(u),tg=RC.getTangentAt(u);gp[i*3]=p.x-tg.z*b[1]*RW;gp[i*3+1]=.15;gp[i*3+2]=p.z+tg.x*b[1]*RW}gg2.attributes.position.needsUpdate=true;glints.material.opacity=.5+.5*Math.sin(t*4);
+ updFlowers(t,dt);updPeople(t);waterT.offset.y=-t*.12;for(let i=0;i<GN;i++){const b=gb[i],u=(((b[0]+t*.01)%1)+1)%1,p=RC.getPointAt(u),tg=RC.getTangentAt(u);gp[i*3]=p.x-tg.z*b[1]*RW;gp[i*3+1]=.15;gp[i*3+2]=p.z+tg.x*b[1]*RW}gg2.attributes.position.needsUpdate=true;glints.material.opacity=.5+.5*Math.sin(t*4);
  /* pluie d'étoiles quand on s'envole */spark.material.opacity=sinceFly<2.2?Math.max(0,1-sinceFly/2.2):0;
  if(spark.material.opacity>0){const Q=cam.position;for(let i=0;i<SN;i++){const b=sb2[i],q=(sinceFly+b[2])%2;sp2[i*3]=Q.x+Math.cos(b[0]+t*1.5)*1.6*b[2];sp2[i*3+1]=Q.y-1.6+q*1.2+b[1]*.4;sp2[i*3+2]=Q.z+Math.sin(b[0]+t*1.5)*1.6*b[2]}sg2.attributes.position.needsUpdate=true}
  renderer.render(scene,cam)}
 function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<innerHeight?78:60;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 window.renderAt=t=>{render(t);return true};window.P=P;window.btn=btn;
-if(!location.hash.includes('cap')){const t0=performance.now();const loop=n=>{render((n-t0)/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
-{const inApp=parent!==window;if(inApp)document.getElementById('load').style.display='none';let done=false;const go=()=>{if(done)return;done=true;window.ready=true;document.getElementById('load').classList.add('off');try{parent.postMessage({dc:'ready'},'*')}catch(e){}};
+if(!location.hash.includes('cap')){const t0=performance.now();const loop=n=>{requestAnimationFrame(loop);try{render(Math.max(0,(n-t0)/1000))}catch(e){console.warn(e)}};requestAnimationFrame(loop)}
+{const inApp=parent!==window;if(inApp)document.getElementById('load').style.display='none';let done=false;const go=()=>{if(done)return;done=true;window.ready=true;window.__readyT=performance.now();document.getElementById('load').classList.add('off');try{parent.postMessage({dc:'ready'},'*')}catch(e){}};
  THREE.DefaultLoadingManager.onLoad=()=>setTimeout(go,300);setTimeout(go,6000);if(location.hash.includes('cap'))setTimeout(go,1800)}
 
 </script></body></html>
